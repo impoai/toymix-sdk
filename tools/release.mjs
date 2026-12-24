@@ -23,6 +23,8 @@ for (const file of manifest.files) {
 }
 files.set('KIT-MANIFEST.json', bytes);
 const body = gzipSync(kitArchive(files), { level: 9 }), name = 'toymix-sdk-' + meta.version + '.tar.gz';
+// RFC 1952 OS byte. Use the release runner's Unix value on every build host.
+body[9] = 3;
 const output = resolve('dist'); mkdirSync(output, { recursive: true });
 writeFileSync(resolve(output, name), body, { flag: 'wx' });
 writeFileSync(resolve(output, 'SHA256SUMS'), digest(body) + '  ' + name + '\n', { flag: 'wx' });
