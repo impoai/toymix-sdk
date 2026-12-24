@@ -34,8 +34,8 @@ export function buildSDKPreview(input: { id: string; layout?: 'arcade' | 'table'
   { id: string; layout: 'arcade' | 'table'; sdk: '1.2' | '1.3' | '1.4' | '1.5' | '2.0'; minRuntime: number; data: Buffer; sha256: string; files: BuiltFile[] };
 export const toymixBaseline: 7;
 export function buildSDKUserGame(input: Parameters<typeof buildSDKPreview>[0]): ReturnType<typeof buildSDKPreview>;
-export const toymixRuntime: 8;
-export const hostRevisions: Readonly<{ '2.0': 7; '2.1': 8 }>;
+export const toymixRuntime: 9;
+export const hostRevisions: Readonly<{ '2.0': 7; '2.1': 8; '2.2': 9 }>;
 export type HostRuntime = (typeof hostRevisions)[keyof typeof hostRevisions];
 export function catalogRuntime(sdk: unknown): HostRuntime | undefined;
 export const latestPackRuntime: 7;

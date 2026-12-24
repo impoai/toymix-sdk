@@ -9,7 +9,7 @@ node /absolute/path/toymix-create/toymix.mjs --version
 node /absolute/path/toymix-create/toymix.mjs --help
 ```
 
-Release 2.2.0 is the version of the distributable tools. The newest game package profile remains SDK 2.0, revision 7. The current Toymix host is 2.1, revision 8. Earlier projects keep their declared SDK. This release adds no in-game host API. A creator game cannot request Toymix's internal AI players or reading service.
+Release 2.2.0 is the version of the distributable tools. The newest game package profile remains SDK 2.0, revision 7. The current Toymix host is 2.2, revision 9. Earlier projects keep their declared SDK. This release adds no in-game host API. A creator game cannot request Toymix's internal AI players or reading service.
 
 The complete 2D example is **Foxfire Grove**, an original guardian defense campaign with six environments, upgrade choices, spells, enemies, failure, retry, sequential progress and local save recovery. Its exact SDK 1.4 profile remains intact; current hosts run it using pack revision 5. `init example` copies its editable source and local artwork. The release also includes smaller SDK 1.3–2.0 examples. See `node toymix.mjs samples`.
 

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { apiOrigin, authorized, creatorClient, deviceLogin, privateState, publishProject } from './publish.mjs';
 
 const version = JSON.parse(readFileSync(new URL('./version.json', import.meta.url), 'utf8'));
-const usage = `Toymix SDK ${version.version} (package profile 2.0; host 2.1)
+const usage = `Toymix SDK ${version.version} (package profile 2.0; host ${version.host})
   init <blank|example|project-path> <new-directory> [--sdk 2.0]
   inspect <project> | check <project> | pack <project> <new.pack>
   preview <project> <new.html> [--language en]

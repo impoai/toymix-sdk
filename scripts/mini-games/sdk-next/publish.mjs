@@ -7,6 +7,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { compile, exportProject, openProject } from './project.mjs';
 
+const { host } = JSON.parse(readFileSync(new URL('./version.json', import.meta.url), 'utf8'));
 const client = 'toymix-cli', scope = 'games:read games:write';
 const digest = value => createHash('sha256').update(value).digest('hex');
 
@@ -61,7 +62,7 @@ export function creatorClient({ origin = 'https://api.impo.ai', fetcher = fetch,
       try {
         response = await fetcher(origin + (guest ? '/api/v1/mini-games' : '/api/v1/toymix-sdk') + path, {
           method, redirect: 'error', credentials: 'omit', cache: 'no-store',
-          headers: { Accept: 'application/json', ...(guest ? { 'X-Toymix-SDK': '2.1', 'X-Toymix-Publications': '1' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}),
+          headers: { Accept: 'application/json', ...(guest ? { 'X-Toymix-SDK': host, 'X-Toymix-Publications': '1' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}),
             ...(form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : body ? { 'Content-Type': 'application/json' } : {}) },
           body: form ? new URLSearchParams({ client_id: client, ...form }).toString() : body ? JSON.stringify(body) : undefined,
           signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(90_000)]),

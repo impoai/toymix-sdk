@@ -1,8 +1,8 @@
 {
   "version": "2.2.0",
   "sdk": "2.0",
-  "host": "2.1",
-  "hostRevision": 8,
+  "host": "2.2",
+  "hostRevision": 9,
   "minimumHostRevision": 7,
   "publishPackBytes": 8388608
 }

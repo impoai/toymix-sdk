@@ -38,9 +38,9 @@ export function validateCopy(copy, required = locales) {
   }
 }
 
-export const hostRevisions = Object.freeze({ '2.0': 7, '2.1': 8 });
+export const hostRevisions = Object.freeze({ '2.0': 7, '2.1': 8, '2.2': 9 });
 export const toymixBaseline = hostRevisions['2.0'];
-export const toymixRuntime = hostRevisions['2.1'];
+export const toymixRuntime = hostRevisions['2.2'];
 export const catalogRuntime = sdk => typeof sdk === 'string' && Object.hasOwn(hostRevisions, sdk) ? hostRevisions[sdk] : undefined;
 export const latestPackRuntime = 7;
 
