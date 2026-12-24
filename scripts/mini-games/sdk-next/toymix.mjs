@@ -13,7 +13,8 @@ const usage = `Toymix SDK ${version.version} (package profile 2.0; host 2.1)
   export <project> <new.toymix.json>
   api [symbol] | samples | types <new.d.ts>
   login | whoami | logout | list
-  publish <project> [--game u-ID] [--no-open]
+  publish <project> [--private | --public] [--game u-ID] [--no-open]
+    New projects are public by default. Updates keep the current audience unless you change it.
   status <u-ID> | ticket <u-ID>
 Creator commands accept --api-origin <https-origin> for an isolated deployment.
 Read QUICKSTART.md. No private repository or installed Skill is required.`;
@@ -30,14 +31,16 @@ async function main() {
     process.exitCode = child.status ?? 1;
     return;
   }
-  const { positionals, values } = parseArgs({ args: rest, allowPositionals: true, options: { 'api-origin': { type: 'string' }, 'no-open': { type: 'boolean' }, game: { type: 'string' } } });
+  const { positionals, values } = parseArgs({ args: rest, allowPositionals: true, options: { 'api-origin': { type: 'string' }, 'no-open': { type: 'boolean' }, game: { type: 'string' }, private: { type: 'boolean' }, public: { type: 'boolean' } } });
   if (!['login', 'whoami', 'logout', 'list', 'publish', 'status', 'ticket'].includes(action) ||
-      positionals.length !== (['publish', 'status', 'ticket'].includes(action) ? 1 : 0) || (values.game && action !== 'publish')) throw Error(usage);
+      positionals.length !== (['publish', 'status', 'ticket'].includes(action) ? 1 : 0) || (values.private && values.public) ||
+      ((values.game || values.private || values.public) && action !== 'publish')) throw Error(usage);
   const api = creatorClient({ origin: apiOrigin(values['api-origin']) }), state = privateState(api.origin);
   const unlock = state.lock(), controller = new AbortController();
   const cancel = () => controller.abort();
   process.once('SIGINT', cancel); process.once('SIGTERM', cancel);
-  const options = { open: !values['no-open'], signal: controller.signal, game: values.game };
+  const options = { open: !values['no-open'], signal: controller.signal, game: values.game,
+    visibility: values.private ? 'private' : values.public ? 'public' : undefined };
   try {
     if (action === 'logout') {
       const saved = state.read('credentials');

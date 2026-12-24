@@ -1,17 +1,16 @@
-# Toymix SDK 2.1.0 release qualification
+# Toymix SDK 2.2.0
 
-Toymix SDK 2.1.0 is a self-contained creator kit. Download the archive and `SHA256SUMS`, verify and extract it, then read [QUICKSTART.md](https://github.com/impoai/toymix-sdk/blob/v2.1.0/QUICKSTART.md). Give your coding agent [AGENT_GUIDE.md](https://github.com/impoai/toymix-sdk/blob/v2.1.0/AGENT_GUIDE.md), the SDK directory and one game idea. No private source checkout or installed Skill is required.
+**New works are public by default.** Share the returned play URL with anyone. A guest can play the current public version without signing in. Public solo works are eligible for discovery.
 
-The kit includes an offline compiler, TypeScript checker, playable preview, project export/import, blank starter, complete Foxfire Grove 2D campaign and scoped OAuth publication CLI. The distributable tools are version 2.1.0; game profiles remain exact through SDK 2.0, and the compatible Toymix host is 2.1 (revision 8). No in-game host API was added. The complete example retains its exact SDK 1.4 profile. Creator publication keeps the existing 8 MiB cap and private-game visibility rules.
+```sh
+node toymix.mjs publish ./my-toy
+node toymix.mjs publish ./my-private-toy --private
+```
 
-Live qualification on 2026-12-24 used this exact downloaded release archive and a fresh isolated credential directory. A person signed in to Toymix and explicitly approved the device request. The waiting CLI automatically uploaded the complete example, read it back in that account's personal library and obtained an authorized play ticket. A repeat publication returned the same game and version. A forced token refresh retained the account. The actual uploaded package matched an independent SDK rebuild byte for byte. It ran in the public SDK browser player: normal pointer input completed the first stage, saved three stars and 1,240 points, and reopening restored the second stage and score. Creator tokens were refused by ordinary profile and internal AI endpoints. CLI logout removed local credentials; the revoked access and refresh tokens were rejected.
+Updates keep the current audience. Use `--private` to withdraw a public work or `--public` to open a private work. The work ID stays the same. Downloaded copies and short-lived tickets issued earlier can outlive withdrawal. Existing drafts stay private until you choose to publish them publicly. The 2.1.0 upload protocol retains its original private behavior.
 
-The real status response reports `eligible: false` with reason `private_user_game`. Publication does not bypass review, visibility or recommendation rules or promise discovery. Creator grants do not authorize first-party internal AI services.
+The CLI checks the owner's library and makes a separate anonymous lookup after upload. The result includes the version, visibility, play URL, discovery eligibility and guest access. An interrupted publication can be retried with the same source and audience. Concurrent changes to the current version require a fresh check.
 
-Verification also covered isolated PostgreSQL/HTTP authorization, denial, expiry, refresh, revocation, cross-account isolation, lost-response deduplication, compiler/host behavior, credential exclusion from packages and legacy catalog package hashes. The release workflow exercised the portable tools on Node 22.16.0. The server and authorization website were released through their normal deployment paths. No native binary was released.
+The standalone preview can now update a saved value after reopening. This release keeps the package profile at SDK 2.0, the current host at 2.1 (revision 8) and the publication limit at 8 MiB. It adds no privileged host API.
 
-Limits: Codex exercised the public kit and live publication flow. Claude Code and WorkBuddy have not been exercised in this release. Physical iOS/Android play and a manual completion of all six campaign stages were not run. The separately signed-in production website UI still awaits human confirmation; the owned production API and actual downloaded game package were verified directly. One App Review check requiring an unlisted review-index address was skipped; nine other live compatibility checks passed. No npm registry publication is implied.
-
-Source export: `93abc5c62354e7e0858c1c1614fa15afada176d4`. Public release commit: `50766b870d14c0db0b4173be361efa21cd2c03ca`. [Release workflow](https://github.com/impoai/toymix-sdk/actions/runs/51632353466).
-
-Archive SHA-256: `fff8c41b1c8cad72b12b89beaa2b04345cf1126e3614de75d756d397d2d49759`. The archive has 395 manifest-listed files plus its manifest. The immutable tag and uploaded artifacts are unchanged when this release is promoted.
+Download the archive and `SHA256SUMS`, verify the file and extract it. The kit includes the compiler, TypeScript checker and examples. See the [quick start](https://github.com/impoai/toymix-sdk/blob/v2.2.0/QUICKSTART.md), [agent instructions](https://github.com/impoai/toymix-sdk/blob/v2.2.0/AGENT_GUIDE.md) and [publishing guide](https://github.com/impoai/toymix-sdk/blob/v2.2.0/PUBLISHING.md).

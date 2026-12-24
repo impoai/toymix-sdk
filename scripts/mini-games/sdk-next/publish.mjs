@@ -54,13 +54,14 @@ export class CreatorError extends Error {
 
 export function creatorClient({ origin = 'https://api.impo.ai', fetcher = fetch, wait = delay } = {}) {
   origin = apiOrigin(origin);
-  async function request(path, { token, form, body, method = body || form ? 'POST' : 'GET', signal, retry = true } = {}) {
+  async function request(path, { token, form, body, method = body || form ? 'POST' : 'GET', signal, retry = true, guest = false } = {}) {
+    if (guest) assert(!token && !form && !body && method === 'GET' && /^\/swipe\?ids=u-[0-9a-f]{20}$/.test(path), 'Invalid guest lookup');
     for (let attempt = 0; ; attempt++) {
       let response;
       try {
-        response = await fetcher(origin + '/api/v1/toymix-sdk' + path, {
+        response = await fetcher(origin + (guest ? '/api/v1/mini-games' : '/api/v1/toymix-sdk') + path, {
           method, redirect: 'error', credentials: 'omit', cache: 'no-store',
-          headers: { Accept: 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}),
+          headers: { Accept: 'application/json', ...(guest ? { 'X-Toymix-SDK': '2.1', 'X-Toymix-Publications': '1' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}),
             ...(form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : body ? { 'Content-Type': 'application/json' } : {}) },
           body: form ? new URLSearchParams({ client_id: client, ...form }).toString() : body ? JSON.stringify(body) : undefined,
           signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(90_000)]),
@@ -166,8 +167,9 @@ export async function publishProject(path, api, state, options = {}) {
   assert(!Object.values(project.files).some(text => credential.test(text)) &&
     !Object.values(project.assets).some(text => credential.test(Buffer.from(text, 'base64').toString('utf8'))), 'A game project must not contain OAuth credentials');
   assert(built.summary.bytes <= 8 * 1024 * 1024, 'Creator publication supports packs up to 8 MiB; local previews support 64 MiB');
+  assert(options.visibility === undefined || ['public', 'private'].includes(options.visibility), 'Use --public or --private');
   const metadata = await api.request('/oauth/metadata');
-  assert(metadata.sdk === '2.0' && metadata.revision >= 8, 'The server does not yet support this SDK release');
+  assert(metadata.sdk === '2.0' && metadata.revision >= 8 && metadata.publicationDefault === 'public', 'The server does not yet support this SDK release');
   const account = await authorized(api, state, '/me', {}, options);
   assert(typeof account.account === 'string' && /^[0-9a-f-]{36}$/.test(account.account), 'Invalid Toymix account response');
   const source = exportProject(project), key = 'project-' + digest(account.account + '\n' + realpathSync(path));
@@ -176,12 +178,43 @@ export async function publishProject(path, api, state, options = {}) {
   if (options.game && prior?.game && options.game !== prior.game) throw new CreatorError('project_already_bound_to_a_different_game');
   const game = options.game ?? prior?.game;
   assert(game === undefined || /^u-[0-9a-f]{20}$/.test(game), 'Use an owned creator game ID');
-  const request = prior?.sourceHash === sourceHash && prior?.request ? prior.request : randomUUID();
-  state.write(key, { sourceHash, request, ...(game ? { game } : {}), ...(prior?.sourceHash === sourceHash && prior.receipt ? { receipt: prior.receipt } : {}) });
-  const result = await authorized(api, state, '/games', { body: { project, requestId: request, ...(game ? { game } : {}) }, signal: options.signal }, { ...options, expectedAccount: account.account });
-  assert(result.account === account.account && /^u-[0-9a-f]{20}$/.test(result.game?.id), 'Publication ownership mismatch');
-  state.write(key, { sourceHash, request, game: result.game.id, receipt: result });
-  const listing = await authorized(api, state, '/games', {}, options);
-  assert(listing.games?.some(row => row.id === result.game.id && row.version === result.game.version && row.sha256 === result.game.sha256), 'Uploaded game is missing from the personal library; retry this command');
-  return result;
+  const pending = prior?.request && !prior.receipt;
+  const login = { ...options, expectedAccount: account.account };
+  const current = game && !pending ? await authorized(api, state, '/games/' + game + '/status', {}, login) : undefined;
+  if (current) assert(current.game?.id === game && ['public', 'private'].includes(current.visibility), 'Cannot determine the current audience');
+  const visibility = options.visibility ?? (pending ? prior.visibility ?? 'private' : current?.visibility ?? 'public');
+  if (pending && visibility !== (prior.visibility ?? 'private')) throw new CreatorError('previous_upload_unresolved_retry_the_same_visibility');
+  const same = prior?.sourceHash === sourceHash && prior?.request && prior.receipt && prior.receipt.visibility === visibility &&
+    current?.visibility === visibility && current.game.version === prior.receipt.game.version && current.game.sha256 === prior.receipt.game.sha256;
+  const request = pending || same ? prior.request : randomUUID();
+  const legacyRetry = pending && !prior.visibility;
+  const ifVersion = pending ? prior.ifVersion : current?.game.version;
+  const target = { ...(game ? { game } : {}), ...(ifVersion ? { ifVersion } : {}), ...(legacyRetry ? {} : { visibility }) };
+  state.write(key, { sourceHash, request, ...target, ...(same ? { receipt: prior.receipt } : {}) });
+  let result;
+  try {
+    result = await authorized(api, state, legacyRetry ? '/games' : '/publications', {
+      body: { project, requestId: request, ...target }, signal: options.signal,
+    }, login);
+  } catch (error) {
+    if (error.code === 'publication_changed' || [400, 413, 422].includes(error.status)) {
+      if (prior?.receipt) state.write(key, prior);
+      else state.remove(key);
+    }
+    throw error;
+  }
+  assert(result.account === account.account && /^u-[0-9a-f]{20}$/.test(result.game?.id) && (!game || result.game.id === game), 'Publication ownership mismatch');
+  assert(result.visibility === visibility && result.game.visibility === visibility, 'Publication visibility mismatch');
+  state.write(key, { sourceHash, request, visibility, game: result.game.id, receipt: result });
+  const listing = await authorized(api, state, '/games', {}, login);
+  assert(listing.games?.some(row => row.id === result.game.id && row.version === result.game.version && row.sha256 === result.game.sha256 &&
+    row.visibility === visibility), 'Uploaded game is missing from the personal library or has changed. Check status before retrying.');
+  const guest = await api.request('/swipe?ids=' + result.game.id, { guest: true, signal: options.signal });
+  const shared = visibility === 'public';
+  const gameRow = guest.games?.find(row => row.id === result.game.id);
+  assert(Array.isArray(guest.games) && guest.packs && (shared
+    ? gameRow?.creator === 'user' && gameRow.visibility === 'public' && gameRow.version === result.game.version &&
+      gameRow.sha256 === result.game.sha256 && typeof guest.packs[result.game.id] === 'string'
+    : !gameRow && !guest.packs[result.game.id]), 'Guest access does not match the published version and visibility');
+  return { ...result, guestAccess: shared };
 }

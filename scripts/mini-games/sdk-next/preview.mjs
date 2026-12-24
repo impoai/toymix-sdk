@@ -105,7 +105,7 @@ function outer(id, child, nonce) {
       const clean = {};
       for (const [key, encoded] of Object.entries(value)) {
         if (key.length > 128 || typeof encoded !== 'string' || encoded.length > 65536) continue;
-        JSON.parse(encoded); Object.defineProperty(clean,key,{value:encoded,enumerable:true});
+        JSON.parse(encoded); Object.defineProperty(clean,key,{value:encoded,enumerable:true,configurable:true,writable:true});
       }
       return clean;
     } catch { return {}; }
