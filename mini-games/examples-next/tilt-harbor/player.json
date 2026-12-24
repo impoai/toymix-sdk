@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "mode": "local",
+  "result": "score",
+  "rules": "words.json",
+  "round": {
+    "natural": "Clear three piers in order, earning 300 points per pier. Submit once after the last delivery.",
+    "finish": "The standard player menu ends immediately at the current score, including zero.",
+    "retry": "A fall offers a same-pier retry. Restore all docks and cargo for that pier. Cleared piers and score remain.",
+    "resume": "Menu pause freezes physics and releases the tilt control. Exit preserves only the contiguous completed piers. A completed voyage restarts from the first pier."
+  },
+  "layout": {
+    "stage": [
+      360,
+      480
+    ],
+    "controls": "A drag pad occupies x=43..317, y=352..448. Touches start only inside the pad. The standard menu handles pause, end and share. Retry occupies the pad after a fall."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "mode": "local",
+  "result": "score",
+  "rules": "words.json",
+  "round": {
+    "natural": "One continuous tide run ends at nine rescues, zero hull or 72 tide seconds. Each rescue scores 100; a nine-rescue clear adds 50 per surviving heart. Submit through the standard arcade finish exactly once.",
+    "finish": "The standard player menu can end the current run at any time, including zero points. Do not add a second result screen or share flow.",
+    "retry": "The standard player retry starts a new boat, three hearts, nine lantern course and 72 tide seconds with the same launch tuning. No level selection or skip exists.",
+    "resume": "Pause retains the run, lantern charge and cooldown. Cancel active contacts and the water destination. A new presentation starts a fresh run; no campaign progress is stored, and only the host keeps its normal best score."
+  },
+  "layout": {
+    "stage": [360, 480],
+    "controls": "Safe-area-aware status controls sit above the sea. Independent move and aim sticks occupy the lower left and right, with a Pulse skill between them. One-thumb steering uses automatic visible-target aim. Water touches set a destination. WASD moves, arrows aim, Space pulses. The host menu stays outside the gameplay controls. The arcade host fits this logical stage inside portrait or landscape safe content."
+  }
+}

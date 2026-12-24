@@ -1,0 +1,32 @@
+{
+  "id": "tilt-harbor",
+  "layout": "arcade",
+  "sdk": "2.0",
+  "minRuntime": 7,
+  "copy": {
+    "en": [
+      "Tilt Harbor",
+      "Drag the brass control to tilt the pier."
+    ],
+    "zh-Hans": [
+      "摇摆港湾",
+      "拖动黄铜操控盘，倾斜码头。"
+    ],
+    "zh-Hant": [
+      "搖擺港灣",
+      "拖動黃銅操控盤，傾斜碼頭。"
+    ],
+    "ja": [
+      "ゆらゆら港",
+      "真ちゅうのパッドをドラッグして桟橋を傾けよう。"
+    ],
+    "ko": [
+      "흔들리는 항구",
+      "황동 패드를 드래그해 부두를 기울이세요."
+    ],
+    "es": [
+      "Puerto Inclinado",
+      "Arrastra el mando de latón para inclinar el muelle."
+    ]
+  }
+}

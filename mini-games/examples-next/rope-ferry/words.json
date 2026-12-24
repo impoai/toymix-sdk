@@ -1,0 +1,38 @@
+{
+  "en": {
+    "title": "Rope Ferry",
+    "begin": "Hold left or right to move the cargo.",
+    "brake": "Release early. Settle inside the glowing dock.",
+    "end": "End"
+  },
+  "zh-Hans": {
+    "title": "绳桥摆渡",
+    "begin": "按住左侧或右侧，移动货船。",
+    "brake": "提前松手，在发光码头内停稳。",
+    "end": "结束"
+  },
+  "zh-Hant": {
+    "title": "繩橋擺渡",
+    "begin": "按住左側或右側，移動貨船。",
+    "brake": "提前鬆手，在發光碼頭內停穩。",
+    "end": "結束"
+  },
+  "ja": {
+    "title": "ロープの渡し舟",
+    "begin": "左右を長押しして荷物を運ぼう。",
+    "brake": "早めに離し、光る船着場で止めよう。",
+    "end": "終了"
+  },
+  "ko": {
+    "title": "밧줄 나룻배",
+    "begin": "왼쪽 또는 오른쪽을 눌러 짐을 옮겨요.",
+    "brake": "미리 손을 떼고 빛나는 부두에서 멈춰요.",
+    "end": "종료"
+  },
+  "es": {
+    "title": "Ferry de cuerdas",
+    "begin": "Mantén izquierda o derecha para mover la carga.",
+    "brake": "Suelta pronto. Detente en el muelle brillante.",
+    "end": "Terminar"
+  }
+}

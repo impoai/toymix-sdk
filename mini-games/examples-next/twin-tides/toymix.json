@@ -1,0 +1,15 @@
+{
+  "id": "twin-tides",
+  "sdk": "1.3",
+  "minRuntime": 4,
+  "layout": "arcade",
+  "music": [82, 50, "breeze", 1, 2],
+  "copy": {
+    "en": ["Twin Tides", "Steer left, shine right. One thumb also works; on desktop use WASD and arrows."],
+    "zh-Hans": ["双潮灯舟", "左指驾驶，右指照灯。单指也能玩；桌面用 WASD 和方向键。"],
+    "zh-Hant": ["雙潮燈舟", "左指駕駛，右指照燈。單指也能玩；桌面用 WASD 和方向鍵。"],
+    "ja": ["ふた潮の灯舟", "左で操船、右で照準。一本指でも遊べます。PCはWASDと矢印キー。"],
+    "ko": ["두 물결의 등불 배", "왼쪽은 조종, 오른쪽은 빛 조준. 한 손가락도 가능해요. PC는 WASD와 방향키."],
+    "es": ["Mareas Gemelas", "Navega a la izquierda y apunta a la derecha, o usa un pulgar. En PC: WASD y flechas."]
+  }
+}

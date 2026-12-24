@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "mode": "local",
+  "result": "score",
+  "rules": "words.json",
+  "round": {
+    "natural": "A 22-second harvest ends once. Each of 30 fruit earns 3 points within 65 ms, 1 within 180 ms, or zero. Maximum 90.",
+    "finish": "The standard player menu ends the run for the current score, including zero. No separate result UI.",
+    "retry": "Replay starts a fresh identical chart at time zero. There is no level selector.",
+    "resume": "Pause preserves this round's chart and clock. Leaving starts a new harvest; there is no campaign progress. The host preserves its standard best score."
+  },
+  "layout": {
+    "stage": [360, 480],
+    "controls": "Tap the left or right half below the instruction. Both rings are large touch targets. The upper host menu owns pause, sound, end, replay and share."
+  }
+}

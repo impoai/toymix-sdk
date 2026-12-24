@@ -1,0 +1,212 @@
+{
+  "en": {
+    "title": "Glow Garden",
+    "hint": "Hold and drag the lantern. Help every moonflower bloom.",
+    "gate": "Garden",
+    "drag": "Hold and drag • guide the lantern around stones",
+    "wall": "Go around the stone wall",
+    "moth": "Moth brush: −3 seconds",
+    "clear": "Garden restored • next garden",
+    "switch": "Effect →",
+    "effects": {
+      "none": "Natural",
+      "ripple": "Pond ripple",
+      "fire": "Amber flame",
+      "ice": "Moon frost",
+      "flash": "Warm flash",
+      "outline": "Petal outline",
+      "glow": "Lantern glow"
+    },
+    "hints": [
+      "Keep the lantern near the flower until it blooms.",
+      "Go around the pillar. Stone blocks the light.",
+      "Guide the light into each sheltered corner.",
+      "Moths cost three seconds. Guide around them.",
+      "Cross the narrow paths without brushing a moth.",
+      "The stone moves. Find a safe route to every flower."
+    ],
+    "rules": [
+      "Hold or drag inside the garden to guide the lantern. It cannot pass through stone. Arrow keys also move it.",
+      "A flower blooms after about one second of nearby, unblocked light. A ring shows its progress.",
+      "Moths cost three seconds when they touch the lantern. The last garden has a moving pillar.",
+      "Tap the effect button to compare the same scene. Effects do not change the rules.",
+      "Restore six gardens in order. Each flower earns 100 points, plus remaining whole seconds when a garden clears. Time running out ends the round.",
+      "The player menu can end at any score, including zero. Exit resumes the current garden; failure retries it. Finishing all six starts a fresh round next time."
+    ]
+  },
+  "zh-Hans": {
+    "title": "月光花园",
+    "hint": "按住并拖动灯笼，让每朵月光花盛开。",
+    "gate": "花园",
+    "drag": "按住并拖动，绕过石墙引导灯笼",
+    "wall": "请绕过石墙",
+    "moth": "碰到飞蛾：扣除3秒",
+    "clear": "花园已复苏，即将进入下一园",
+    "switch": "效果 →",
+    "effects": {
+      "none": "自然",
+      "ripple": "池水波纹",
+      "fire": "琥珀火焰",
+      "ice": "月光冰霜",
+      "flash": "暖光闪白",
+      "outline": "花瓣描边",
+      "glow": "灯笼辉光"
+    },
+    "hints": [
+      "让灯笼靠近花朵，等它盛开。",
+      "绕过石柱。石头会挡住光线。",
+      "把光引入每个隐蔽的角落。",
+      "碰到飞蛾会扣3秒，请绕开。",
+      "穿过窄路，小心避开飞蛾。",
+      "石柱会移动。为每朵花寻找安全路线。"
+    ],
+    "rules": [
+      "按住或拖动花园中的位置，引导灯笼。灯笼不能穿过石墙，也可用方向键移动。",
+      "花朵受到近处无遮挡的光照约一秒后盛开，圆环显示进度。",
+      "灯笼碰到飞蛾会扣除3秒。最后一园有移动石柱。",
+      "点击效果按钮可对比同一场景。效果不改变规则。",
+      "依次复苏六座花园。每朵花得100分，过关另得剩余整秒数。时间耗尽即结算。",
+      "玩家菜单可随时结束，零分也能结算。退出后恢复当前花园，失败重试本园。全部完成后下次从头开始。"
+    ]
+  },
+  "zh-Hant": {
+    "title": "月光花園",
+    "hint": "按住並拖動燈籠，讓每朵月光花盛開。",
+    "gate": "花園",
+    "drag": "按住並拖動，繞過石牆引導燈籠",
+    "wall": "請繞過石牆",
+    "moth": "碰到飛蛾：扣除3秒",
+    "clear": "花園已復甦，即將進入下一園",
+    "switch": "效果 →",
+    "effects": {
+      "none": "自然",
+      "ripple": "池水波紋",
+      "fire": "琥珀火焰",
+      "ice": "月光冰霜",
+      "flash": "暖光閃白",
+      "outline": "花瓣描邊",
+      "glow": "燈籠輝光"
+    },
+    "hints": [
+      "讓燈籠靠近花朵，等它盛開。",
+      "繞過石柱。石頭會擋住光線。",
+      "把光引入每個隱蔽的角落。",
+      "碰到飛蛾會扣3秒，請繞開。",
+      "穿過窄路，小心避開飛蛾。",
+      "石柱會移動。為每朵花尋找安全路線。"
+    ],
+    "rules": [
+      "按住或拖動花園中的位置，引導燈籠。燈籠不能穿過石牆，也可用方向鍵移動。",
+      "花朵受到近處無遮擋的光照約一秒後盛開，圓環顯示進度。",
+      "燈籠碰到飛蛾會扣除3秒。最後一園有移動石柱。",
+      "點擊效果按鈕可對比同一場景。效果不改變規則。",
+      "依次復甦六座花園。每朵花得100分，過關另得剩餘整秒數。時間耗盡即結算。",
+      "玩家選單可隨時結束，零分也能結算。退出後恢復目前花園，失敗重試本園。全部完成後下次從頭開始。"
+    ]
+  },
+  "ja": {
+    "title": "月あかりの庭",
+    "hint": "ランタンを押したまま動かし、月の花を咲かせよう。",
+    "gate": "庭",
+    "drag": "長押しして動かす • 石を回り込もう",
+    "wall": "石の壁を回り込もう",
+    "moth": "ガに接触：残り時間 −3秒",
+    "clear": "庭が復活 • 次の庭へ",
+    "switch": "効果 →",
+    "effects": {
+      "none": "自然",
+      "ripple": "池の波紋",
+      "fire": "琥珀の炎",
+      "ice": "月の霜",
+      "flash": "暖かな閃光",
+      "outline": "花びらの輪郭",
+      "glow": "ランタンの光"
+    },
+    "hints": [
+      "花の近くに光を当て続けよう。",
+      "石柱を回り込もう。石は光を遮る。",
+      "隠れた隅にも光を届けよう。",
+      "ガに触れると3秒減る。避けよう。",
+      "ガを避けて細い道を通ろう。",
+      "石柱が動く。安全な道を探そう。"
+    ],
+    "rules": [
+      "庭を長押し、またはドラッグしてランタンを動かす。石は通り抜けられない。矢印キーでも動かせる。",
+      "近くから遮られずに約1秒照らすと花が咲く。輪が進行を示す。",
+      "ガに触れると残り時間が3秒減る。最後の庭には動く石柱がある。",
+      "効果ボタンで同じ場面を比較できる。効果はルールを変えない。",
+      "6つの庭を順番に復活させる。花は100点、庭を終えると残り秒数も得点。時間切れで終了。",
+      "プレイヤーメニューから0点でも終了できる。退出後は今の庭を再開し、失敗後も同じ庭から。全クリア後は最初から。"
+    ]
+  },
+  "ko": {
+    "title": "달빛 정원",
+    "hint": "랜턴을 길게 누르고 끌어 모든 달꽃을 피워요.",
+    "gate": "정원",
+    "drag": "길게 누르고 끌기 • 돌담을 돌아가요",
+    "wall": "돌담을 돌아가세요",
+    "moth": "나방과 접촉: 3초 차감",
+    "clear": "정원 복원 완료 • 다음 정원으로",
+    "switch": "효과 →",
+    "effects": {
+      "none": "자연",
+      "ripple": "연못 물결",
+      "fire": "호박빛 불꽃",
+      "ice": "달빛 서리",
+      "flash": "따뜻한 섬광",
+      "outline": "꽃잎 윤곽",
+      "glow": "랜턴 빛"
+    },
+    "hints": [
+      "꽃 가까이에서 빛을 비추면 꽃이 피어요.",
+      "기둥을 돌아가요. 돌은 빛을 막아요.",
+      "가려진 구석마다 빛을 전해요.",
+      "나방에 닿으면 3초가 줄어요. 피하세요.",
+      "좁은 길을 지나며 나방을 피해요.",
+      "기둥이 움직여요. 안전한 길을 찾아요."
+    ],
+    "rules": [
+      "정원을 길게 누르거나 끌어 랜턴을 움직여요. 돌담은 통과할 수 없어요. 방향키도 사용할 수 있어요.",
+      "가까이서 가리지 않은 빛을 약 1초 비추면 꽃이 피어요. 고리가 진행 상황을 보여 줘요.",
+      "나방에 닿으면 남은 시간이 3초 줄어요. 마지막 정원에는 움직이는 기둥이 있어요.",
+      "효과 버튼으로 같은 장면을 비교해요. 효과는 규칙을 바꾸지 않아요.",
+      "정원 여섯 개를 순서대로 복원해요. 꽃마다 100점, 완료 시 남은 정수 초도 점수가 돼요. 시간이 끝나면 정산해요.",
+      "플레이어 메뉴에서 0점도 끝낼 수 있어요. 나가면 현재 정원을 이어 하고 실패하면 같은 정원을 다시 해요. 모두 완료하면 처음부터 시작해요."
+    ]
+  },
+  "es": {
+    "title": "Jardín de Luz",
+    "hint": "Mantén y arrastra el farol para abrir todas las flores.",
+    "gate": "Jardín",
+    "drag": "Mantén y arrastra • rodea las piedras",
+    "wall": "Rodea el muro de piedra",
+    "moth": "Roce de polilla: −3 segundos",
+    "clear": "Jardín restaurado • al siguiente",
+    "switch": "Efecto →",
+    "effects": {
+      "none": "Natural",
+      "ripple": "Ondas del estanque",
+      "fire": "Llama ámbar",
+      "ice": "Escarcha lunar",
+      "flash": "Destello cálido",
+      "outline": "Borde de pétalos",
+      "glow": "Brillo del farol"
+    },
+    "hints": [
+      "Mantén la luz cerca de la flor hasta que abra.",
+      "Rodea la columna. La piedra bloquea la luz.",
+      "Lleva la luz a cada rincón protegido.",
+      "Las polillas restan tres segundos. Evítalas.",
+      "Cruza los pasos estrechos sin tocar polillas.",
+      "La columna se mueve. Busca una ruta segura."
+    ],
+    "rules": [
+      "Mantén o arrastra dentro del jardín para guiar el farol. No atraviesa piedra. También puedes usar las flechas.",
+      "Una flor abre tras cerca de un segundo de luz cercana y sin obstáculos. El anillo muestra el progreso.",
+      "Tocar una polilla resta tres segundos. El último jardín tiene una columna móvil.",
+      "Toca el botón de efecto para comparar la misma escena. Los efectos no cambian las reglas.",
+      "Restaura seis jardines en orden. Cada flor da 100 puntos y cada jardín añade los segundos enteros restantes. La ronda acaba al agotarse el tiempo.",
+      "El menú permite terminar con cualquier puntuación, incluido cero. Al volver retomas el jardín actual; si fallas, lo repites. Tras completar los seis, empiezas de nuevo."
+    ]
+  }
+}

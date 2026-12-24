@@ -1,0 +1,363 @@
+'use strict';
+const canvas = wx.createCanvas(),
+  ctx = canvas.getContext('2d'),
+  d = require('./art')(ctx);
+const { ink, cream, gold, red, sea, box, oval, ball, poly, line, ring, star, text } = d;
+const game = require('./play'),
+  round = require('./round'),
+  config = wx.getExtConfigSync();
+const strings = require('./labels.json'),
+  words = strings[config.language] || strings.en;
+const audio = require('./music')(wx, game.rhythm);
+let best = 0,
+  beforePause = 'ready',
+  returnTo,
+  helpRows,
+  helpSize;
+try {
+  const stored = wx.getStorageSync?.('best');
+  if (Number.isSafeInteger(stored) && stored > 0 && stored <= 999999999) best = stored;
+} catch {}
+let backdrop;
+function scenery() {
+  if (!game.backdrop) return;
+  if (!backdrop && wx.createOffscreenCanvas) {
+    backdrop = wx.createOffscreenCanvas({ type: '2d', width: 720, height: 960 });
+    const painter = backdrop.getContext('2d');
+    painter.scale(2, 2);
+    game.backdrop(require('./art')(painter));
+  }
+  if (backdrop) ctx.drawImage(backdrop, 0, 0, 360, 480);
+  else game.backdrop(d);
+}
+let g,
+  phase,
+  countdown = 0,
+  dirty = true,
+  last = 0,
+  acc = 0,
+  pointer = null;
+let dx, dy, z, ratio, w, h, wide, infoX, infoY, buttonX, buttonY, lines, hintSize;
+const light = '#fbf7ec';
+function reset() {
+  audio.reset();
+  g = round(game, d, { tone: audio.tone, language: config.language, best, audio });
+  pointer = null;
+  phase = 'ready';
+  dirty = true;
+  last = 0;
+  acc = 0;
+}
+function wrap(s, size, max) {
+  ctx.font = '600 ' + size + 'px sans-serif';
+  const parts = /[ぁ-んァ-ン一-龥가-힣]/.test(s) ? [...s] : s.split(/(?<= )/);
+  const rows = [''];
+  for (const part of parts) {
+    if (rows.at(-1).length && ctx.measureText(rows.at(-1) + part).width > max) rows.push('');
+    rows[rows.length - 1] += part;
+  }
+  return rows;
+}
+function resize() {
+  const info = wx.getWindowInfo();
+  w = Math.max(1, info.windowWidth);
+  h = Math.max(1, info.windowHeight);
+  wide = w > h * 1.12;
+  ratio = Math.min(2, info.pixelRatio || 1, 1800 / Math.max(w, h));
+  canvas.width = Math.round(w * ratio);
+  canvas.height = Math.round(h * ratio);
+  const safe = info.safeArea || { top: 0, bottom: h, left: 0, right: w };
+  const top = safe.top,
+    height = Math.max(200, safe.bottom - top),
+    width = Math.max(200, safe.right - safe.left);
+  z = wide ? Math.min(width / 608, height / 480) : Math.min(width / 360, height / 698);
+  dx = safe.left + (width - z * (wide ? 608 : 360)) / 2;
+  dy = top + (height - 480 * z) / 2;
+  infoX = wide ? 484 : 180;
+  infoY = wide ? 260 : 516;
+  buttonX = wide ? 400 : 29;
+  buttonY = wide ? 44 : -40;
+  const limit = wide ? 206 : 328;
+  hintSize = 16;
+  lines = wrap(config.hint, hintSize, limit);
+  while (lines.length > (wide ? 6 : 2) && hintSize > 12) {
+    lines = wrap(config.hint, --hintSize, limit);
+  }
+  for (helpSize = 16; helpSize >= 12; helpSize--) {
+    helpRows = (g.words?.rules || []).map((line) => wrap(line, helpSize, 263));
+    if (helpRows.reduce((n, rows) => n + rows.length * (helpSize + 5) + 13, 0) <= 300) break;
+  }
+  if (pointer !== null) g.scene.cancel?.();
+  pointer = null;
+  dirty = true;
+}
+function hud() {
+  const x = wide ? 389 : 62,
+    y = wide ? 145 : -40;
+  const fg = game.night ? cream : ink;
+  text(g.score, x, y, 30 + g.bump * 36, fg, 89, 'left');
+  if (game.lives)
+    for (let i = 0; i < game.lives; i++) {
+      const px = wide ? 502 + i * 25 : 268 + i * 27,
+        py = y,
+        c = i < g.lives ? red : '#c3bcb0';
+      ball(px - 3.7, py - 2, 5.3, c);
+      ball(px + 3.7, py - 2, 5.3, c);
+      poly([px - 8.8, py - 1, px + 8.8, py - 1, px, py + 9], c);
+    }
+  if (game.time) {
+    const secs = Math.ceil(g.remaining);
+    text(secs, wide ? 555 : 315, y, 22, secs <= 5 ? red : fg);
+    ring(wide ? 555 : 315, y, 20, fg, 2, -Math.PI / 2, (Math.PI * 2 * g.remaining) / game.time - Math.PI / 2);
+  }
+  if (g.bar) text(g.bar, wide ? 526 : 295, wide ? 153 : y, 18, fg, 98);
+  if (game.night) {
+    ring(buttonX, buttonY, 21, '#ffffff55', 1.5);
+    ring(buttonX + (wide ? 55 : 148), buttonY, 20, '#ffffff55', 1.5);
+    if (g.words?.rules) ring(buttonX + (wide ? 105 : 198), buttonY, 20, '#ffffff55', 1.5);
+  }
+  ball(buttonX, buttonY, 21, ink);
+  for (const i of [-1, 1]) box(buttonX + i * 4 - 2, buttonY - 8, 4, 16, light, 2);
+  const mx = buttonX + (wide ? 55 : 148),
+    hx = mx + 50;
+  musicButton(mx, buttonY);
+  if (g.words?.rules) {
+    ball(hx, buttonY, 20, ink);
+    text('?', hx, buttonY, 23, light);
+  }
+
+  text(config.title, wide ? 484 : 180, wide ? 98 : -83, 19, fg, wide ? 205 : 228);
+  lines.forEach((label, i) =>
+    text(
+      label.trim(),
+      infoX,
+      infoY + (i - (lines.length - 1) * 0.5) * (hintSize + 4),
+      hintSize,
+      fg,
+      wide ? 210 : 338,
+      'center',
+      600,
+    ),
+  );
+  if (phase === 'ready') {
+    const y = wide ? 393 : 563;
+    box(infoX - 85, y - 19, 170, 38, game.night ? cream : ink, 19);
+    text(words[9], infoX, y, 16, game.night ? ink : cream, 148);
+  }
+}
+function pill(x, y, label, selected) {
+  box(x - 113, y - 24, 226, 48, selected ? sea : '#e9e6d9', 24);
+  text(label, x, y, 18, selected ? cream : ink, 206);
+}
+function musicButton(x, y) {
+  ball(x, y, 20, ink);
+  const color = audio.music ? light : '#a2aabe';
+  line([x - 4, y + 6, x - 4, y - 6, x + 8, y - 9, x + 8, y + 4], color, 2.8);
+  line([x - 4, y - 3, x + 8, y - 6], color, 2);
+  oval(x - 7, y + 6, 4.8, 3.6, color);
+  oval(x + 5, y + 4, 4.8, 3.6, color);
+  if (!audio.music) line([x - 10, y - 10, x + 10, y + 10], red, 3);
+}
+function overlay() {
+  box(0, 0, 360, 480, 'rgba(16,20,40,0.62)');
+  box(15, 16, 330, 448, light, 26);
+  if (phase === 'help') {
+    text(words[16], 180, 53, 23, ink, 291);
+    let y = 96;
+    helpRows.forEach((rows, i) => {
+      ball(45, y, 12, sea);
+      text(i + 1, 45, y, 13, light);
+      for (const row of rows) {
+        text(row.trim(), 66, y, helpSize, ink, 263, 'left', 600);
+        y += helpSize + 5;
+      }
+      y += 13;
+    });
+    pill(180, 420, words[17], true);
+    return;
+  }
+  text(words[1], 180, 55, 23, ink, 278);
+  text(g.score, 180, 98, 39, ink, 247);
+  text(words[0] + '  ' + Math.max(best, g.score), 180, 133, 15, sea, 258);
+  pill(180, 184, words[2], true);
+  pill(180, 241, words[3], false);
+  text(words[10], 180, 295, 17, sea, 244);
+  if (g.words?.rules) text(words[16], 180, 347, 17, ink, 236);
+  for (const [x, on, label] of [
+    [103, audio.music, 12],
+    [257, audio.effects, 14],
+  ]) {
+    box(x - 70, 388, 140, 50, on ? sea : '#e9e6d9', 18);
+    text(words[on ? label : label + 1], x, 413, 16, on ? light : ink, 127);
+  }
+}
+function draw() {
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  box(0, 0, w, h, game.bg);
+  ctx.translate(dx, dy);
+  ctx.scale(z, z);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, 360, 480);
+  ctx.clip();
+  box(0, 0, 360, 480, game.bg);
+  scenery();
+  g.scene.draw();
+  for (const p of g.particles) ball(p.x, p.y, p.t * 9, p.color);
+  if (g.flash > 0) {
+    ctx.strokeStyle = red;
+    ctx.lineWidth = g.flash * 56;
+    ctx.strokeRect(0, 0, 360, 480);
+  }
+  ctx.restore();
+  hud();
+  if (phase === 'pause' || phase === 'help') overlay();
+  if (phase === 'count') {
+    box(0, 0, 360, 480, 'rgba(16,20,40,0.4)');
+    ball(180, 232, 46, ink);
+    text(Math.min(3, Math.ceil(countdown / g.song.beat)), 180, 232, 44, cream);
+  }
+}
+function advance(ms) {
+  const elapsed = last ? Math.min(0.09, Math.max(0, (ms - last) / 1000)) : 0;
+  last = ms;
+  if (phase === 'count') {
+    countdown -= elapsed;
+    if (countdown <= 0) play();
+    dirty = true;
+  } else if (phase === 'play') {
+    acc += elapsed;
+    while (acc >= 1 / 60 && !g.over) {
+      g.step(1 / 60);
+      acc -= 1 / 60;
+    }
+    if (g.over) finish();
+    dirty = true;
+  }
+  if (dirty) {
+    draw();
+    dirty = false;
+  }
+  requestAnimationFrame(advance);
+}
+function finish() {
+  if (phase === 'done') return;
+  phase = 'done';
+  pointer = null;
+  audio.dispose();
+  if (g.score > best) {
+    try {
+      wx.setStorageSync?.('best', g.score);
+    } catch {}
+  }
+  wx.invoke('finish', { score: g.score }, () => {});
+}
+function play() {
+  audio.play();
+  phase = 'play';
+  last = 0;
+  dirty = true;
+}
+function pause() {
+  if (phase === 'play' || phase === 'ready' || phase === 'count') {
+    beforePause = phase === 'ready' ? 'ready' : 'play';
+    pointer = null;
+    g.scene.cancel?.();
+    audio.pause();
+    phase = 'pause';
+    dirty = true;
+  }
+}
+function tapControl(x, y) {
+  if (phase === 'done') return true;
+  if (phase === 'help') {
+    if (Math.abs(x - 180) < 117 && Math.abs(y - 420) < 27) phase = returnTo;
+    return true;
+  }
+  if (phase === 'pause') {
+    if (Math.abs(x - 180) < 117) {
+      if (Math.abs(y - 184) < 26) {
+        if (beforePause === 'ready') phase = 'ready';
+        else if (game.rhythm) {
+          audio.unlock();
+          last = 0;
+          countdown = 3 * g.song.beat;
+          phase = 'count';
+        } else play();
+      } else if (Math.abs(y - 241) < 26) reset();
+      else if (Math.abs(y - 295) < 24) finish();
+      else if (g.words?.rules && Math.abs(y - 347) < 24) {
+        returnTo = 'pause';
+        phase = 'help';
+      }
+    }
+    if (Math.abs(y - 413) < 27) {
+      if (Math.abs(x - 103) < 72) audio.set('music', !audio.music);
+      if (Math.abs(x - 257) < 72) {
+        audio.set('effects', !audio.effects);
+        audio.tone(660);
+      }
+    }
+    return true;
+  }
+  const mx = buttonX + (wide ? 55 : 148);
+  if (Math.hypot(x - mx, y - buttonY) < 24) {
+    audio.set('music', !audio.music);
+    return true;
+  }
+  if (g.words?.rules && Math.hypot(x - mx - 50, y - buttonY) < 24) {
+    pause();
+    returnTo = beforePause === 'ready' ? 'ready' : 'pause';
+    phase = 'help';
+    return true;
+  }
+  if (Math.hypot(x - buttonX, y - buttonY) < 28) {
+    pause();
+    return true;
+  }
+  if (phase === 'ready' && Math.abs(x - infoX) < 92 && Math.abs(y - (wide ? 393 : 563)) < 26) {
+    play();
+    return true;
+  }
+  return false;
+}
+function input(kind, id, x, y) {
+  if (kind === 'down') {
+    if (pointer !== null) return;
+    dirty = true;
+    if (tapControl(x, y) || phase === 'count') return;
+    if (x < 0 || y < 0 || x > 360 || y > 480) return;
+    if (phase === 'ready') play();
+    pointer = id;
+  }
+  if (phase !== 'play' || g.over || id !== pointer) return;
+  g.scene[kind]?.(g.clamp(x, 0, 359.99), g.clamp(y, 0, 479.99));
+  if (kind === 'up' || kind === 'cancel') pointer = null;
+}
+function touch(kind, e) {
+  for (const p of e.changedTouches) input(kind, p.identifier, (p.clientX - dx) / z, (p.clientY - dy) / z);
+}
+function keyboard(kind, e) {
+  if (!game.keys || e.repeat) return;
+  const key = e.key.toLowerCase();
+  const index = game.keys.indexOf(key);
+  if (index < 0) return;
+  input(kind, key, ((index + 0.5) * 360) / game.keys.length, 423);
+}
+reset();
+resize();
+wx.onTouchStart((e) => touch('down', e));
+wx.onTouchMove((e) => touch('move', e));
+wx.onTouchEnd((e) => touch('up', e));
+wx.onTouchCancel((e) => touch('cancel', e));
+wx.onKeyDown?.((e) => keyboard('down', e));
+wx.onKeyUp?.((e) => keyboard('up', e));
+wx.onHide(pause);
+wx.onAudioInterruptionBegin?.(pause);
+wx.onShow(() => {
+  dirty = true;
+  last = 0;
+});
+wx.onWindowResize(resize);
+wx.setPreferredFramesPerSecond(game.fps || 40);
+requestAnimationFrame(advance);

@@ -1,0 +1,134 @@
+{
+  "en": {
+    "title": "Tilt Harbor",
+    "tip": "Drag the brass control to tilt the pier.",
+    "stages": [
+      "Open Water",
+      "The Long Turn",
+      "Cargo Channel"
+    ],
+    "objective": "Hold the cargo still in each glowing dock.",
+    "drag": "Drag to tilt · release to level",
+    "fell": "Cargo overboard",
+    "brake": "Level early to slow the roll.",
+    "retry": "Retry this pier",
+    "clear": "Delivery secured",
+    "rules": [
+      "Tilt the wooden pier with the brass control below it. Drag right or left and up or down. Release to level the pier; the cargo keeps rolling.",
+      "Roll the cargo to the gold dock, then hold it still until the bar fills. Visit the glowing docks in order. Teal docks wait their turn.",
+      "Complete each of the three piers to earn 300 points. A fall keeps you on the same pier. Retry restores its cargo and docks without adding points.",
+      "The third pier adds a ramp. Level early before a turn or dock. End run in the standard menu submits your current score, including zero.",
+      "Finish all three piers to end automatically. Leaving saves completed piers when local storage is available. Reopening resumes the first unfinished pier; a finished voyage starts over."
+    ]
+  },
+  "zh-Hans": {
+    "title": "摇摆港湾",
+    "tip": "拖动黄铜操控盘，倾斜码头。",
+    "stages": [
+      "初航水域",
+      "长弯航道",
+      "货运水道"
+    ],
+    "objective": "让货物依次停稳在发光泊位。",
+    "drag": "拖动倾斜 · 松手回平",
+    "fell": "货物落水了",
+    "brake": "提前回平，让货物慢下来。",
+    "retry": "重试当前码头",
+    "clear": "运送完成",
+    "rules": [
+      "拖动下方黄铜操控盘，让木码头左右或前后倾斜。松手后码头回平，货物仍会继续滚动。",
+      "将货物滚到金色泊位，停稳至进度条填满。按顺序到达发光泊位，青色泊位暂时等待。",
+      "共有三个码头，每完成一个得300分。落水后留在当前码头。重试会重置货物和泊位，不会加分。",
+      "第三个码头有斜坡。转弯或入泊前要提前回平减速。可从标准菜单结束本局，零分也能提交。",
+      "全部完成后自动结束。若本地存储可用，退出后保存已完成码头，下次从首个未完成码头继续；全部完成后重新开始。"
+    ]
+  },
+  "zh-Hant": {
+    "title": "搖擺港灣",
+    "tip": "拖動黃銅操控盤，傾斜碼頭。",
+    "stages": [
+      "初航水域",
+      "長彎航道",
+      "貨運水道"
+    ],
+    "objective": "讓貨物依序停穩在發光泊位。",
+    "drag": "拖動傾斜 · 放手回平",
+    "fell": "貨物落水了",
+    "brake": "提早回平，讓貨物慢下來。",
+    "retry": "重試目前碼頭",
+    "clear": "運送完成",
+    "rules": [
+      "拖動下方黃銅操控盤，讓木碼頭左右或前後傾斜。放手後碼頭回平，貨物仍會繼續滾動。",
+      "將貨物滾到金色泊位，停穩至進度條填滿。依序到達發光泊位，青色泊位暫時等待。",
+      "共有三個碼頭，每完成一個得300分。落水後留在目前碼頭。重試會重設貨物和泊位，不會加分。",
+      "第三個碼頭有斜坡。轉彎或入泊前要提早回平減速。可從標準選單結束本局，零分也能提交。",
+      "全部完成後自動結束。若本機儲存可用，離開後儲存已完成碼頭，下次從首個未完成碼頭繼續；全部完成後重新開始。"
+    ]
+  },
+  "ja": {
+    "title": "ゆらゆら港",
+    "tip": "真ちゅうのパッドをドラッグして桟橋を傾けよう。",
+    "stages": [
+      "はじめの海",
+      "大きな曲がり角",
+      "貨物の水路"
+    ],
+    "objective": "光る停泊所で順に荷物を止めよう。",
+    "drag": "ドラッグで傾ける・離すと水平に",
+    "fell": "荷物が海に落ちた",
+    "brake": "早めに水平に戻して減速しよう。",
+    "retry": "この桟橋をやり直す",
+    "clear": "配達完了",
+    "rules": [
+      "下の真ちゅうのパッドを上下左右にドラッグすると、木の桟橋が傾きます。離すと水平に戻りますが、荷物は転がり続けます。",
+      "金色の停泊所に荷物を運び、バーが満ちるまで静止させます。光る順に進んでください。青緑の停泊所はまだ待機中です。",
+      "桟橋は3つ。1つクリアするたびに300点です。落ちても同じ桟橋をやり直せます。やり直しでは荷物と停泊所が戻り、点数は増えません。",
+      "3つ目には坂があります。曲がり角や停泊所の手前で早めに水平に戻しましょう。標準メニューから0点でも終了できます。",
+      "全てクリアすると自動で終了します。保存が使える場合はクリア済みの桟橋を記録し、次回は最初の未クリア地点から再開します。全クリア後は最初からです。"
+    ]
+  },
+  "ko": {
+    "title": "흔들리는 항구",
+    "tip": "황동 패드를 드래그해 부두를 기울이세요.",
+    "stages": [
+      "첫 항해",
+      "긴 굽이",
+      "화물 수로"
+    ],
+    "objective": "빛나는 정박지마다 화물을 멈추세요.",
+    "drag": "드래그해 기울이기 · 놓으면 수평",
+    "fell": "화물이 물에 빠졌어요",
+    "brake": "미리 수평으로 돌려 속도를 줄이세요.",
+    "retry": "이 부두 다시 도전",
+    "clear": "배달 완료",
+    "rules": [
+      "아래 황동 패드를 상하좌우로 드래그하면 나무 부두가 기울어요. 놓으면 수평으로 돌아오지만 화물은 계속 굴러요.",
+      "금빛 정박지로 화물을 옮기고 막대가 찰 때까지 멈추세요. 빛나는 순서대로 방문하세요. 청록색 정박지는 대기 중이에요.",
+      "부두는 세 곳이며 한 곳을 마칠 때마다 300점이에요. 빠져도 같은 부두에 남아요. 다시 도전하면 화물과 정박지가 초기화되며 점수는 늘지 않아요.",
+      "세 번째 부두에는 경사로가 있어요. 굽이와 정박지 앞에서 미리 수평으로 돌리세요. 기본 메뉴에서 0점을 포함한 현재 점수로 종료할 수 있어요.",
+      "모두 마치면 자동으로 종료해요. 로컬 저장이 가능하면 완료한 부두를 저장하고 다음에는 첫 미완료 부두부터 이어가요. 모두 완료한 항해는 처음부터 시작해요."
+    ]
+  },
+  "es": {
+    "title": "Puerto Inclinado",
+    "tip": "Arrastra el mando de latón para inclinar el muelle.",
+    "stages": [
+      "Aguas abiertas",
+      "El gran giro",
+      "Canal de carga"
+    ],
+    "objective": "Detén la carga en cada atraque iluminado.",
+    "drag": "Arrastra para inclinar · suelta para nivelar",
+    "fell": "Carga al agua",
+    "brake": "Nivela antes para frenar el giro.",
+    "retry": "Reintentar este muelle",
+    "clear": "Entrega completada",
+    "rules": [
+      "Arrastra el mando de latón de abajo en cualquier dirección para inclinar el muelle. Al soltarlo, el muelle se nivela, pero la carga sigue rodando.",
+      "Lleva la carga al atraque dorado y mantenla quieta hasta llenar la barra. Visita los atraques iluminados en orden. Los de color verde azulado esperan su turno.",
+      "Completa tres muelles. Cada uno da 300 puntos. Si caes, sigues en el mismo muelle. Reintentar restaura la carga y los atraques sin sumar puntos.",
+      "El tercer muelle añade una rampa. Nivela antes de girar o atracar. Termina desde el menú estándar para enviar tu puntuación actual, incluido cero.",
+      "Al completar los tres muelles, la partida termina sola. Si hay almacenamiento local, se guardan los muelles completados y vuelves al primero pendiente. Un viaje terminado comienza de nuevo."
+    ]
+  }
+}

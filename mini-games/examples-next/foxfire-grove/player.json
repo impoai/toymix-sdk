@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "mode": "local",
+  "result": "score",
+  "rules": "words.json",
+  "round": {
+    "natural": "Clear all three passes in order. Submit kill, wave and surviving heart points once after the last bell.",
+    "finish": "End in the player menu, on defeat or after a clear for the current score, including zero.",
+    "retry": "Restore the current pass with its original money, sentry and enemy script. A finished campaign restarts at the first gate.",
+    "resume": "Keep the paused wave, shot times and defenders. A new session resumes at the first unfinished pass if host storage is available."
+  },
+  "layout": {
+    "stage": [
+      384,
+      704
+    ],
+    "controls": "The map uses stone building rings. Tap a guardian and a ring in either order, or drag. Tap the road to aim Foxfire. The upper left player menu pauses and ends a run. Wave and speed controls sit below or beside the map."
+  }
+}

@@ -1,0 +1,8 @@
+[
+  { "name": "input", "since": "1.3", "exports": [] },
+  { "name": "tree", "since": "1.3", "exports": [] },
+  { "name": "gestures", "since": "1.3", "exports": [] },
+  { "name": "gui", "since": "1.3", "exports": ["FlowContainer", "HFlowContainer", "VFlowContainer", "SafeAreaContainer", "AspectRatioContainer"] },
+  { "name": "touchcontrols", "since": "1.3", "exports": ["TouchScreenButton", "DualJoystick2D"] },
+  { "name": "hud", "since": "1.3", "exports": ["SkillButton", "SkillBar", "AdaptiveHUD"] }
+]

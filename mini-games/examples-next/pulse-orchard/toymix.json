@@ -1,0 +1,15 @@
+{
+  "id": "pulse-orchard",
+  "sdk": "1.4",
+  "minRuntime": 5,
+  "layout": "arcade",
+  "music": [96, 48, "breeze", 0, 0],
+  "copy": {
+    "en": ["Pulse Orchard", "Tap each fruit as it reaches its ring."],
+    "zh-Hans": ["节拍果园", "果实落到圆环时，点按对应的一侧。"],
+    "zh-Hant": ["節拍果園", "果實落到圓環時，點按對應的一側。"],
+    "ja": ["リズム果樹園", "実が輪に届いたら、その側をタップ。"],
+    "ko": ["리듬 과수원", "열매가 원에 닿을 때 해당 쪽을 누르세요."],
+    "es": ["Huerto rítmico", "Toca cada fruta cuando llegue a su aro."]
+  }
+}

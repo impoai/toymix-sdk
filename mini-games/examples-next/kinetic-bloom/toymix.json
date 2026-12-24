@@ -1,0 +1,14 @@
+{
+  "id": "kinetic-bloom",
+  "layout": "arcade",
+  "sdk": "1.4",
+  "minRuntime": 5,
+  "copy": {
+    "en": ["Kinetic Bloom", "Move close, then cut the thorn blooms."],
+    "zh-Hans": ["花刃律动", "靠近荆棘花，再挥刃。"],
+    "zh-Hant": ["花刃律動", "靠近荊棘花，再揮刃。"],
+    "ja": ["花刃のリズム", "近づいて、トゲの花を斬ろう。"],
+    "ko": ["꽃날의 리듬", "다가가서 가시꽃을 베세요."],
+    "es": ["Flor en movimiento", "Acércate y corta las flores de espinas."]
+  }
+}

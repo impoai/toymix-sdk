@@ -1,0 +1,98 @@
+{
+  "en": {
+    "title": "Twin Tides", "lanterns": "Lanterns", "seconds": "s", "steer": "Steer", "aim": "Aim light", "pulse": "Pulse",
+    "manual": "Manual light", "auto": "Auto light", "guide": "One thumb steers. A second aims the light.",
+    "speed": "Tide speed", "slow": "Slow tide",
+    "phases": ["Harbor · wake the lanterns", "Crossing · light around the reefs", "Open sea · steer and shine"],
+    "rules": [
+      "Rescue nine floating lanterns before the 72-second tide clock ends. Keep each lantern in the gold beam until its white ring is full.",
+      "Drag the left stick to steer. Hold the right stick to aim independently. Each stick keeps its own finger, even when the fingers cross.",
+      "With one thumb, steer and let the light aim automatically. You can also tap or drag the water to choose a destination; tap around reefs to go around them.",
+      "On a keyboard, use WASD to steer and arrow keys to aim. Without manual aim, the light follows the nearest visible lantern. Space triggers Pulse.",
+      "Reefs stop the boat and block its light. Later lanterns drift and red sea urchins cross the route. An urchin hit removes one of your three hearts.",
+      "The center Pulse button gives a short shield and faster lantern charging. It recharges in five tide seconds. Its shaded area shows the recharge.",
+      "Each rescued lantern earns 100 points. Rescue all nine for 50 more points per heart left. The run ends at nine rescues, zero hearts or the tide deadline.",
+      "Use the standard player menu to pause or end early, including at zero points. Resume keeps this run; leaving or Retry starts a fresh harbor. The player handles results, replay and sharing."
+    ]
+  },
+  "zh-Hans": {
+    "title": "双潮灯舟", "lanterns": "灯笼", "seconds": "秒", "steer": "驾驶", "aim": "照灯", "pulse": "潮光",
+    "manual": "手动照灯", "auto": "自动照灯", "guide": "单指驾驶；第二指独立照灯。",
+    "speed": "潮汐速度", "slow": "缓潮",
+    "phases": ["港湾 · 唤醒漂流灯", "渡口 · 绕礁照灯", "外海 · 驾驶与照灯并行"],
+    "rules": [
+      "在 72 秒潮汐计时结束前救回九盏漂流灯。让灯笼留在金色光束中，直到白色圆环充满。",
+      "拖左摇杆驾驶，按住右摇杆独立照灯。每个摇杆只跟随自己的手指，两指交叉也不会交换控制。",
+      "单指时只需驾驶，灯光会自动瞄准。也可点击或拖动水面设置目的地；经过礁石时分段点击绕行。",
+      "键盘用 WASD 驾驶，方向键照灯。不手动瞄准时，灯光追踪最近且未被遮挡的灯笼。空格发动潮光。",
+      "礁石会挡住小船和灯光。后半程灯笼开始漂动，红色海胆横穿航线。碰到海胆会失去三颗爱心中的一颗。",
+      "中央的潮光按钮会提供短暂护盾，并加快灯笼充能。它每五个潮汐秒恢复一次，阴影表示恢复进度。",
+      "每救回一盏灯得 100 分。救齐九盏后，每颗剩余爱心再加 50 分。救齐、爱心耗尽或计时结束时结算。",
+      "从标准菜单暂停或提前结束，零分也能结束。继续保留当前局面；退出或重玩从港湾重新开始。平台负责成绩、重玩和分享。"
+    ]
+  },
+  "zh-Hant": {
+    "title": "雙潮燈舟", "lanterns": "燈籠", "seconds": "秒", "steer": "駕駛", "aim": "照燈", "pulse": "潮光",
+    "manual": "手動照燈", "auto": "自動照燈", "guide": "單指駕駛；第二指獨立照燈。",
+    "speed": "潮汐速度", "slow": "緩潮",
+    "phases": ["港灣 · 喚醒漂流燈", "渡口 · 繞礁照燈", "外海 · 駕駛與照燈並行"],
+    "rules": [
+      "在 72 秒潮汐計時結束前救回九盞漂流燈。讓燈籠留在金色光束中，直到白色圓環充滿。",
+      "拖左搖桿駕駛，按住右搖桿獨立照燈。每個搖桿只跟隨自己的手指，兩指交叉也不會交換控制。",
+      "單指時只需駕駛，燈光會自動瞄準。也可點擊或拖動水面設定目的地；經過礁石時分段點擊繞行。",
+      "鍵盤用 WASD 駕駛，方向鍵照燈。不手動瞄準時，燈光追蹤最近且未被遮擋的燈籠。空白鍵發動潮光。",
+      "礁石會擋住小船和燈光。後半程燈籠開始漂動，紅色海膽橫穿航線。碰到海膽會失去三顆愛心中的一顆。",
+      "中央的潮光按鈕會提供短暫護盾，並加快燈籠充能。它每五個潮汐秒恢復一次，陰影表示恢復進度。",
+      "每救回一盞燈得 100 分。救齊九盞後，每顆剩餘愛心再加 50 分。救齊、愛心耗盡或計時結束時結算。",
+      "從標準選單暫停或提前結束，零分也能結束。繼續保留目前局面；離開或重玩從港灣重新開始。平台負責成績、重玩與分享。"
+    ]
+  },
+  "ja": {
+    "title": "ふた潮の灯舟", "lanterns": "灯籠", "seconds": "秒", "steer": "操船", "aim": "照らす", "pulse": "潮の光",
+    "manual": "手動照準", "auto": "自動照準", "guide": "一本指で操船。もう一本で光を向けよう。",
+    "speed": "潮の速さ", "slow": "ゆるい潮",
+    "phases": ["港 · 灯籠を目覚めさせよう", "渡り瀬 · 岩を回って照らそう", "外海 · 操船と照準を同時に"],
+    "rules": [
+      "潮の時計が72秒になる前に、九つの灯籠を救おう。金色の光を当て続け、白い輪を満たそう。",
+      "左スティックをドラッグして操船。右を押さえて光を向けよう。指が交差しても、それぞれの操作は入れ替わらない。",
+      "一本指なら操船だけで光は自動照準。水面のタップやドラッグでも目的地を指定できる。岩は途中に点を置いて回ろう。",
+      "キーボードはWASDで操船、矢印キーで照準。手動照準をやめると、遮られていない最寄りの灯籠を照らす。Spaceで潮の光。",
+      "岩は舟と光を遮る。後半は灯籠が漂い、赤いウニが航路を横切る。ウニに当たると三つのハートが一つ減る。",
+      "中央の潮の光は短いシールドと灯籠の充填加速を与える。潮の時計で五秒ごとに回復し、影が回復状況を示す。",
+      "灯籠一つで100点。九つすべて救うと、残ったハート一つにつき50点を加算。九つ救うか、ハートが尽きるか、時間切れで終了。",
+      "標準メニューで一時停止や早期終了ができ、零点でも終了できる。再開は同じ局面。退出や再挑戦は港から新しく開始。結果と再プレイ、共有はプレイヤー画面で行う。"
+    ]
+  },
+  "ko": {
+    "title": "두 물결의 등불 배", "lanterns": "등불", "seconds": "초", "steer": "조종", "aim": "빛 조준", "pulse": "물결빛",
+    "manual": "수동 조준", "auto": "자동 조준", "guide": "한 손가락으로 조종, 다른 손가락으로 조준해요.",
+    "speed": "물결 속도", "slow": "느린 물결",
+    "phases": ["항구 · 등불 깨우기", "여울 · 바위를 돌아 비추기", "먼바다 · 조종과 조준을 함께"],
+    "rules": [
+      "72초의 물결 시간이 끝나기 전에 떠다니는 등불 아홉 개를 구하세요. 흰 고리가 찰 때까지 금빛을 비추세요.",
+      "왼쪽 스틱을 끌어 배를 조종하고 오른쪽을 눌러 빛을 따로 조준해요. 손가락이 교차해도 각 스틱은 처음 손가락만 따라가요.",
+      "한 손가락으로는 조종만 하면 빛이 자동으로 조준해요. 물 위를 누르거나 끌어 목적지를 정할 수도 있어요. 바위는 중간 지점을 눌러 돌아가세요.",
+      "키보드는 WASD로 조종하고 방향키로 조준해요. 수동 조준을 멈추면 가리지 않은 가장 가까운 등불을 비춰요. Space로 물결빛을 써요.",
+      "바위는 배와 빛을 막아요. 후반에는 등불이 움직이고 붉은 성게가 길을 가로질러요. 성게에 닿으면 하트 세 개 중 하나를 잃어요.",
+      "가운데 물결빛 버튼은 짧은 보호막과 더 빠른 등불 충전을 줘요. 물결 시간 5초마다 회복하며 그늘이 남은 회복량을 보여줘요.",
+      "등불마다 100점이에요. 아홉 개를 모두 구하면 남은 하트마다 50점을 더 받아요. 모두 구하거나 하트가 없거나 시간이 끝나면 종료돼요.",
+      "표준 메뉴에서 일시 정지하거나 일찍 끝낼 수 있으며 0점도 제출돼요. 계속하면 현재 상태를 유지해요. 나가거나 다시 하면 항구에서 새로 시작해요. 결과, 다시 하기, 공유는 플레이어 화면을 써요."
+    ]
+  },
+  "es": {
+    "title": "Mareas Gemelas", "lanterns": "Faroles", "seconds": "s", "steer": "Navegar", "aim": "Apuntar", "pulse": "Pulso",
+    "manual": "Luz manual", "auto": "Luz auto", "guide": "Un pulgar navega. El otro dirige la luz.",
+    "speed": "Velocidad de la marea", "slow": "Marea lenta",
+    "phases": ["Puerto · despierta los faroles", "Paso · ilumina rodeando las rocas", "Mar abierto · navega e ilumina"],
+    "rules": [
+      "Rescata nueve faroles antes de que acaben los 72 segundos de marea. Mantén cada farol en el haz dorado hasta llenar su aro blanco.",
+      "Arrastra el control izquierdo para navegar. Mantén el derecho para apuntar por separado. Cada control conserva su dedo aunque se crucen.",
+      "Con un pulgar, navega y deja que la luz apunte sola. También puedes tocar o arrastrar el agua para elegir destino; marca puntos para rodear las rocas.",
+      "Con teclado, usa WASD para navegar y las flechas para apuntar. Al soltar el apuntado, la luz sigue al farol visible más cercano. Espacio activa Pulso.",
+      "Las rocas bloquean el barco y la luz. Más tarde los faroles flotan y los erizos rojos cruzan la ruta. Cada golpe de erizo cuesta uno de tus tres corazones.",
+      "El botón Pulso da un escudo breve y carga los faroles más deprisa. Se recarga en cinco segundos de marea; la sombra muestra la recarga.",
+      "Cada farol da 100 puntos. Salva los nueve para ganar 50 más por corazón restante. La ronda acaba con nueve rescates, sin corazones o al agotarse el tiempo.",
+      "Usa el menú del jugador para pausar o terminar, incluso con cero puntos. Continuar conserva la ronda; salir o reintentar empieza en el puerto. Los resultados, la repetición y compartir usan el reproductor."
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "threadwake",
+  "sdk": "1.3",
+  "minRuntime": 4,
+  "layout": "arcade",
+  "copy": {
+    "en": ["Threadwake", "Collect 12 pearls. Move with the left stick; aim at mines with the right."],
+    "zh-Hans": ["穿流", "收集 12 颗珍珠。左摇杆航行，右摇杆瞄准水雷。"],
+    "zh-Hant": ["穿流", "收集 12 顆珍珠。左搖桿航行，右搖桿瞄準水雷。"],
+    "ja": ["糸の航跡", "真珠を12個集めよう。左スティックで移動、右スティックで機雷を狙う。"],
+    "ko": ["물결 사이", "진주 12개를 모으세요. 왼쪽 스틱으로 이동하고 오른쪽 스틱으로 기뢰를 조준하세요."],
+    "es": ["Estela de hilo", "Recoge 12 perlas. Mueve con el control izquierdo y apunta a las minas con el derecho."]
+  }
+}

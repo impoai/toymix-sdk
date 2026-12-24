@@ -1,0 +1,57 @@
+[
+  {
+    "id": "twin-tides",
+    "sdk": "1.3",
+    "files": ["toymix.json", "play.js", "rules.js", "paint.js", "player.json", "words.json"]
+  },
+  {
+    "id": "threadwake",
+    "sdk": "1.3",
+    "files": ["toymix.json", "play.js", "model.js", "player.json", "words.json"]
+  },
+  {
+    "id": "kinetic-bloom",
+    "sdk": "1.4",
+    "files": ["toymix.json", "play.js", "duel.js", "player.json", "words.json"]
+  },
+  {
+    "id": "pulse-orchard",
+    "sdk": "1.4",
+    "files": ["toymix.json", "play.js", "chart.json", "player.json", "words.json", "assets/grove-a.wav", "assets/grove-b.wav", "assets/pear.wav", "assets/plum.wav"]
+  },
+  {
+    "id": "glow-garden",
+    "sdk": "1.4",
+    "files": ["toymix.json", "play.js", "garden.js", "gardenart.js", "player.json", "words.json"]
+  },
+  {
+    "id": "lantern-guard",
+    "sdk": "1.4",
+    "files": ["toymix.json", "play.js", "model.js", "paint.js", "player.json", "words.json"]
+  },
+  {
+    "id": "foxfire-grove",
+    "sdk": "1.4",
+    "files": ["toymix.json", "play.js", "artwork.js", "brush.js", "campaign.js", "defense.js", "field.js", "hud.js", "layout.js", "outcome.js", "player.json", "sound.js", "words.json", "assets/crossing.webp", "assets/guardians.webp", "assets/night.webp", "assets/parade.webp", "assets/relics.webp", "assets/valley.webp"]
+  },
+  {
+    "id": "rope-ferry",
+    "sdk": "1.5",
+    "files": ["toymix.json", "play.js", "words.json"]
+  },
+  {
+    "id": "river-path",
+    "sdk": "1.5",
+    "files": ["toymix.json", "play.js", "words.json"]
+  },
+  {
+    "id": "signal-grove",
+    "sdk": "2.0",
+    "files": ["toymix.json", "play.js", "words.json", "assets/lantern.bin"]
+  },
+  {
+    "id": "tilt-harbor",
+    "sdk": "2.0",
+    "files": ["toymix.json", "play.js", "course.js", "player.json", "words.json"]
+  }
+]

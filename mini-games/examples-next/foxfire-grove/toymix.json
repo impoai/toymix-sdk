@@ -1,0 +1,39 @@
+{
+  "id": "foxfire-grove",
+  "layout": "table",
+  "sdk": "1.4",
+  "minRuntime": 5,
+  "music": [
+    98,
+    50,
+    "breeze",
+    1,
+    2
+  ],
+  "copy": {
+    "en": [
+      "Foxfire Grove",
+      "Tap a stone ring, then choose a guardian."
+    ],
+    "zh-Hans": [
+      "狐火林苑",
+      "点石圈，选一位守卫建塔"
+    ],
+    "zh-Hant": [
+      "狐火林苑",
+      "點石圈，選一位守衛建塔"
+    ],
+    "ja": [
+      "狐火の森",
+      "石の輪をタップして守り手を選ぼう"
+    ],
+    "ko": [
+      "여우불 숲",
+      "돌 테두리를 누른 뒤 수호자를 골라요"
+    ],
+    "es": [
+      "Arboleda del Zorro",
+      "Toca un círculo y elige un guardián."
+    ]
+  }
+}

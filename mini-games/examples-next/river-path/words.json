@@ -1,0 +1,44 @@
+{
+  "en": {
+    "title": "River Path",
+    "begin": "Tap either bridge to guide six river mice home.",
+    "calm": "Clear water. Choose the shorter crossing.",
+    "log": "A floating log blocks a bridge. Switch crossings!",
+    "end": "End"
+  },
+  "zh-Hans": {
+    "title": "河岸归途",
+    "begin": "点一座桥，带六只河鼠回家。",
+    "calm": "水面平静，选择较短的路线。",
+    "log": "浮木挡住一座桥，换一条路线！",
+    "end": "结束"
+  },
+  "zh-Hant": {
+    "title": "河岸歸途",
+    "begin": "點一座橋，帶六隻河鼠回家。",
+    "calm": "水面平靜，選擇較短的路線。",
+    "log": "浮木擋住一座橋，換一條路線！",
+    "end": "結束"
+  },
+  "ja": {
+    "title": "川辺の帰り道",
+    "begin": "橋をタップして6匹のネズミを家へ。",
+    "calm": "川は穏やか。近い橋を選ぼう。",
+    "log": "流木が橋をふさいだ。別の橋へ！",
+    "end": "終了"
+  },
+  "ko": {
+    "title": "강가의 귀갓길",
+    "begin": "다리를 눌러 강쥐 여섯 마리를 집으로 이끌어요.",
+    "calm": "물결이 잔잔해요. 짧은 길을 골라요.",
+    "log": "떠내려온 통나무가 다리를 막아요. 길을 바꿔요!",
+    "end": "종료"
+  },
+  "es": {
+    "title": "Camino del río",
+    "begin": "Toca un puente y guía seis ratones a casa.",
+    "calm": "Agua tranquila. Elige el cruce más corto.",
+    "log": "Un tronco bloquea un puente. ¡Cambia de cruce!",
+    "end": "Terminar"
+  }
+}

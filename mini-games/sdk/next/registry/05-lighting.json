@@ -1,0 +1,9 @@
+[
+  {"name":"shader2d","since":"1.4","exports":["Shader2D"]},
+  {"name":"material2d","since":"1.4","exports":["CanvasMaterial2D"]},
+  {"name":"gl2d","since":"1.4","exports":["GL2DRenderer"]},
+  {"name":"light2d","since":"1.4","exports":["PointLight2D","DirectionalLight2D","LightOccluder2D","LightLayer2D","light_segments","light_visibility_polygon","light_shadow_quads","light_is_occluded"]},
+  {"name":"particles2d","since":"1.4","exports":["ParticlePool2D","PooledParticles2D","RibbonTrail2D"]},
+  {"name":"vfx2d","since":"1.4","exports":["MaterialCanvas2D"]},
+  {"name":"painter","since":"1.4","exports":["CanvasPainter2D"]}
+]

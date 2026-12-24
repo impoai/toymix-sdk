@@ -1,0 +1,8 @@
+[
+  { "name": "animation", "since": "1.3", "exports": [] },
+  { "name": "blend", "since": "1.3", "exports": ["AnimationCurve", "blend_animation_values"] },
+  { "name": "animationtree", "since": "1.3", "exports": ["AnimationNodeAnimation", "AnimationNodeBlendSpace1D", "AnimationNodeBlendSpace2D", "AnimationNodeStateMachine", "AnimationNodeStateMachineTransition", "AnimationNodeStateMachinePlayback", "AnimationTree"] },
+  { "name": "skeleton", "since": "1.4", "exports": ["Bone2D", "Skeleton2D", "SkeletonModification2DTwoBoneIK"] },
+  { "name": "skin", "since": "1.4", "exports": ["Skin2D", "SkinnedMesh2D"] },
+  { "name": "spritelibrary", "since": "1.4", "exports": ["SpriteLibrary2D"] }
+]

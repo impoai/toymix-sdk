@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "mode": "local",
+  "result": "score",
+  "rules": "words.json",
+  "round": {
+    "natural": "Clear six sequential watches, then submit once after the dawn message.",
+    "finish": "The host player menu ends immediately at the current score, including zero.",
+    "retry": "Retry restores the current watch and its gifts. A new completed run starts at watch one.",
+    "resume": "The host menu pauses simulation. Local storage restores the first uncleared watch and earned gifts."
+  },
+  "layout": {
+    "stage": [
+      384,
+      704
+    ],
+    "controls": "Independent move and aim sticks below the courtyard; a centered pulse button; WASD, arrows and Space on desktop. Host owns menu, finish, replay and share."
+  }
+}

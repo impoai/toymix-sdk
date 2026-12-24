@@ -1,0 +1,26 @@
+{
+  "en": {
+    "title": "Kinetic Bloom", "hint": "Move close, then cut the thorn blooms.", "combo": "Step in · Cut · Step back", "move": "Move  /  A D", "cut": "Cut", "cutHint": "Space / J", "phase": ["Dusk · Find your reach", "Thorns · Break the shell twice", "Moonrise · Choose your moment"],
+    "rules": ["Move with the two arrows at the bottom, or A/D and the arrow keys.", "Tap Cut or press Space/J to swing. Blooms within one blade length take a hit; a shell needs two cuts.", "Each cleared bloom scores 100. Cutting starts a short recovery; moving during recovery is allowed.", "After 12 seconds, shelled blooms arrive. After 27 seconds, mixed speeds require careful spacing.", "Touching a bloom costs one of three hearts. A brief glow protects you after a hit.", "The run ends after 45 seconds or when all hearts are gone. End from the standard menu at any time, including zero points. Replay starts a fresh run."]
+  },
+  "zh-Hans": {
+    "title": "花刃律动", "hint": "靠近荆棘花，再挥刃。", "combo": "靠近 · 挥刃 · 后退", "move": "移动 / A D", "cut": "挥刃", "cutHint": "空格 / J", "phase": ["暮色 · 熟悉攻击距离", "荆棘 · 两次挥刃破壳", "月升 · 把握出手时机"],
+    "rules": ["用底部两个方向按钮移动，也可用 A/D 或键盘方向键。", "点挥刃或按空格/J 攻击。剑刃范围内的花会受击；带壳的花需要两次攻击。", "每清除一朵花得 100 分。挥刃后有短暂恢复，恢复期间仍可移动。", "12 秒后出现带壳的花。27 秒后，敌人的速度不同，需要调整距离。", "碰到花会失去一颗心，共有三颗心。受击后短暂发光时不会再次受伤。", "45 秒到时或爱心耗尽时结束。随时可从标准菜单结束，包括零分；再玩会开始新一局。"]
+  },
+  "zh-Hant": {
+    "title": "花刃律動", "hint": "靠近荊棘花，再揮刃。", "combo": "靠近 · 揮刃 · 後退", "move": "移動 / A D", "cut": "揮刃", "cutHint": "空白鍵 / J", "phase": ["暮色 · 熟悉攻擊距離", "荊棘 · 兩次揮刃破殼", "月升 · 把握出手時機"],
+    "rules": ["用底部兩個方向按鈕移動，也可用 A/D 或鍵盤方向鍵。", "點揮刃或按空白鍵/J 攻擊。劍刃範圍內的花會受擊；帶殼的花需要兩次攻擊。", "每清除一朵花得 100 分。揮刃後有短暫恢復，恢復期間仍可移動。", "12 秒後出現帶殼的花。27 秒後，敵人的速度不同，需要調整距離。", "碰到花會失去一顆心，共有三顆心。受擊後短暫發光時不會再次受傷。", "45 秒到時或愛心耗盡時結束。隨時可從標準選單結束，包括零分；再玩會開始新一局。"]
+  },
+  "ja": {
+    "title": "花刃のリズム", "hint": "近づいて、トゲの花を斬ろう。", "combo": "近づく · 斬る · 下がる", "move": "移動 / A D", "cut": "斬る", "cutHint": "Space / J", "phase": ["夕暮れ · 間合いを覚える", "トゲ · 二度斬って殻を割る", "月の出 · 好機を選ぶ"],
+    "rules": ["下の矢印ボタン、A/D、またはキーボードの矢印キーで移動します。", "「斬る」か Space/J で攻撃します。刃の届く花に命中し、殻のある花には二度の攻撃が必要です。", "花を倒すと100点です。攻撃後は少し待つ必要がありますが、その間も移動できます。", "12秒後に殻のある花が登場します。27秒後は速さが混ざるため、間合いの調整が必要です。", "花に触れると三つのハートが一つ減ります。被弾後に光っている間は守られます。", "45秒経過かハートがなくなると終了します。標準メニューから0点でも終了でき、再プレイは新しい一局です。"]
+  },
+  "ko": {
+    "title": "꽃날의 리듬", "hint": "다가가서 가시꽃을 베세요.", "combo": "다가가기 · 베기 · 물러나기", "move": "이동 / A D", "cut": "베기", "cutHint": "스페이스 / J", "phase": ["황혼 · 공격 거리 익히기", "가시 · 두 번 베어 껍질 깨기", "달맞이 · 공격할 순간 고르기"],
+    "rules": ["아래의 두 화살표 버튼, A/D 또는 키보드 방향키로 이동하세요.", "베기 버튼이나 스페이스/J로 공격하세요. 칼이 닿는 꽃이 맞으며 껍질이 있는 꽃은 두 번 베어야 합니다.", "꽃을 없앨 때마다 100점을 얻습니다. 공격 후에는 잠시 회복하며 그동안 이동할 수 있습니다.", "12초 뒤에는 껍질이 있는 꽃이 나타납니다. 27초 뒤에는 서로 다른 속도에 맞춰 거리를 조절해야 합니다.", "꽃에 닿으면 세 개의 하트 중 하나를 잃습니다. 맞은 뒤 잠시 빛나는 동안 보호받습니다.", "45초가 지나거나 하트가 없어지면 끝납니다. 기본 메뉴에서 0점으로도 끝낼 수 있으며 다시 하기는 새 게임을 시작합니다."]
+  },
+  "es": {
+    "title": "Flor en movimiento", "hint": "Acércate y corta las flores de espinas.", "combo": "Acércate · Corta · Retrocede", "move": "Mover / A D", "cut": "Cortar", "cutHint": "Espacio / J", "phase": ["Ocaso · Aprende el alcance", "Espinas · Rompe la coraza dos veces", "Luna · Elige el momento"],
+    "rules": ["Muévete con las dos flechas inferiores, A/D o las flechas del teclado.", "Toca Cortar o pulsa Espacio/J. El golpe alcanza las flores cercanas; una coraza necesita dos golpes.", "Cada flor eliminada da 100 puntos. Tras cortar hay una breve recuperación durante la que puedes moverte.", "A los 12 segundos llegan las corazas. A los 27, las velocidades mezcladas exigen ajustar la distancia.", "Tocar una flor quita uno de tus tres corazones. El brillo tras un golpe te protege por un momento.", "La partida termina a los 45 segundos o al perder todos los corazones. Puedes terminar desde el menú estándar, incluso con cero puntos. Volver a jugar inicia una partida nueva."]
+  }
+}

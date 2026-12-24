@@ -1,0 +1,14 @@
+{
+  "id": "river-path",
+  "layout": "arcade",
+  "sdk": "1.5",
+  "minRuntime": 6,
+  "copy": {
+    "en": ["River Path", "Tap either bridge to guide six river mice home."],
+    "zh-Hans": ["河岸归途", "点一座桥，带六只河鼠回家。"],
+    "zh-Hant": ["河岸歸途", "點一座橋，帶六隻河鼠回家。"],
+    "ja": ["川辺の帰り道", "橋をタップして6匹のネズミを家へ。"],
+    "ko": ["강가의 귀갓길", "다리를 눌러 강쥐 여섯 마리를 집으로 이끌어요."],
+    "es": ["Camino del río", "Toca un puente y guía seis ratones a casa."]
+  }
+}

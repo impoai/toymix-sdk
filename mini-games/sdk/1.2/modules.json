@@ -1,0 +1,213 @@
+{
+  "animation": [
+    "Animation",
+    "AnimationLibrary",
+    "AnimationPlayer"
+  ],
+  "board": [
+    "GridBoard2D",
+    "CardFan2D",
+    "TileMapLayer"
+  ],
+  "canvas": [
+    "CanvasItem",
+    "Node2D",
+    "CanvasLayer",
+    "Camera2D",
+    "Marker2D",
+    "VisibleOnScreenNotifier2D"
+  ],
+  "color": [
+    "Color",
+    "Gradient"
+  ],
+  "effects": [
+    "Polygon2D",
+    "Line2D",
+    "Trail2D",
+    "CPUParticles2D",
+    "Feedback2D"
+  ],
+  "geometry": [
+    "Rect2",
+    "Rect2i",
+    "Transform2D",
+    "Geometry2D"
+  ],
+  "geometry3d": [
+    "Plane",
+    "AABB",
+    "Geometry3D"
+  ],
+  "gestures": [
+    "Gesture2D",
+    "DragDrop2D",
+    "Slingshot2D",
+    "VirtualJoystick2D"
+  ],
+  "gui": [
+    "Control",
+    "Theme",
+    "StyleBoxFlat",
+    "Panel",
+    "ColorRect",
+    "Label",
+    "BaseButton",
+    "Button",
+    "CheckButton",
+    "Range",
+    "ProgressBar",
+    "Slider",
+    "HSlider",
+    "VSlider",
+    "Container",
+    "BoxContainer",
+    "HBoxContainer",
+    "VBoxContainer",
+    "GridContainer",
+    "CenterContainer",
+    "MarginContainer"
+  ],
+  "image": [
+    "Image",
+    "ImageTexture",
+    "CLOCKWISE",
+    "COUNTERCLOCKWISE"
+  ],
+  "input": [
+    "Input",
+    "InputMap",
+    "InputEvent",
+    "InputEventAction",
+    "InputEventKey",
+    "InputEventScreenTouch",
+    "InputEventScreenDrag"
+  ],
+  "math": [
+    "Vector2",
+    "Vector2i",
+    "PI",
+    "TAU",
+    "deg_to_rad",
+    "rad_to_deg",
+    "is_zero_approx",
+    "is_equal_approx",
+    "clamp",
+    "lerp",
+    "inverse_lerp",
+    "remap",
+    "move_toward",
+    "snapped",
+    "fposmod",
+    "wrapf",
+    "wrapi",
+    "pingpong",
+    "angle_difference",
+    "lerp_angle",
+    "rotate_toward",
+    "smoothstep",
+    "ease",
+    "cubic_interpolate",
+    "cubic_interpolate_in_time",
+    "cubic_interpolate_angle",
+    "cubic_interpolate_angle_in_time",
+    "bezier_interpolate",
+    "bezier_derivative"
+  ],
+  "motion": [
+    "PlatformMotor2D",
+    "ToneSequence",
+    "AudioStreamPlayer"
+  ],
+  "navigation": [
+    "AStarGrid2D",
+    "AStar2D"
+  ],
+  "paths": [
+    "Curve",
+    "Curve2D",
+    "Path2D",
+    "PathFollow2D"
+  ],
+  "physics": [
+    "CollisionShape2D",
+    "CollisionPolygon2D",
+    "CollisionObject2D",
+    "PhysicsBody2D",
+    "StaticBody2D",
+    "CharacterBody2D",
+    "RigidBody2D",
+    "PhysicsMaterial",
+    "Area2D",
+    "KinematicCollision2D",
+    "PhysicsRayQueryParameters2D",
+    "PhysicsPointQueryParameters2D",
+    "RayCast2D",
+    "ShapeCast2D"
+  ],
+  "projection": [
+    "Vector4",
+    "Vector4i",
+    "Projection"
+  ],
+  "random": [
+    "RandomNumberGenerator"
+  ],
+  "shapes": [
+    "Shape2D",
+    "CircleShape2D",
+    "RectangleShape2D",
+    "CapsuleShape2D",
+    "SegmentShape2D",
+    "ConvexPolygonShape2D"
+  ],
+  "signals": [
+    "Signal"
+  ],
+  "spatial": [
+    "Vector3",
+    "Vector3i",
+    "Quaternion",
+    "Basis",
+    "Transform3D",
+    "EULER_ORDER_XYZ",
+    "EULER_ORDER_XZY",
+    "EULER_ORDER_YXZ",
+    "EULER_ORDER_YZX",
+    "EULER_ORDER_ZXY",
+    "EULER_ORDER_ZYX"
+  ],
+  "sprites": [
+    "AtlasTexture",
+    "Sprite2D",
+    "SpriteFrames",
+    "AnimatedSprite2D"
+  ],
+  "stage3d": [
+    "Node3D",
+    "Camera3D",
+    "MeshInstance3D",
+    "BoxMesh",
+    "CylinderMesh",
+    "SphereMesh",
+    "PlaneMesh",
+    "StandardMaterial3D",
+    "DirectionalLight3D",
+    "Stage3D"
+  ],
+  "textures": [
+    "TextureRect",
+    "NinePatchRect"
+  ],
+  "tree": [
+    "Node",
+    "SceneTree",
+    "Timer",
+    "SceneTreeTimer",
+    "PackedScene",
+    "scene"
+  ],
+  "tween": [
+    "Tween"
+  ]
+}

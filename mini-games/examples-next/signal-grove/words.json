@@ -1,0 +1,128 @@
+{
+  "en": {
+    "find": "Find three amber lanterns",
+    "drag": "Drag the grove to reveal hidden lanterns",
+    "hidden": "A tree blocks that view. Turn the grove.",
+    "end": "End round",
+    "rules": [
+      "Drag left or right to turn the grove.",
+      "Tap an amber lantern when you can see it.",
+      "Trees and the stone tower block taps. Find nine lanterns in three waves.",
+      "Finish all three waves or end at any time. Each lantern earns 100 points."
+    ],
+    "webgl": "WebGL2 · Auto",
+    "canvas": "Canvas",
+    "frame_pending": "No frame yet",
+    "frame_webgl": "Drawing: WebGL2",
+    "frame_canvas": "Drawing: Canvas",
+    "model_glb": "GLB lanterns",
+    "model_loading": "Basic · loading GLB",
+    "model_fallback": "Basic fallback",
+    "model_mixed": "GLB + basic"
+  },
+  "zh-Hans": {
+    "find": "找出三盏琥珀灯",
+    "drag": "拖动林地，露出被挡住的灯",
+    "hidden": "树挡住了视线。转动林地再试。",
+    "end": "结束本局",
+    "rules": [
+      "左右拖动，旋转林地。",
+      "看到琥珀灯时，点一下收集。",
+      "树和石塔会挡住点击。分三轮找出九盏灯。",
+      "完成三轮或随时结束。每盏灯得100分。"
+    ],
+    "webgl": "WebGL2 · 自动",
+    "canvas": "Canvas",
+    "frame_pending": "尚未绘制",
+    "frame_webgl": "本帧 WebGL2",
+    "frame_canvas": "本帧 Canvas",
+    "model_glb": "GLB 模型",
+    "model_loading": "基础模型 · 载入中",
+    "model_fallback": "基础模型（降级）",
+    "model_mixed": "GLB 与基础模型"
+  },
+  "zh-Hant": {
+    "find": "找出三盞琥珀燈",
+    "drag": "拖動林地，露出被擋住的燈",
+    "hidden": "樹擋住了視線。轉動林地再試。",
+    "end": "結束本局",
+    "rules": [
+      "左右拖動，旋轉林地。",
+      "看到琥珀燈時，點一下收集。",
+      "樹和石塔會擋住點擊。分三輪找出九盞燈。",
+      "完成三輪或隨時結束。每盞燈得100分。"
+    ],
+    "webgl": "WebGL2 · 自動",
+    "canvas": "Canvas",
+    "frame_pending": "尚未繪製",
+    "frame_webgl": "本幀 WebGL2",
+    "frame_canvas": "本幀 Canvas",
+    "model_glb": "GLB 模型",
+    "model_loading": "基礎模型 · 載入中",
+    "model_fallback": "基礎模型（降級）",
+    "model_mixed": "GLB 與基礎模型"
+  },
+  "ja": {
+    "find": "琥珀の灯りを3つ探そう",
+    "drag": "森を回して隠れた灯りを見つけよう",
+    "hidden": "木が遮っています。森を回そう。",
+    "end": "終了する",
+    "rules": [
+      "左右にドラッグして森を回そう。",
+      "見えている琥珀の灯りをタップ。",
+      "木や石の塔はタップを遮ります。3回に分けて9つ探そう。",
+      "3回すべて終えるか、いつでも終了できます。灯り1つで100点。"
+    ],
+    "webgl": "WebGL2 · 自動",
+    "canvas": "Canvas",
+    "frame_pending": "描画待ち",
+    "frame_webgl": "描画: WebGL2",
+    "frame_canvas": "描画: Canvas",
+    "model_glb": "GLBモデル",
+    "model_loading": "簡易モデル・読込中",
+    "model_fallback": "簡易モデル（代替）",
+    "model_mixed": "GLB＋簡易モデル"
+  },
+  "ko": {
+    "find": "호박빛 등 세 개를 찾으세요",
+    "drag": "숲을 돌려 숨은 등을 드러내세요",
+    "hidden": "나무가 가렸어요. 숲을 돌려 보세요.",
+    "end": "라운드 종료",
+    "rules": [
+      "좌우로 드래그해 숲을 돌리세요.",
+      "보이는 호박빛 등을 누르세요.",
+      "나무와 돌탑이 누르기를 가려요. 세 차례에 걸쳐 등 아홉 개를 찾으세요.",
+      "세 차례를 마치거나 언제든 종료하세요. 등 하나에 100점입니다."
+    ],
+    "webgl": "WebGL2 · 자동",
+    "canvas": "Canvas",
+    "frame_pending": "아직 그려지지 않음",
+    "frame_webgl": "렌더: WebGL2",
+    "frame_canvas": "렌더: Canvas",
+    "model_glb": "GLB 모델",
+    "model_loading": "기본 모델 · 로딩 중",
+    "model_fallback": "기본 모델(대체)",
+    "model_mixed": "GLB + 기본 모델"
+  },
+  "es": {
+    "find": "Busca tres faroles ámbar",
+    "drag": "Gira el bosque para ver los faroles ocultos",
+    "hidden": "Un árbol tapa la vista. Gira el bosque.",
+    "end": "Terminar",
+    "rules": [
+      "Arrastra para girar el bosque.",
+      "Toca los faroles ámbar que puedas ver.",
+      "Los árboles y la torre bloquean los toques. Busca nueve faroles en tres oleadas.",
+      "Completa las tres oleadas o termina cuando quieras. Cada farol vale 100 puntos."
+    ],
+    "webgl": "WebGL2 · Auto",
+    "canvas": "Canvas",
+    "frame_pending": "Sin dibujar aún",
+    "frame_webgl": "Dibujo: WebGL2",
+    "frame_canvas": "Dibujo: Canvas",
+    "model_glb": "Faroles GLB",
+    "model_loading": "Básico · cargando GLB",
+    "model_fallback": "Básico de reserva",
+    "model_mixed": "GLB + básico"
+  }
+}

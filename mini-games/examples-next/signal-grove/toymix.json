@@ -1,0 +1,39 @@
+{
+  "id": "signal-grove",
+  "layout": "arcade",
+  "sdk": "2.0",
+  "minRuntime": 7,
+  "music": [
+    96,
+    48,
+    "breeze",
+    1,
+    2
+  ],
+  "copy": {
+    "en": [
+      "Signal Grove",
+      "Drag to turn the grove. Tap the amber lanterns."
+    ],
+    "zh-Hans": [
+      "信灯林地",
+      "拖动旋转林地，点亮琥珀灯。"
+    ],
+    "zh-Hant": [
+      "信燈林地",
+      "拖動旋轉林地，點亮琥珀燈。"
+    ],
+    "ja": [
+      "灯りの森",
+      "ドラッグで森を回し、琥珀の灯りをタップ。"
+    ],
+    "ko": [
+      "신호의 숲",
+      "드래그로 숲을 돌리고 호박빛 등을 누르세요."
+    ],
+    "es": [
+      "Arboleda de señales",
+      "Gira el bosque y toca los faroles ámbar."
+    ]
+  }
+}

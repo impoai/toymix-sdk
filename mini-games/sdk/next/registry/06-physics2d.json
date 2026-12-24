@@ -1,0 +1,27 @@
+[
+  { "name": "physics", "since": "1.5", "exports": ["PhysicsWorld2D"] },
+  { "name": "physics2d", "since": "1.5", "exports": [] },
+  {
+    "name": "joint2d",
+    "since": "1.5",
+    "exports": [
+      "Joint2D",
+      "PinJoint2D",
+      "DampedSpringJoint2D",
+      "GrooveJoint2D",
+      "RopeJoint2D"
+    ]
+  },
+  { "name": "board", "since": "1.5", "exports": [] },
+  {
+    "name": "terrain",
+    "since": "1.5",
+    "exports": ["TileData", "TileMapPattern"]
+  },
+  {
+    "name": "navigation",
+    "since": "1.5",
+    "exports": ["NavigationMap2D", "NavigationAgent2D"]
+  },
+  { "name": "avoidance", "since": "1.5", "exports": ["NavigationCrowd2D"] }
+]

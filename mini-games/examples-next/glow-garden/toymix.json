@@ -1,0 +1,32 @@
+{
+  "id": "glow-garden",
+  "layout": "arcade",
+  "sdk": "1.4",
+  "minRuntime": 5,
+  "copy": {
+    "en": [
+      "Glow Garden",
+      "Hold and drag the lantern. Help every moonflower bloom."
+    ],
+    "zh-Hans": [
+      "月光花园",
+      "按住并拖动灯笼，让每朵月光花盛开。"
+    ],
+    "zh-Hant": [
+      "月光花園",
+      "按住並拖動燈籠，讓每朵月光花盛開。"
+    ],
+    "ja": [
+      "月あかりの庭",
+      "ランタンを押したまま動かし、月の花を咲かせよう。"
+    ],
+    "ko": [
+      "달빛 정원",
+      "랜턴을 길게 누르고 끌어 모든 달꽃을 피워요."
+    ],
+    "es": [
+      "Jardín de Luz",
+      "Mantén y arrastra el farol para abrir todas las flores."
+    ]
+  }
+}

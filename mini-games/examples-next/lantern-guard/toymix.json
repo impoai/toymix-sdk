@@ -1,0 +1,39 @@
+{
+  "id": "lantern-guard",
+  "layout": "table",
+  "sdk": "1.4",
+  "minRuntime": 5,
+  "copy": {
+    "en": [
+      "Lantern Guard",
+      "Move with the left stick. Aim with the right."
+    ],
+    "zh-Hans": [
+      "提灯守夜",
+      "左摇杆移动，右摇杆瞄准发射。"
+    ],
+    "zh-Hant": [
+      "提燈守夜",
+      "左搖桿移動，右搖桿瞄準發射。"
+    ],
+    "ja": [
+      "灯りの番人",
+      "左スティックで移動、右で狙って発射。"
+    ],
+    "ko": [
+      "등불 파수꾼",
+      "왼쪽 스틱으로 이동하고 오른쪽으로 조준해요."
+    ],
+    "es": [
+      "Guardián del Farol",
+      "Muévete con el mando izquierdo y apunta con el derecho."
+    ]
+  },
+  "music": [
+    88,
+    50,
+    "breeze",
+    1,
+    2
+  ]
+}

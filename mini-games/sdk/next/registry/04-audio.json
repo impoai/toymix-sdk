@@ -1,0 +1,7 @@
+[
+  {"name":"sound","since":"1.3","exports":["AudioMixer","AudioEffectFilter","AudioEffectCompressor","AudioEffectDelay"]},
+  {"name":"audio","since":"1.3","exports":["AudioSample","AudioMusic","AudioStreamPlayer2D","BeatClock"]},
+  {"name":"motion","since":"1.3","exports":[]},
+  {"name":"feedback","since":"1.4","exports":["HitStop","CameraShake","HitFeedback2D","RewardFly2D"]},
+  {"name":"audiocues","since":"1.4","exports":["AudioCueBank"]}
+]

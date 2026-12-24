@@ -1,0 +1,7 @@
+[
+  {"name":"shape3d","since":"2.0","exports":["Shape3D","SphereShape3D","BoxShape3D","CapsuleShape3D","WorldBoundaryShape3D"]},
+  {"name":"collision3d","since":"2.0","exports":[]},
+  {"name":"body3d","since":"2.0","exports":["PhysicsMaterial3D","CollisionShape3D","CollisionObject3D","PhysicsBody3D","StaticBody3D","RigidBody3D","CharacterBody3D","Area3D","KinematicCollision3D"]},
+  {"name":"joint3d","since":"2.0","exports":["Joint3D","PinJoint3D","DistanceJoint3D","HingeJoint3D"]},
+  {"name":"physics3d","since":"2.0","exports":["PhysicsWorld3D","PhysicsDirectSpaceState3D","PhysicsRayQueryParameters3D","PhysicsShapeQueryParameters3D"]}
+]

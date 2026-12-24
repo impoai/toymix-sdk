@@ -1,0 +1,110 @@
+{
+  "en": {
+    "title": "Threadwake",
+    "goal": "12 pearls · 3 hearts · 40 seconds",
+    "move": "Move",
+    "aim": "Aim / fire",
+    "keys": "WASD move · Arrow keys aim",
+    "rules": [
+      "Collect 12 pearls within 40 seconds. Your boat starts with 3 hearts.",
+      "Drag the left stick to steer. The boat keeps sliding after you release it. Steer the other way to brake.",
+      "Aim with the right stick to fire automatically. Release it to stop shooting. Steer and aim with separate fingers.",
+      "Use WASD to move the boat. Use the arrow keys to aim and fire.",
+      "Touch a pearl with the boat to collect it for 100 points. Shots do not collect pearls.",
+      "Destroy a mine with a shot for 15 points. Hitting a mine without protection costs 1 heart and 25 points. Your score cannot go below zero. A hit gives 1.2 seconds of protection.",
+      "Collect the twelfth pearl to finish. Earn 100 points for each remaining heart. The run also ends if you lose all hearts or reach 40 seconds.",
+      "Open the menu to pause or end early. You can end at zero points. Choose replay on the result screen to start again.",
+      "A new run starts at zero points with 3 hearts and 40 seconds. If you leave and reopen the game, you start from the beginning."
+    ]
+  },
+  "zh-Hans": {
+    "title": "穿流",
+    "goal": "12 颗珍珠 · 3 格生命 · 40 秒",
+    "move": "航行",
+    "aim": "瞄准 / 发射",
+    "keys": "WASD 航行 · 方向键瞄准",
+    "rules": [
+      "在 40 秒内收集 12 颗珍珠。小船开局有 3 格生命。",
+      "拖动左摇杆航行。松手后小船仍会滑行，向反方向推动可减速。",
+      "按住右摇杆并指向目标，会自动瞄准射击。两根手指可同时独立控制航行和瞄准，松开瞄准即停止射击。",
+      "使用键盘时，WASD 控制航行，方向键控制瞄准和射击。移动与瞄准互不影响。",
+      "用小船碰到珍珠即可收集，每颗得 100 分。射击不能收集珍珠。",
+      "射击摧毁一枚水雷得 15 分。没有保护时撞到水雷，会扣 1 格生命和 25 分，分数最低为零。受击后有 1.2 秒保护时间。",
+      "收集第 12 颗珍珠后本局结束，每剩 1 格生命再得 100 分。生命耗尽或达到 40 秒时，按当前分数结束。",
+      "打开菜单可以暂停，也可以提前结束。零分也能结算。结算后选择重玩就能重来。",
+      "新的一局从零分、3 格生命和 40 秒开始。离开后再打开会从头开始。"
+    ]
+  },
+  "zh-Hant": {
+    "title": "穿流",
+    "goal": "12 顆珍珠 · 3 格生命 · 40 秒",
+    "move": "航行",
+    "aim": "瞄準 / 發射",
+    "keys": "WASD 航行 · 方向鍵瞄準",
+    "rules": [
+      "在 40 秒內收集 12 顆珍珠。小船開局有 3 格生命。",
+      "拖曳左搖桿航行。放開後小船仍會滑行，向反方向推動可減速。",
+      "按住右搖桿並指向目標，會自動瞄準射擊。兩根手指可同時獨立控制航行和瞄準，放開瞄準即停止射擊。",
+      "使用鍵盤時，WASD 控制航行，方向鍵控制瞄準和射擊。移動與瞄準互不影響。",
+      "用小船碰到珍珠即可收集，每顆得 100 分。射擊不能收集珍珠。",
+      "射擊摧毀一枚水雷得 15 分。沒有保護時撞到水雷，會扣 1 格生命和 25 分，分數最低為零。受擊後有 1.2 秒保護時間。",
+      "收集第 12 顆珍珠後本局結束，每剩 1 格生命再得 100 分。生命耗盡或達到 40 秒時，按目前分數結束。",
+      "開啟選單可以暫停，也可以提前結束。零分也能結算。結算後選擇重玩即可重新開始。",
+      "新的一局從零分、3 格生命和 40 秒開始。離開後再開啟會從頭開始。"
+    ]
+  },
+  "ja": {
+    "title": "糸の航跡",
+    "goal": "真珠12個 · ライフ3 · 40秒",
+    "move": "移動",
+    "aim": "狙う / 発射",
+    "keys": "WASDで移動 · 矢印キーで狙う",
+    "rules": [
+      "40秒以内に真珠を12個集めよう。船のライフは3から始まります。",
+      "左スティックをドラッグして船を動かします。放しても船は滑るので、反対方向に押すと減速できます。",
+      "右スティックを向けて押し続けると、その方向に自動で狙って発射します。2本の指で移動と照準を同時に操作でき、照準を放すと発射が止まります。",
+      "キーボードではWASDで移動し、矢印キーで狙って発射します。移動と照準は独立しています。",
+      "船で真珠に触れると1個につき100点です。弾では真珠を集められません。",
+      "弾で機雷を壊すと15点です。保護がない状態で機雷に当たるとライフが1減り、25点を失います。点数は0未満になりません。被弾後は1.2秒間保護されます。",
+      "12個目の真珠を集めると終了し、残ったライフ1につき100点を加算します。ライフがなくなるか40秒になると、その時点の得点で終了します。",
+      "メニューを開くと一時停止や途中終了ができます。0点でも終了できます。結果画面で再プレイを選んで、もう一度挑戦しましょう。",
+      "新しいラウンドは0点、ライフ3、残り40秒で始まります。途中で離れると、次は最初からです。"
+    ]
+  },
+  "ko": {
+    "title": "물결 사이",
+    "goal": "진주 12개 · 생명 3개 · 40초",
+    "move": "이동",
+    "aim": "조준 / 발사",
+    "keys": "WASD 이동 · 방향키 조준",
+    "rules": [
+      "40초 안에 진주 12개를 모으세요. 배는 생명 3개로 시작합니다.",
+      "왼쪽 스틱을 끌어 배를 움직이세요. 손을 놓아도 배가 미끄러지므로 반대 방향으로 밀면 감속할 수 있습니다.",
+      "오른쪽 스틱을 원하는 방향으로 누르고 있으면 자동으로 조준하고 발사합니다. 두 손가락으로 이동과 조준을 동시에 조작할 수 있으며 조준을 놓으면 발사가 멈춥니다.",
+      "키보드에서는 WASD로 이동하고 방향키로 조준하며 발사합니다. 이동과 조준은 서로 독립적입니다.",
+      "배로 진주에 닿으면 개당 100점을 얻습니다. 탄환으로는 진주를 모을 수 없습니다.",
+      "탄환으로 기뢰를 파괴하면 15점을 얻습니다. 보호가 없을 때 기뢰에 닿으면 생명 1개와 25점을 잃습니다. 점수는 0 아래로 내려가지 않습니다. 피격 후 1.2초 동안 보호됩니다.",
+      "12번째 진주를 모으면 종료되며 남은 생명 1개마다 100점을 더 받습니다. 생명이 모두 사라지거나 40초가 되면 현재 점수로 종료됩니다.",
+      "메뉴를 열어 일시 정지하거나 일찍 종료하세요. 0점이어도 종료할 수 있습니다. 결과 화면에서 다시 플레이를 선택하면 새로 시작합니다.",
+      "새 라운드는 0점, 생명 3개, 40초로 시작합니다. 중간에 나갔다가 다시 열면 처음부터 시작합니다."
+    ]
+  },
+  "es": {
+    "title": "Estela de hilo",
+    "goal": "12 perlas · 3 vidas · 40 segundos",
+    "move": "Mover",
+    "aim": "Apuntar / disparar",
+    "keys": "WASD mueve · Flechas apuntan",
+    "rules": [
+      "Recoge 12 perlas en 40 segundos. El barco empieza con 3 vidas.",
+      "Arrastra el control izquierdo para mover el barco. Sigue deslizándose al soltarlo; empuja en sentido contrario para frenar.",
+      "Mantén el control derecho en una dirección para apuntar y disparar automáticamente. Puedes mover y apuntar a la vez con dos dedos independientes. Suelta la puntería para dejar de disparar.",
+      "Con teclado, WASD mueve el barco y las flechas apuntan y disparan. El movimiento y la puntería son independientes.",
+      "Toca una perla con el barco para recogerla y ganar 100 puntos. Los disparos no recogen perlas.",
+      "Destruir una mina con un disparo da 15 puntos. Chocar sin protección quita 1 vida y 25 puntos; la puntuación no baja de cero. Tras el golpe tienes 1.2 segundos de protección.",
+      "La duodécima perla termina la ronda y añade 100 puntos por vida restante. Si pierdes todas las vidas o llegas a 40 segundos, la ronda termina con tu puntuación actual.",
+      "Abre el menú para pausar o terminar antes. Puedes terminar con cero puntos. En los resultados, elige repetir para volver a jugar.",
+      "Cada ronda empieza con cero puntos, 3 vidas y 40 segundos. Si sales, al volver empiezas desde el principio."
+    ]
+  }
+}

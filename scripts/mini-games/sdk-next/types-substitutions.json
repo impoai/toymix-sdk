@@ -1,0 +1,41 @@
+[
+  {
+    "module": "input",
+    "since": "1.3",
+    "symbol": "InputEventScreenTouch",
+    "member": "index",
+    "before": "index: number;",
+    "after": "index: number | string;"
+  },
+  {
+    "module": "input",
+    "since": "1.3",
+    "symbol": "InputEventScreenDrag",
+    "member": "index",
+    "before": "index: number;",
+    "after": "index: number | string;"
+  },
+  {
+    "module": "motion",
+    "since": "1.3",
+    "symbol": "AudioStreamPlayer",
+    "member": "constructor",
+    "before": "constructor();",
+    "after": "constructor(mixer?: AudioMixer | null);"
+  },
+  {
+    "module": "motion",
+    "since": "1.3",
+    "symbol": "AudioStreamPlayer",
+    "member": "stream",
+    "before": "stream: ToneSequence | null;",
+    "after": "stream: ToneSequence | AudioSample | AudioMusic | null;"
+  },
+  {
+    "module": "mesh3d",
+    "since": "2.0",
+    "symbol": "PrimitiveMesh",
+    "before": "export type PrimitiveMesh = BoxMesh | PlaneMesh | SphereMesh | CylinderMesh;",
+    "after": "export type PrimitiveMesh = BoxMesh | PlaneMesh | SphereMesh | CylinderMesh | ArrayMesh;"
+  }
+]

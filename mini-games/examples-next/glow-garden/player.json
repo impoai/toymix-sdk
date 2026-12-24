@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "mode": "local",
+  "result": "score",
+  "rules": "words.json",
+  "round": {
+    "natural": "Restore six gardens in sequence, or let the current garden timer run out. The shared player receives the final score once.",
+    "finish": "Use End in the shared player menu at any score, including zero.",
+    "retry": "A failed garden restarts at that garden with the score from earlier cleared gardens. A fully restored garden sequence restarts from garden one.",
+    "resume": "Resume the current lantern position, bloomed flowers and remaining time from local storage. Partial flower charge and moth phase reset. Saved progress is a contiguous prefix only."
+  },
+  "layout": {
+    "stage": [
+      360,
+      480
+    ],
+    "controls": "Hold or drag on the garden floor to guide the lantern around stone. Arrow keys guide it in steps. Tap the bottom effect control, or E, to compare visual effects. The shared player menu handles pause and End."
+  }
+}

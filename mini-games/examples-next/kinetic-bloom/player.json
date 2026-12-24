@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "mode": "local",
+  "result": "score",
+  "rules": "words.json",
+  "round": {
+    "natural": "Submit 100 points per cleared bloom after 45 seconds or three lost hearts, once.",
+    "finish": "Freeze the current duel and submit its exact score once, including zero before input.",
+    "retry": "The host recreates a fresh 45-second duel with three hearts and zero score.",
+    "resume": "Resume the same duel, enemy positions, recovery and animation times. Closing abandons the run without submission; reopening starts fresh."
+  },
+  "layout": {
+    "stage": [360, 480],
+    "controls": "Arcade stage scaled uniformly within the host safe content bounds. Left arrow x20–94/y387–453; right arrow x114–188/y387–453; Cut x234–337/y383–448. Touch uses the same stage coordinates as drawing. Standard player owns the safe-area menu, end, results and replay."
+  }
+}

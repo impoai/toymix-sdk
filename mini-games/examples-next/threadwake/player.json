@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "mode": "local",
+  "result": "score",
+  "rules": "words.json",
+  "round": {
+    "natural": "Collect twelve pearls, lose three hearts or reach forty seconds. Pearls earn 100, clearing mines earns 15, a collision costs 25 without going below zero. Reaching twelve pearls awards 100 for each remaining heart. At most 1740 from the bounded forty-second spawn schedule.",
+    "finish": "The game finishes once with its current nonnegative integer score, including zero. The host owns results and replay.",
+    "retry": "Replay starts the same deterministic river from zero with three hearts. No campaign or persistence.",
+    "resume": "The scene host owns pause and resume. Cancel inputs on pause. The offline gallery pause disposes the round and restarts on resume."
+  },
+  "layout": {"stage": [360,480], "controls":"Two independently owned bottom sticks, WASD movement, arrow-key aim. Only game controls receive stage touches."}
+}

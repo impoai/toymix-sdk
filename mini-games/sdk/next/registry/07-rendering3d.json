@@ -1,0 +1,7 @@
+[
+  {"name":"stage3d","since":"2.0","exports":[]},
+  {"name":"mesh3d","since":"2.0","exports":["ArrayMesh","meshArrays"]},
+  {"name":"gpu3d","since":"2.0","exports":["GPURenderer3D","transformMatrix","projectionMatrix","multiplyMatrix"]},
+  {"name":"rig3d","since":"2.0","exports":["Skin3D","GLTFAnimationPlayer"]},
+  {"name":"gltf","since":"2.0","exports":["GLTFDocument","GLTFScene"]}
+]

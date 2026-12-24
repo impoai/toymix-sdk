@@ -1,0 +1,17 @@
+{
+  "id": "rope-ferry",
+  "layout": "arcade",
+  "sdk": "1.5",
+  "minRuntime": 6,
+  "copy": {
+    "en": ["Rope Ferry", "Hold left or right to move the cargo."],
+    "zh-Hans": ["绳桥摆渡", "按住左侧或右侧，移动货船。"],
+    "zh-Hant": ["繩橋擺渡", "按住左側或右側，移動貨船。"],
+    "ja": ["ロープの渡し舟", "左右を長押しして荷物を運ぼう。"],
+    "ko": ["밧줄 나룻배", "왼쪽 또는 오른쪽을 눌러 짐을 옮겨요."],
+    "es": [
+      "Ferry de cuerdas",
+      "Mantén izquierda o derecha para mover la carga."
+    ]
+  }
+}

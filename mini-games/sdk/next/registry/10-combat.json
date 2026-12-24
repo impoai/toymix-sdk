@@ -1,0 +1,68 @@
+[
+  {
+    "name": "tuning",
+    "since": "1.4",
+    "exports": ["read_tuning"]
+  },
+  {
+    "name": "health",
+    "since": "1.4",
+    "exports": [
+      "HealthComponent",
+      "HealthBar2D"
+    ]
+  },
+  {
+    "name": "ability",
+    "since": "1.4",
+    "exports": [
+      "Cooldown",
+      "AbilityButton"
+    ]
+  },
+  {
+    "name": "targeting",
+    "since": "1.4",
+    "exports": [
+      "Targeting2D"
+    ]
+  },
+  {
+    "name": "status",
+    "since": "1.4",
+    "exports": [
+      "StatusEffect",
+      "StatusStack"
+    ]
+  },
+  {
+    "name": "projectile",
+    "since": "1.4",
+    "exports": [
+      "Projectile2D"
+    ]
+  },
+  {
+    "name": "wave",
+    "since": "1.4",
+    "exports": [
+      "WaveSpawner"
+    ]
+  },
+  {
+    "name": "upgrade",
+    "since": "1.4",
+    "exports": [
+      "UpgradePanel"
+    ]
+  },
+  {
+    "name": "gameplay",
+    "since": "1.4",
+    "exports": [
+      "FixedStepClock",
+      "CampaignProgress",
+      "RoundScore"
+    ]
+  }
+]
