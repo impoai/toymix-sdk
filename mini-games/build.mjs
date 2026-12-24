@@ -509,6 +509,7 @@ function buildSDKProject({ id, layout = 'arcade', files, assets = {}, music = de
   }
   linkSDK(all, { sdk, minRuntime, layout, id });
   const data = pack(id, all);
+  assert(!/tmx_[ar]_[A-Za-z0-9_-]{43}/.test(data.toString('latin1')), 'OAuth credentials are forbidden in a game package');
   return { id, layout, sdk, minRuntime, data, sha256: sha(data), files: manifest(data, Object.keys(own)) };
 }
 

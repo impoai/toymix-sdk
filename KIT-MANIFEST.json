@@ -4,7 +4,7 @@
   "sdk": "2.0",
   "host": "2.1",
   "hostRevision": 8,
-  "sourceCommit": "e2ba6101141c0a1a72711e8300a1cc7db43f770e",
+  "sourceCommit": "93abc5c62354e7e0858c1c1614fa15afada176d4",
   "minRuntime": 7,
   "typescript": "5.9.3",
   "files": [
@@ -50,8 +50,8 @@
     },
     {
       "path": "mini-games/build.mjs",
-      "bytes": 28541,
-      "sha256": "d06e823fb3df4ae44192dbeff188342bb7116e294c9409a0767dbb5361c6f257"
+      "bytes": 28665,
+      "sha256": "864655ec7513461ecdcb2dd278602f207e19a80cd490b343546ae676e886cc1d"
     },
     {
       "path": "mini-games/examples-next/foxfire-grove/artwork.js",

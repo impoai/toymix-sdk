@@ -12,7 +12,22 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: 22
+          node-version: 22.16.0
+      - name: Exercise the portable kit with the minimum supported Node version
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$GITHUB_WORKSPACE/toymix.mjs"
+          sdk_smoke_dir=$(mktemp -d "$RUNNER_TEMP/toymix-XXXXXX")
+          cd "$sdk_smoke_dir"
+          node "$sdk" --version
+          node "$sdk" init blank first-light
+          node "$sdk" check first-light
+          node "$sdk" preview first-light first-light.html
+          node "$sdk" pack first-light first-light.pack
+          node "$sdk" init example guardian-campaign
+          node "$sdk" check guardian-campaign
+          node "$sdk" pack guardian-campaign guardian-campaign.pack
       - run: node tools/release.mjs
       - name: Publish verified SDK candidate
         env:
