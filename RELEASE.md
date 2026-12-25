@@ -1,4 +1,4 @@
-# Toymix SDK 2.3.0 (candidate, not released)
+# Toymix SDK 2.3.0
 
 **A work is one project on the computer and the phone.** Publish it, open it in the Toymix app under My games, and continue in either place. The ID, the players' saves and the audience stay.
 
@@ -18,4 +18,8 @@ node toymix.mjs pull u-… ./my-toy-from-phone
 
 New works are public by default. A public package runs on the player's device and can be inspected there. Keep secrets and private data out of every work.
 
-This version needs the Impo server with ADR 72. Release the server first. SDK 2.2.0 keeps working with it.
+The live Toymix service supports this version. SDK 2.2.0 keeps working with it, but does not notice a change made on the phone.
+
+The tools target Toymix host 2.2 (revision 9). The package profile stays SDK 2.0 and the publication limit stays 8 MiB. This release adds no in-game host API.
+
+Download the archive and `SHA256SUMS`, verify the file and extract it. See the [quick start](https://github.com/impoai/toymix-sdk/blob/v2.3.0/QUICKSTART.md), [agent instructions](https://github.com/impoai/toymix-sdk/blob/v2.3.0/AGENT_GUIDE.md) and [publishing guide](https://github.com/impoai/toymix-sdk/blob/v2.3.0/PUBLISHING.md).
