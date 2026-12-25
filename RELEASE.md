@@ -18,4 +18,4 @@ node toymix.mjs pull u-… ./my-toy-from-phone
 
 New works are public by default. A public package runs on the player's device and can be inspected there. Keep secrets and private data out of every work.
 
-This version needs the Impo server with ADR 71. Release the server first. SDK 2.2.0 keeps working with it.
+This version needs the Impo server with ADR 72. Release the server first. SDK 2.2.0 keeps working with it.
