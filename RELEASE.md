@@ -1,22 +1,21 @@
-# Toymix SDK 2.2.0
+# Toymix SDK 2.3.0 (candidate, not released)
 
-**New works are public by default.** Share the returned play URL with anyone. A guest can play the current public version without signing in. Public solo works are eligible for discovery.
+**A work is one project on the computer and the phone.** Publish it, open it in the Toymix app under My games, and continue in either place. The ID, the players' saves and the audience stay.
 
 ```sh
-node toymix.mjs publish ./my-toy
-node toymix.mjs publish ./my-private-toy --private
+node toymix.mjs status ./my-toy
+node toymix.mjs publish ./my-toy --private
+node toymix.mjs pull u-… ./my-toy-from-phone
 ```
 
-Updates keep the current audience. Use `--private` to withdraw a public work or `--public` to open a private work. The work ID stays the same. Downloaded copies and short-lived tickets issued earlier can outlive withdrawal. Existing drafts stay private until you choose to publish them publicly. The 2.1.0 upload protocol retains its original private behavior.
+- `CREATING.md` is the one guide for a coding agent and for the agent in the app.
+- `status` names what is where: only here, the same, changed here, changed on the phone, or both.
+- `pull` writes the current source, assets, titles and music into a new directory.
+- An update refuses to replace a newer version from the phone. `--overwrite` does it on purpose.
+- A repeated `publish` without a change uploads nothing. An interrupted upload continues with the same request.
+- `--allow-remix` and `--no-remix` set whether other people get an editable copy in the app. Remix starts off, needs a public work and keeps the credit.
+- An update carries the audience and Remix choice this computer saw. It cannot publish a work again after its author made it private on the phone.
 
-The CLI checks the owner's library and makes a separate anonymous lookup after upload. The result includes the version, visibility, play URL, discovery eligibility and guest access. An interrupted publication can be retried with the same source and audience. Concurrent changes to the current version require a fresh check.
+New works are public by default. A public package runs on the player's device and can be inspected there. Keep secrets and private data out of every work.
 
-The standalone preview can now update a saved value after reopening. The tools target Toymix host 2.2 (revision 9). The package profile remains SDK 2.0. The publication limit is 8 MiB. User works receive no privileged host actions.
-
-Download the archive and `SHA256SUMS`, verify the file and extract it. The kit includes the compiler, TypeScript checker and examples. See the [quick start](https://github.com/impoai/toymix-sdk/blob/v2.2.0/QUICKSTART.md), [agent instructions](https://github.com/impoai/toymix-sdk/blob/v2.2.0/AGENT_GUIDE.md) and [publishing guide](https://github.com/impoai/toymix-sdk/blob/v2.2.0/PUBLISHING.md).
-
-## Live verification · 2026-12-24
-
-The [release workflow](https://github.com/impoai/toymix-sdk/actions/runs/51681875155) passed on Node.js 22.16. The downloaded archive matched the published checksum and every file matched the reviewed export.
-
-With an account owner's approved OAuth grant, the downloaded CLI published two new works without visibility flags. Both returned public play links and were eligible for discovery. We verified the owner's library, status and play tickets. Anonymous requests opened both play pages and fetched the same package bytes as a local rebuild. Three existing private works remained unavailable to guests.
+This version needs the Impo server with ADR 71. Release the server first. SDK 2.2.0 keeps working with it.

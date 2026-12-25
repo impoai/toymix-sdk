@@ -6,6 +6,7 @@ import { Script } from 'node:vm';
 import { createRequire } from 'node:module';
 import { TextDecoder } from 'node:util';
 import { linkSDK, nextRuntime } from './sdk/link.mjs';
+export { nextRuntime as sdkRuntime } from './sdk/link.mjs';
 const require = createRequire(import.meta.url);
 const resourceTools = () => require('./sdk/next/resources.mjs');
 
@@ -38,15 +39,16 @@ export function validateCopy(copy, required = locales) {
   }
 }
 
-export const hostRevisions = Object.freeze({ '2.0': 7, '2.1': 8, '2.2': 9 });
+export const hostRevisions = Object.freeze({ '2.0': 7, '2.1': 8, '2.2': 9, '2.3': 10 });
 export const toymixBaseline = hostRevisions['2.0'];
-export const toymixRuntime = hostRevisions['2.2'];
+export const toymixRuntime = hostRevisions['2.3'];
+export const godotRuntime = 10;
 export const catalogRuntime = sdk => typeof sdk === 'string' && Object.hasOwn(hostRevisions, sdk) ? hostRevisions[sdk] : undefined;
 export const latestPackRuntime = 7;
 
 export function supportsRuntime({ minRuntime, packRuntime = minRuntime }, installed) {
   return Number.isSafeInteger(minRuntime) && minRuntime >= 1 && minRuntime <= installed &&
-    Number.isSafeInteger(packRuntime) && packRuntime >= 1 && packRuntime <= Math.min(minRuntime, latestPackRuntime);
+    Number.isSafeInteger(packRuntime) && packRuntime >= 1 && packRuntime <= minRuntime && (packRuntime <= latestPackRuntime || packRuntime === godotRuntime);
 }
 
 export function runtimeRequirements({ minRuntime, packRuntime = minRuntime }) {
@@ -64,7 +66,7 @@ export function validateGame(game, required = locales) {
   assert.equal(game.minPlayers, count);
   assert.equal(game.maxPlayers, count);
   const { packRuntime } = runtimeRequirements(game);
-  assert(Number.isSafeInteger(bytes) && bytes > 0 && bytes <= (packRuntime >= 4 && packRuntime <= latestPackRuntime ? nextPackLimit : packLimit));
+  assert(Number.isSafeInteger(bytes) && bytes > 0 && bytes <= ((packRuntime >= 4 && packRuntime <= latestPackRuntime) || packRuntime === godotRuntime ? nextPackLimit : packLimit));
   assert(/^[0-9a-f]{64}$/.test(sha256));
   if (icon !== null) {
     const png = Buffer.from(icon, 'base64');
@@ -116,7 +118,7 @@ export function pack(id, files) {
   validatePackFiles(files);
   const sdk = JSON.parse(files['game.json']).requiresSDK;
   const length = metadata.length + paths.reduce((sum, path) => sum + files[path].length, 0);
-  assert(length <= (nextRuntime(sdk) !== undefined ? nextPackLimit : packLimit), 'Pack exceeds runtime byte budget');
+  assert(length <= (nextRuntime(sdk) !== undefined || sdk === '2.3' ? nextPackLimit : packLimit), 'Pack exceeds runtime byte budget');
   return Buffer.concat([metadata, ...paths.map((p) => files[p])], length);
 }
 
@@ -146,6 +148,14 @@ function validatePackFiles(files) {
   const manifest = JSON.parse(files['game.json']);
   const sdk = manifest.requiresSDK;
   assert(sdk === undefined || typeof sdk === 'string', 'SDK version must be an exact string');
+  if (sdk === '2.3') {
+    assert.equal(manifest.requiresGodot, '4.6', 'A Godot pack names its engine');
+    const project = files['assets/game.bin'];
+    assert(manifest.sdkModules === undefined && Object.keys(files).every((path) => path.endsWith('.json') || ['game.js', 'assets/game.bin'].includes(path)), 'A Godot pack holds one project and no other scripts');
+    assert(project && project.subarray(0, 4).toString('latin1') === 'GDPC' && project.length <= 16 * 1024 * 1024, 'Missing Godot project, or larger than 16 MiB');
+    assert.deepEqual(manifest.assets, [{ path: 'assets/game.bin', bytes: project.length, type: 'application/octet-stream' }], 'Asset manifest mismatch');
+    return;
+  }
   if (nextRuntime(sdk) === undefined) {
     assert(sdk === undefined || sdk === '1.1' || sdk === '1.2', 'Unsupported pack SDK');
     return;
@@ -195,7 +205,7 @@ export function unpack(data) {
   assert(files['game.js'] && files['game.json'], 'Missing pack entry');
   validatePackFiles(files);
   const sdk = JSON.parse(files['game.json']).requiresSDK;
-  assert(data.length <= (nextRuntime(sdk) !== undefined ? nextPackLimit : packLimit), 'Pack exceeds runtime byte budget');
+  assert(data.length <= (nextRuntime(sdk) !== undefined || sdk === '2.3' ? nextPackLimit : packLimit), 'Pack exceeds runtime byte budget');
   return { id: header.id, files };
 }
 
@@ -337,6 +347,27 @@ function assemble(id, layout, own, { shared, audio, player, table, webgl, agent,
   return { ...base, ...own };
 }
 
+function godotFiles(id) {
+  const folder = join(root, 'godot', id);
+  const project = readFileSync(join(root, 'godot/packs', id + '.bin'));
+  assert.equal(JSON.parse(readFileSync(join(root, 'godot/packs', id + '.json'))).source, godotSource(folder), id + ' changed after its export: run node mini-games/godot/pack.mjs ' + id);
+  return {
+    'game.js': Buffer.from("'use strict';\n"),
+    'game.json': Buffer.from(JSON.stringify({ requiresSDK: '2.3', requiresGodot: '4.6', assets: [{ path: 'assets/game.bin', bytes: project.length, type: 'application/octet-stream' }] })),
+    'words.json': readFileSync(join(folder, 'words.json')),
+    'assets/game.bin': project,
+  };
+}
+
+export function godotSource(folder) {
+  const hash = createHash('sha256');
+  for (const name of readdirSync(folder, { recursive: true }).sort()) {
+    if (/^(?:\.godot|tests|tools)(?:\/|$)|(?:^|\/)\.DS_Store$|\.(?:import|uid)$|^assets\/[^/]*_texture\.png$|^(?:README\.md|words\.json|\.gitignore)$/.test(name) || lstatSync(join(folder, name)).isDirectory()) continue;
+    hash.update(name + '\0' + sha(readFileSync(join(folder, name))) + '\n');
+  }
+  return hash.digest('hex');
+}
+
 export function buildCatalog() {
   const catalog = JSON.parse(readFileSync(join(root, 'catalog.json')));
   const kit = shelves();
@@ -354,7 +385,7 @@ export function buildCatalog() {
   const abouts = {};
   const ids = new Set();
   const reviewRuntimes = {};
-  const games = catalog.map(({ id, genre, copy, minRuntime = toymixBaseline, reviewRuntime, sdk, layout = 'arcade', music, agent, betting: bets, held: hold, example }) => {
+  const games = catalog.map(({ id, genre, copy, minRuntime = toymixBaseline, reviewRuntime, sdk, layout = 'arcade', music, agent, betting: bets, held: hold, example, godot }) => {
     assert(
       layout === 'arcade' || (!rooms.has(id) && ['table', 'webgl'].includes(layout)),
       'Unknown or unsupported layout for ' + id,
@@ -368,16 +399,17 @@ export function buildCatalog() {
     assert(gameId.test(id) && !id.startsWith('u-') && !ids.has(id), 'Invalid or duplicate id ' + id);
     if (example !== undefined) assert(example === true && !agent && !rooms.has(id) && layout !== 'webgl' && reviewRuntime === undefined, 'Invalid SDK game ' + id);
     ids.add(id);
-    validateDesign(id, music ?? scores[id], progression[id]);
+    if (godot !== undefined) assert(godot === true && minRuntime === godotRuntime && !agent && !rooms.has(id) && !sdk && !music && !example && reviewRuntime === undefined, 'Invalid Godot game ' + id);
+    validateDesign(id, godot ? defaultMusic : music ?? scores[id], progression[id]);
     const track = music && Buffer.from(JSON.stringify({ [id]: music }));
     const gameKit = track ? { ...kit, shared: { ...kit.shared, 'scores.json': track }, audio: { ...kit.audio, 'scores.json': track } } : kit;
     const roomFiles = rooms.has(id) ? sources('room') : null;
     if (roomFiles?.['player-' + id + '.json']) roomFiles['player.json'] = roomFiles['player-' + id + '.json'];
-    const own = roomFiles || (layout === 'webgl' ? sources(id) : soloSources({ id, agent, sdk, example }));
-    const files = rooms.has(id)
+    const own = godot ? godotFiles(id) : roomFiles || (layout === 'webgl' ? sources(id) : soloSources({ id, agent, sdk, example }));
+    const files = godot ? own : rooms.has(id)
       ? { ...gameKit.audio, ...(roomFiles['player.json'] ? gameKit.player : {}), ...roomFiles }
       : assemble(id, layout, own, gameKit, agent === true, { currentHost: !!nextRuntime(sdk) || (layout === 'arcade' && !!own['checkpoint.js']) });
-    const packRuntime = sdk === undefined ? 1 : sdk === '1.1' ? 2 : sdk === '1.2' ? 3 : nextRuntime(sdk);
+    const packRuntime = godot ? godotRuntime : sdk === undefined ? 1 : sdk === '1.1' ? 2 : sdk === '1.2' ? 3 : nextRuntime(sdk);
     assert(packRuntime && minRuntime >= toymixBaseline && supportsRuntime({ minRuntime, packRuntime }, 2147483647), 'Invalid runtime for ' + id);
     if (id === 'tarot-reading') assert(minRuntime === 8 && packRuntime === 1 && !agent, 'Tarot reading requires host 2.1');
     assert(packRuntime === 1 || (!agent && !rooms.has(id)), 'A table or room must use the original bridge');
@@ -385,7 +417,7 @@ export function buildCatalog() {
       assert(reviewRuntime === packRuntime && reviewRuntime <= 2 && minRuntime === toymixBaseline, 'Invalid review compatibility for ' + id);
       reviewRuntimes[id] = reviewRuntime;
     }
-    const theme = Object.hasOwn(themes, id) ? themes[id] : undefined;
+    const theme = godot ? undefined : Object.hasOwn(themes, id) ? themes[id] : undefined;
     if (theme) {
       const parts = instruments.bands[theme[0]];
       assert(Array.isArray(parts), id + ' needs a known ensemble');
@@ -395,10 +427,10 @@ export function buildCatalog() {
         return [kind, recordings];
       }));
       files['songbook.json'] = Buffer.from(JSON.stringify({ themes: { [id]: theme }, samples }));
-    } else {
+    } else if (!godot) {
       files['songbook.json'] = Buffer.from('{"themes":{}}');
     }
-    linkSDK(files, { sdk, minRuntime: packRuntime, layout, id });
+    if (!godot) linkSDK(files, { sdk, minRuntime: packRuntime, layout, id });
     const about = gameAbout(files);
     if (about) abouts[id] = about;
     const data = pack(id, files);
@@ -421,7 +453,7 @@ export function buildCatalog() {
     validateGame(game);
     return game;
   });
-  assert(games.length <= 256);
+  assert(games.length <= 512);
   return { games, packs, layouts, agents, betting, held, abouts, reviewRuntimes };
 }
 
@@ -543,6 +575,25 @@ export function buildUserGame({ id, layout = 'arcade', files, music = defaultMus
       .sort()
       .map((path) => ({ path, bytes: all[path].length, sha256: sha(all[path]), own: Object.hasOwn(own, path) })),
   };
+}
+
+export function importedSDK(files) {
+  const sdk = /\brequire\(\s*['"]\.\.\/\.\.\/sdk\/([^/'"]+)\/godot['"]\s*\)/.exec(files?.['play.js'] ?? '')?.[1];
+  return nextRuntime(sdk) === undefined ? undefined : sdk;
+}
+
+export function restoreUserProject(data, ownPaths) {
+  const { files } = unpack(data);
+  assert(ownPaths.length > 0 && ownPaths.every((path) => files[path]), 'This version has no editable source');
+  const source = Object.fromEntries(ownPaths.map((path) => [path, files[path].toString('utf8')]));
+  const { requiresSDK: sdk, assets = [] } = JSON.parse(files['game.json']);
+  if (sdk === undefined) return { files: source, assets: {} };
+  const minRuntime = nextRuntime(sdk);
+  assert(minRuntime !== undefined && source['play.js'], 'This version has no editable source');
+  const linked = /^((?:\s*['"]use strict['"]\s*;)?\s*const\s*\{[^{};]+\}\s*=\s*require\(\s*(['"]))\.\/godot(\2\s*\)\s*;)/;
+  assert(linked.test(source['play.js']), 'This version has no editable source');
+  source['play.js'] = source['play.js'].replace(linked, (_, before, quote, after) => before + '../../sdk/' + sdk + '/godot' + after);
+  return { sdk, minRuntime, files: source, assets: Object.fromEntries(assets.map(({ path }) => [path, files[path].toString('base64')])) };
 }
 
 export function manifest(data, ownPaths = []) {

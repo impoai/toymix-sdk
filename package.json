@@ -1,1 +1,1 @@
-{"name":"@toymix/sdk","version":"2.2.0","license":"MIT","type":"module","bin":{"toymix":"./toymix.mjs"},"engines":{"node":">=22.16"}}
+{"name":"@toymix/sdk","version":"2.3.0","license":"MIT","type":"module","bin":{"toymix":"./toymix.mjs"},"engines":{"node":">=22.16"}}

@@ -17,8 +17,8 @@ const fixed = [
   ...['art.js', 'tracks.js', 'game.json', 'synth.js', 'voices.js', 'songbook.json', 'game.js', 'labels.json', 'round.js', 'player.js', 'rhythm.js', 'player-labels.json', 'music.js'].map((n) => 'mini-games/kit/' + n),
   ...['author.mjs', 'api.mjs', 'check.mjs', 'kit.mjs', 'kit-dependencies.mjs', 'types-overrides.json', 'types-substitutions.json', 'kit-examples.json',
     'cli.mjs', 'project.mjs', 'preview.mjs', 'loader.mjs', 'resolve.mjs', 'resources.mjs',
-    'toymix.mjs', 'publish.mjs', 'version.json', 'README.md', 'QUICKSTART.md', 'PUBLISHING.md', 'AGENT_GUIDE.md',
-    'project.d.mts', 'publish.d.mts',
+    'toymix.mjs', 'publish.mjs', 'version.json', 'README.md', 'QUICKSTART.md', 'PUBLISHING.md', 'AGENT_GUIDE.md', 'CREATING.md',
+    'project.d.mts', 'publish.d.mts', 'api.d.mts',
     'toymix-create/SKILL.md', 'toymix-create/versions.md', 'toymix-create/limits.md',
     'toymix-create/workflow.md', 'toymix-create/requests.md', 'toymix-create/samples.md', 'toymix-create/PACKING.md'].map((n) => tools + n),
   'mini-games/sdk/next/README.md', 'mini-games/sdk/next/AUTHORING.md',
@@ -138,7 +138,7 @@ export function collectKit({ sdk = '2.0', root = sourceRoot, typescript = false 
   }
   files.set('SKILL.md', files.get(tools + 'toymix-create/SKILL.md'));
   const release = JSON.parse(readSource(root, tools + 'version.json'));
-  for (const name of ['README.md', 'QUICKSTART.md', 'PUBLISHING.md', 'AGENT_GUIDE.md'])
+  for (const name of ['README.md', 'QUICKSTART.md', 'PUBLISHING.md', 'AGENT_GUIDE.md', 'CREATING.md'])
     files.set(name, Buffer.from(files.get(tools + name).toString('utf8').replaceAll('](../../../', '](')));
   files.set('toymix.mjs', Buffer.from("#!/usr/bin/env node\nimport './scripts/mini-games/sdk-next/toymix.mjs';\n"));
   files.set('package.json', Buffer.from(JSON.stringify({ name: '@toymix/sdk', version: release.version, license: 'MIT', type: 'module',

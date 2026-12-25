@@ -1,15 +1,56 @@
 # Instructions for a creation agent
 
-Use this file directly with Codex, Claude Code or WorkBuddy. No tool integration or Toymix Skill is required.
+Use this file directly with Codex, Claude Code, WorkBuddy or another coding agent. No tool integration or Toymix Skill is required.
 
-1. Read `QUICKSTART.md`. Run `node /absolute/path/toymix-create/toymix.mjs --version`. Keep that absolute CLI path while working outside the kit.
-2. Build the requested interactive toy or game around a clear action and immediate feedback. A tactile toy can be open-ended, with no score, goal or end screen. Start with `init blank <id>` or copy the complete game with `init example <id>`. Project IDs use lowercase letters, digits and hyphens and are at most 40 characters.
-3. Read `toymix.json`, `play.js` and `AUTHOR-API.d.ts`. Query `api <symbol> --inherited` before using an unfamiliar method. Do not invent engine APIs. Use JavaScript. The exact SDK declaration and top-level static import must agree. Keep older examples on their declared SDK; a current host does not change a package's profile.
-4. Ship all six game languages in the source. For games with levels, keep the campaign and difficulty progression complete. Use local save APIs for sequential progress and read/validate saves on startup. Handle malformed saves. Do not add a level skip or picker. For scored games, submit a single final host result through the existing player framework.
-5. Keep assets local in `assets/`. Use only original or properly licensed material. Preserve notices. Keep networking and third-party credentials out of the starter. Toymix creator publication provides no internal AI capability. Never put OAuth credentials in a project or preview.
-6. Run `inspect`, `check`, `preview`, `pack` and `export`. Keep outputs beside the project. Test the actual game with normal inputs, including close/reopen, both orientations and any failure, finish and replay paths. Do not claim browser, mobile or agent testing that you did not perform. Type checking does not prove playability.
-7. Run `publish <project>` to publish a new work publicly unless the person asks for a private one. Use `--private` for that choice. Updates retain the current audience unless explicitly changed with `--public` or `--private`. If authorization is required, show the person its link and code. Wait for that person to review their own account and scopes and approve. Do not click Allow, use their logged-in account to publish tests, inspect the credential directory, print tokens or request a pasted password/token.
-8. Retry the same publish command after an interrupted network request. The CLI stores its request ID outside the project and the server deduplicates it. A successful publish binds that project path to its owned game; later source changes create the next version. `--game u-ID` explicitly targets an existing owned game. Account changes use a separate binding.
-9. Report the exact SDK release, source changes, commands run, actual play tests, game ID/version, returned play URL, personal-library readback and recommendation status. For a public work, verify the returned /play/ URL as a guest. For a private work, verify owner access only. Eligibility does not guarantee placement.
+Read [CREATING.md](CREATING.md) first. It is the one guide for making, checking, publishing and updating a work. The agent inside the Toymix app follows the same text. This page only says how to run each step on a computer. The SDK needs only Node.js.
 
-Use standard browser, terminal and file tools supplied by the person's agent. The SDK itself needs only Node.js. The optional historical `SKILL.md` is included for compatibility and is not required by this workflow.
+```sh
+sdk=/absolute/path/toymix-create/toymix.mjs
+node "$sdk" --version
+```
+
+| Step | Command |
+| --- | --- |
+| New project | `node "$sdk" init blank <id>`, or `init example <id>` for a complete game. IDs use lowercase letters, digits and hyphens, at most 40 characters. |
+| Continue a work made or changed elsewhere | `node "$sdk" list`, then `pull <u-ID> <new-directory>` |
+| Look up an API | `node "$sdk" api <name> --inherited`. `AUTHOR-API.d.ts` has all declarations. |
+| Check | `node "$sdk" inspect <project>` and `node "$sdk" check <project>` |
+| Play | `node "$sdk" preview <project> <new-file.html>`, then use real touch or pointer input in a narrow and a wide window. Close and reopen it to check saves. |
+| Where the work stands | `node "$sdk" status <project>` |
+| Publish or update | `node "$sdk" publish <project>` |
+
+Keep the absolute SDK path, keep one stable path for the project, and keep output files outside it.
+
+## When to publish
+
+- The person asked to publish, asked for a link, or gave you only the Toymix build link: publish after the checks. New works are public by default. Use `--private` when they want it only for themselves.
+- The person did not mention publishing: finish and show the preview. Then ask one question: publish it for everyone, publish it only for them, or keep it on this computer. Say that the Toymix app can open and change it only after it is published, and that private is enough for that.
+- The person asked for local files only: do not sign in and do not upload.
+- Later, "publish it" or "update it" is enough. Find the project, run `status`, then `publish`.
+
+If the command prints an authorization link and code, keep it running and show both to the person. They check the account and approve in their own browser. Do not click Allow, sign in for them, read the credential directory, print a token or ask for a password. Signing in allows this computer to act for the account. It is not a decision to publish.
+
+## What `status <project>` can say
+
+| State | Meaning | Next step |
+| --- | --- | --- |
+| `not_signed_in` | The project is here. Nothing was compared. | `login` to compare, or `publish` |
+| `local_only` | Never published from this folder. The phone cannot see it. | Ask, then `publish` |
+| `synced` | The computer and the phone have the same version. | Edit in either place |
+| `local_changes` | This folder has changes that are not published. | `publish` updates the same work |
+| `changed_elsewhere` | The work has a newer version, for example from the phone. | `pull` into a new directory before you edit |
+| `conflict` | Both changed. | `pull`, bring the local change into that copy, publish from it |
+| `upload_unresolved` | The last upload did not finish. | Run the same `publish` command again |
+| `not_online` | The work was deleted or turned off. | The local project is intact. Ask the person. |
+
+`publish` refuses to replace a newer version. Use `--overwrite` only after the person chooses that. Use `--game <u-ID>` only to connect a folder to a work of theirs that you identified. Never publish an update as a new work.
+
+## Remix
+
+`publish --allow-remix` lets other people make their own copy from the project. `--no-remix` stops new copies. Without a flag the choice stays; it starts off. Pass `--allow-remix` only when the author asks for it and has the right to share every file. Tell them what it means: other people can read, change and publish versions of the source with credit, and copies that already exist stay.
+
+## Finish
+
+Lead with the play link, then say who can play it, where it is on the phone (Toymix, My games) and how to change it next: in the app, in the box under the game, or here. For a public work, open the returned play URL as a guest. For a private work, verify owner access only. Then give the ID, version, SDK release, the checks you ran and what you could not check. Eligibility for recommendations does not guarantee a placement.
+
+The optional historical `SKILL.md` is included for compatibility.

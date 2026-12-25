@@ -12,7 +12,7 @@ The Toymix apps select revision 7 on the feed, saved games, drafts, tables and e
 
 All SDK runtimes reject the legacy `plugin:agentSession` and network room service on each host; the standard finish action still accepts zero.
 
-The shared runtime source is `android/app/src/main/assets/minigames/runtime.js`. `ios/App/project.yml` copies that directory into the app. Web imports that exact file with `?raw`. The MiniGameCatalog Swift package discovers its source files automatically.
+The shared runtime source is `minigames/runtime.js` in `impoai/game-runtime`. Impo's copy is `android/app/src/main/assets/minigames/runtime.js`; never edit it here. `ios/App/project.yml` copies that directory into the app. Web imports that exact file with `?raw`. The MiniGameCatalog Swift package discovers its source files automatically.
 
 ## Assets
 

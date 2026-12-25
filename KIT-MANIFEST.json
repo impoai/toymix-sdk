@@ -1,22 +1,27 @@
 {
   "format": 1,
-  "version": "2.2.0",
+  "version": "2.3.0",
   "sdk": "2.0",
   "host": "2.2",
   "hostRevision": 9,
-  "sourceCommit": "5eb1b8f74f0007dd3717bfc7c22a9ea3d130e7fd",
+  "sourceCommit": "e89aebd4d3aaf106484b38a2afb69b2aa09c6b0e",
   "minRuntime": 7,
   "typescript": "5.9.3",
   "files": [
     {
       "path": "AGENT_GUIDE.md",
-      "bytes": 3329,
-      "sha256": "0803f5fa251d22d0b2e43fd932c6252f4adcbbc6c3740a934879210d796f7ce4"
+      "bytes": 4428,
+      "sha256": "31ad83e74d3b96639458ba0a36d0e56f526022a55a43822fba2365a4e353e551"
     },
     {
       "path": "AUTHOR-API.d.ts",
       "bytes": 145556,
       "sha256": "130b65655feb709b15ffc8ffc10ed46605cae3e006082ae6e19751390bc069ef"
+    },
+    {
+      "path": "CREATING.md",
+      "bytes": 8310,
+      "sha256": "a5446da7a1ed17ca3dd0bc1aee803484a3723e3b584be2f6d88d34285b8750f7"
     },
     {
       "path": "LICENSE",
@@ -25,33 +30,33 @@
     },
     {
       "path": "PUBLISHING.md",
-      "bytes": 5233,
-      "sha256": "892ee728ea2a22ed5d1a4c1f185cc2a7a016d34bcd0722f7609bcc8e3b4beea6"
+      "bytes": 7755,
+      "sha256": "f92e676cfbf80d6f694bfee17659dc90c79a1aa5c2de25805a33b98669d88073"
     },
     {
       "path": "QUICKSTART.md",
-      "bytes": 3318,
-      "sha256": "55e114c2ccd5193c551b183227a04dae91030a901302ab8a4050b64a109c29cf"
+      "bytes": 4158,
+      "sha256": "ab257ae360ce8b715440e4f101d870d52b4f9edc5f2e26899b0d054e19adadcb"
     },
     {
       "path": "README.md",
-      "bytes": 2278,
-      "sha256": "223964107fc741731669f6e0baf2a11456b660c4cc060c726ff9c5488ce5c4fa"
+      "bytes": 2482,
+      "sha256": "5901a3d2ef553df5bfcbe3868bf48432cdfc875d8421efcf2f3ecf0a52deeda0"
     },
     {
       "path": "SKILL.md",
-      "bytes": 5234,
-      "sha256": "09bbc5fdc23469cbe2f8511ca4abd63582fcb284644ff6ce32c4257f5caa4a92"
+      "bytes": 5502,
+      "sha256": "53a564e7067479cd2014f7fb3017be397d92565c11a46247ffffb40c50ac4832"
     },
     {
       "path": "mini-games/build.d.mts",
-      "bytes": 3018,
-      "sha256": "3ccb5fe3c961b15b76af6777cc8148afcb8ebecda2666c4f7a74dd6f1d070242"
+      "bytes": 3494,
+      "sha256": "751be3915fda829addda2168fee7c3e71977e28f07048d7c49272e9186d7de93"
     },
     {
       "path": "mini-games/build.mjs",
-      "bytes": 28675,
-      "sha256": "efe89a100898e4a22c4f7884b069eef93e9865c867848506251c9e236ceca0d8"
+      "bytes": 32338,
+      "sha256": "72d9f7dd04962dbd13ac8986cc28f8f769d98b48559f50ea2c74ec11e7eba6e8"
     },
     {
       "path": "mini-games/examples-next/foxfire-grove/artwork.js",
@@ -460,8 +465,8 @@
     },
     {
       "path": "mini-games/kit/songbook.json",
-      "bytes": 15258,
-      "sha256": "fc536a8ddef13893fe1f80ed27161fddc6559b06fc91ec70faabd0f0cdd6fbd3"
+      "bytes": 16471,
+      "sha256": "5c51f791555ec58b5098d8c3471319d3819d775fab70c94922ef6c960b86e7e1"
     },
     {
       "path": "mini-games/kit/synth.js",
@@ -750,8 +755,8 @@
     },
     {
       "path": "mini-games/sdk/next/docs/hosts.md",
-      "bytes": 7648,
-      "sha256": "76ba74b4e0d1eea84b11363937161839f87d741294031c6d74fc1fe973c7ae91"
+      "bytes": 7732,
+      "sha256": "d6b025da934165495818295405ed220f8b74a55e813e32344ec83a00793f0fe4"
     },
     {
       "path": "mini-games/sdk/next/docs/input.md",
@@ -1826,27 +1831,37 @@
     {
       "path": "package.json",
       "bytes": 134,
-      "sha256": "1b451dfd236885f8a8ec3b21f158236fc0ebed5d773f6c9b02c71e56116a0da9"
+      "sha256": "f98fd5b557134c015b0256c9545d0ee68f64542a6ac43785659bb7212aaa4516"
     },
     {
       "path": "scripts/mini-games/sdk-next/AGENT_GUIDE.md",
-      "bytes": 3329,
-      "sha256": "0803f5fa251d22d0b2e43fd932c6252f4adcbbc6c3740a934879210d796f7ce4"
+      "bytes": 4428,
+      "sha256": "31ad83e74d3b96639458ba0a36d0e56f526022a55a43822fba2365a4e353e551"
+    },
+    {
+      "path": "scripts/mini-games/sdk-next/CREATING.md",
+      "bytes": 8310,
+      "sha256": "a5446da7a1ed17ca3dd0bc1aee803484a3723e3b584be2f6d88d34285b8750f7"
     },
     {
       "path": "scripts/mini-games/sdk-next/PUBLISHING.md",
-      "bytes": 5233,
-      "sha256": "892ee728ea2a22ed5d1a4c1f185cc2a7a016d34bcd0722f7609bcc8e3b4beea6"
+      "bytes": 7755,
+      "sha256": "f92e676cfbf80d6f694bfee17659dc90c79a1aa5c2de25805a33b98669d88073"
     },
     {
       "path": "scripts/mini-games/sdk-next/QUICKSTART.md",
-      "bytes": 3318,
-      "sha256": "55e114c2ccd5193c551b183227a04dae91030a901302ab8a4050b64a109c29cf"
+      "bytes": 4158,
+      "sha256": "ab257ae360ce8b715440e4f101d870d52b4f9edc5f2e26899b0d054e19adadcb"
     },
     {
       "path": "scripts/mini-games/sdk-next/README.md",
-      "bytes": 2323,
-      "sha256": "4f67cc31d642b2794ab0f87255e9d21c47257fde99866988531e3798dd8813f5"
+      "bytes": 2527,
+      "sha256": "df420dae5cbdc2a92009fed1528c88f6cb86fe6b488adeebadb9aadc9b01e0e0"
+    },
+    {
+      "path": "scripts/mini-games/sdk-next/api.d.mts",
+      "bytes": 461,
+      "sha256": "b07a583eb5227b80624e3a73cb35d43db6f0b386c0da6d6a8917c39a5dee1012"
     },
     {
       "path": "scripts/mini-games/sdk-next/api.mjs",
@@ -1880,8 +1895,8 @@
     },
     {
       "path": "scripts/mini-games/sdk-next/kit.mjs",
-      "bytes": 12442,
-      "sha256": "1d24463417b4fd8170ca3f423148ac1bc30600216ff1083517bb080c7b8c9887"
+      "bytes": 12485,
+      "sha256": "e403967877142f5b887083201da923e00dd673191422ca4128a86816164fd86f"
     },
     {
       "path": "scripts/mini-games/sdk-next/loader.mjs",
@@ -1905,13 +1920,13 @@
     },
     {
       "path": "scripts/mini-games/sdk-next/publish.d.mts",
-      "bytes": 1596,
-      "sha256": "5935b603372e87a78e844a7b506c68e25d06eb49c27419f35980175758f352f1"
+      "bytes": 2318,
+      "sha256": "c5ce63b522be615d9e2280f2b5b6b5b66a8c8d51dc10ba0d648172a545732bb0"
     },
     {
       "path": "scripts/mini-games/sdk-next/publish.mjs",
-      "bytes": 14669,
-      "sha256": "4099f2a4cb4b962c173a381492b941ac4fa140913da18523f7cae0475f4e0bb0"
+      "bytes": 21474,
+      "sha256": "242cb498047bd352f354d632787433800997c942a7c1c0b96f53c565b0f4e10c"
     },
     {
       "path": "scripts/mini-games/sdk-next/resolve.mjs",
@@ -1930,8 +1945,8 @@
     },
     {
       "path": "scripts/mini-games/sdk-next/toymix-create/SKILL.md",
-      "bytes": 5234,
-      "sha256": "09bbc5fdc23469cbe2f8511ca4abd63582fcb284644ff6ce32c4257f5caa4a92"
+      "bytes": 5502,
+      "sha256": "53a564e7067479cd2014f7fb3017be397d92565c11a46247ffffb40c50ac4832"
     },
     {
       "path": "scripts/mini-games/sdk-next/toymix-create/limits.md",
@@ -1960,8 +1975,8 @@
     },
     {
       "path": "scripts/mini-games/sdk-next/toymix.mjs",
-      "bytes": 4287,
-      "sha256": "f443de1629e91e7807855a6a4fd45fb020b67b5a50fc9faba2f17026f1917e71"
+      "bytes": 5236,
+      "sha256": "67e4132e81fba43da6211a277e37cc55a70533ac052254a0932cb061c6369254"
     },
     {
       "path": "scripts/mini-games/sdk-next/types-overrides.json",
@@ -1976,7 +1991,7 @@
     {
       "path": "scripts/mini-games/sdk-next/version.json",
       "bytes": 138,
-      "sha256": "4f1e2c54f6a8f25c240f4f65b5cd15c475ab8deb8518c5f819ea2da913245f27"
+      "sha256": "21b3f760a24ba38ba70280bd8e9262b5410556fac8115b11b77528314d2891c9"
     },
     {
       "path": "toymix.mjs",

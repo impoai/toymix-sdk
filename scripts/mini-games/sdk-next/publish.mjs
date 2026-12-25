@@ -3,9 +3,9 @@ import { createHash, randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { compile, exportProject, openProject } from './project.mjs';
+import { compile, exportProject, openProject, writeProject } from './project.mjs';
 
 const { host } = JSON.parse(readFileSync(new URL('./version.json', import.meta.url), 'utf8'));
 const client = 'toymix-cli', scope = 'games:read games:write';
@@ -49,9 +49,28 @@ export function privateState(origin, base = process.env.TOYMIX_CONFIG_HOME || jo
   };
 }
 
+const explanations = {
+  work_changed_elsewhere: 'This work has a newer version, for example from an edit on the phone. Nothing was uploaded. Run pull <u-ID> <new-directory>, bring your local changes into that copy and publish from it. Use --overwrite only when the person chooses to replace the newer version; earlier versions stay in the version list.',
+  previous_upload_exists: 'The last upload already created a work, and that work changed afterwards. Nothing new was uploaded. Run list to find it, then pull <u-ID> <new-directory>, or publish with --game <u-ID>.',
+  publication_changed: 'The work, who can play it or its Remix setting changed after this command read it, for example on the phone. Nothing was uploaded. Run status, tell the person what is current, then publish again.',
+  project_needs_the_app: 'This game was made in the earlier in-app format. Change it in the Toymix app on the phone.',
+  mini_game_source_missing: 'The server has only the playable package of this version. Publish the original project again with publish <project> --game <u-ID>.',
+  mini_game_rejected: 'The server refused the files. Run check, and remove any key or token before you allow Remix.',
+};
+
 export class CreatorError extends Error {
-  constructor(code, status = 0) { super('Toymix: ' + code + (status ? ' (HTTP ' + status + ')' : '')); this.code = code; this.status = status; }
+  constructor(code, status = 0) {
+    super('Toymix: ' + code + (status ? ' (HTTP ' + status + ')' : '') + (explanations[code] ? '\n' + explanations[code] : ''));
+    this.code = code; this.status = status;
+  }
 }
+
+const nextSteps = (result) => ({
+  phone: 'Open the Toymix app with the same account. Open the work in My games. Type what to change in the box under the game. Publish on the same screen decides who can play it; for a public work the button says Share.',
+  computer: 'After a change on the phone, run pull ' + result.game.id + ' <new-directory> before you edit here again.',
+  audience: result.visibility === 'public' ? 'Anyone can play it. Remix is ' + (result.remix ? 'on: others can make their own copy from the source, with credit.' : 'off: nobody else can use the source. The author can turn it on in the app or with --allow-remix.')
+    : 'Only this account can open it. Publish it in the app or with --public.',
+});
 
 export function creatorClient({ origin = 'https://api.impo.ai', fetcher = fetch, wait = delay } = {}) {
   origin = apiOrigin(origin);
@@ -157,6 +176,52 @@ export async function authorized(api, state, path, options = {}, loginOptions = 
   }
 }
 
+const listed = (game) => JSON.stringify([game.sha256, game.genre, Object.entries(game.copy).sort(([a], [b]) => a < b ? -1 : 1)]);
+const sameWork = (a, b) => a.sha256 === b.sha256 && (a.copy && b.copy ? listed(a) === listed(b) : a.version === b.version);
+
+const bindingKey = (account, path) => 'project-' + digest(account + '\n' + realpathSync(path));
+
+async function signedAccount(api, state, options) {
+  const { account } = await authorized(api, state, '/me', {}, options);
+  assert(typeof account === 'string' && /^[0-9a-f-]{36}$/.test(account), 'Invalid Toymix account response');
+  return account;
+}
+
+export async function projectState(path, api, state, options = {}) {
+  const sourceHash = digest(exportProject(openProject(path)));
+  if (!state.read('credentials')) return { state: 'not_signed_in', next: 'The project is on this computer. Run login to compare it with your Toymix works, or publish to upload it.' };
+  const prior = state.read(bindingKey(await signedAccount(api, state, options), path));
+  if (!prior) return { state: 'local_only', next: 'The project exists only on this computer. The phone cannot see it until you publish it, privately or publicly.' };
+  if (prior.created) return { state: 'upload_unresolved', next: explanations.previous_upload_exists };
+  if (!prior.receipt) return { state: 'upload_unresolved', ...(prior.game && { game: prior.game }), next: 'The last upload did not finish. Run the same publish command again without changing the files; it cannot make a duplicate.' };
+  let current;
+  try { current = await authorized(api, state, '/games/' + prior.game + '/status', {}, options); }
+  catch (error) {
+    if (error.status !== 404) throw error;
+    return { state: 'not_online', game: prior.game, next: 'The work was deleted or turned off. The local project is intact.' };
+  }
+  const edited = prior.sourceHash !== sourceHash, moved = !sameWork(current.game, prior.receipt.game);
+  const name = edited && moved ? 'conflict' : moved ? 'changed_elsewhere' : edited ? 'local_changes' : 'synced';
+  return { state: name, game: prior.game, localVersion: prior.receipt.game.version, onlineVersion: current.game.version, visibility: current.visibility, remix: current.remix === true, playURL: current.playURL, next: {
+    conflict: explanations.work_changed_elsewhere,
+    changed_elsewhere: 'The phone has a newer version. Run pull ' + prior.game + ' <new-directory> before you edit.',
+    local_changes: 'This computer has changes that are not published. Run publish to update the same work.',
+    synced: 'The computer and the phone have the same version.',
+  }[name] };
+}
+
+export async function pullProject(game, target, api, state, options = {}) {
+  assert(/^u-[0-9a-f]{20}$/.test(game), 'Use an owned creator game ID');
+  assert(!existsSync(target), 'Choose a new directory. This path already exists: ' + target);
+  const account = await signedAccount(api, state, options), login = { ...options, expectedAccount: account };
+  const { project, version } = await authorized(api, state, '/games/' + game + '/project', {}, login);
+  const status = await authorized(api, state, '/games/' + game + '/status', {}, login);
+  if (status.game?.id !== game || status.game.version !== version) throw new CreatorError('publication_changed');
+  writeProject({ id: basename(resolve(target)), ...project }, target);
+  state.write(bindingKey(account, target), { sourceHash: digest(exportProject(openProject(target))), visibility: status.visibility, game, receipt: { ...status, account } });
+  return { game, version, visibility: status.visibility, directory: resolve(target), next: 'Edit and publish from this directory. It updates the same work.' };
+}
+
 export async function publishProject(path, api, state, options = {}) {
   const location = realpathSync(path), base = lstatSync(location).isDirectory() ? location : dirname(location);
   if (state.directory) {
@@ -169,44 +234,53 @@ export async function publishProject(path, api, state, options = {}) {
     !Object.values(project.assets).some(text => credential.test(Buffer.from(text, 'base64').toString('utf8'))), 'A game project must not contain OAuth credentials');
   assert(built.summary.bytes <= 8 * 1024 * 1024, 'Creator publication supports packs up to 8 MiB; local previews support 64 MiB');
   assert(options.visibility === undefined || ['public', 'private'].includes(options.visibility), 'Use --public or --private');
+  assert(!options.remix || options.visibility !== 'private', 'Only a public work can allow Remix. Use --allow-remix without --private');
   const metadata = await api.request('/oauth/metadata');
   assert(metadata.sdk === '2.0' && metadata.revision >= 8 && metadata.publicationDefault === 'public', 'The server does not yet support this SDK release');
-  const account = await authorized(api, state, '/me', {}, options);
-  assert(typeof account.account === 'string' && /^[0-9a-f-]{36}$/.test(account.account), 'Invalid Toymix account response');
-  const source = exportProject(project), key = 'project-' + digest(account.account + '\n' + realpathSync(path));
+  const account = { account: await signedAccount(api, state, options) };
+  const source = exportProject(project), key = bindingKey(account.account, path);
   const prior = state.read(key), sourceHash = digest(source);
   if (prior?.request && !prior.receipt && prior.sourceHash !== sourceHash) throw new CreatorError('previous_upload_unresolved_restore_previous_source_and_retry');
   if (options.game && prior?.game && options.game !== prior.game) throw new CreatorError('project_already_bound_to_a_different_game');
+  if (prior?.created && !options.game) throw new CreatorError('previous_upload_exists');
   const game = options.game ?? prior?.game;
   assert(game === undefined || /^u-[0-9a-f]{20}$/.test(game), 'Use an owned creator game ID');
   const pending = prior?.request && !prior.receipt;
   const login = { ...options, expectedAccount: account.account };
   const current = game && !pending ? await authorized(api, state, '/games/' + game + '/status', {}, login) : undefined;
   if (current) assert(current.game?.id === game && ['public', 'private'].includes(current.visibility), 'Cannot determine the current audience');
+  const known = current && prior?.receipt && sameWork(current.game, prior.receipt.game);
+  if (current && prior?.receipt && !known && !options.overwrite) throw new CreatorError('work_changed_elsewhere');
   const visibility = options.visibility ?? (pending ? prior.visibility ?? 'private' : current?.visibility ?? 'public');
-  if (pending && visibility !== (prior.visibility ?? 'private')) throw new CreatorError('previous_upload_unresolved_retry_the_same_visibility');
-  const same = prior?.sourceHash === sourceHash && prior?.request && prior.receipt && prior.receipt.visibility === visibility &&
-    current?.visibility === visibility && current.game.version === prior.receipt.game.version && current.game.sha256 === prior.receipt.game.sha256;
-  const request = pending || same ? prior.request : randomUUID();
-  const legacyRetry = pending && !prior.visibility;
-  const ifVersion = pending ? prior.ifVersion : current?.game.version;
-  const target = { ...(game ? { game } : {}), ...(ifVersion ? { ifVersion } : {}), ...(legacyRetry ? {} : { visibility }) };
-  state.write(key, { sourceHash, request, ...target, ...(same ? { receipt: prior.receipt } : {}) });
-  let result;
-  try {
-    result = await authorized(api, state, legacyRetry ? '/games' : '/publications', {
-      body: { project, requestId: request, ...target }, signal: options.signal,
-    }, login);
-  } catch (error) {
-    if (error.code === 'publication_changed' || [400, 413, 422].includes(error.status)) {
-      if (prior?.receipt) state.write(key, prior);
-      else state.remove(key);
+  if (pending && (visibility !== (prior.visibility ?? 'private') || (options.remix ?? prior.remix) !== prior.remix)) throw new CreatorError('previous_upload_unresolved_retry_the_same_visibility');
+  const remix = pending ? prior.remix : options.remix;
+  const settled = known && prior.sourceHash === sourceHash && current.visibility === visibility && (remix === undefined || remix === (current.remix === true));
+  let result = settled ? { ...current, account: account.account, created: false, uploaded: false, version: { version: current.game.version } } : undefined, request;
+  if (!settled) {
+    request = pending ? prior.request : randomUUID();
+    const legacyRetry = pending && !prior.visibility;
+    const ifVersion = pending ? prior.ifVersion : current?.game.version;
+    const seen = pending ? prior.seen : typeof current?.remix === 'boolean' ? { visibility: current.visibility, remix: current.remix } : undefined;
+    const target = { ...(game ? { game } : {}), ...(ifVersion ? { ifVersion } : {}), ...(legacyRetry ? {} : { visibility }), ...(remix === undefined ? {} : { remix }), ...(seen ? { seen } : {}) };
+    const base = pending ? prior.base : prior?.receipt && { sourceHash: prior.sourceHash, game: prior.game, receipt: prior.receipt };
+    state.write(key, { sourceHash, request, ...target, ...(base && { base }) });
+    try {
+      result = await authorized(api, state, legacyRetry ? '/games' : '/publications', {
+        body: { project, requestId: request, ...target }, signal: options.signal,
+      }, login);
+    } catch (error) {
+      if (['publication_changed', 'idempotency_conflict'].includes(error.code) || [400, 413, 422].includes(error.status)) {
+        if (base) state.write(key, base);
+        else if (pending && game && ifVersion) state.write(key, { sourceHash: '', game, receipt: { game: { id: game, version: ifVersion, sha256: '' } } });
+        else if (pending && error.code === 'idempotency_conflict') state.write(key, { created: true });
+        else state.remove(key);
+      }
+      throw error;
     }
-    throw error;
   }
   assert(result.account === account.account && /^u-[0-9a-f]{20}$/.test(result.game?.id) && (!game || result.game.id === game), 'Publication ownership mismatch');
   assert(result.visibility === visibility && result.game.visibility === visibility, 'Publication visibility mismatch');
-  state.write(key, { sourceHash, request, visibility, game: result.game.id, receipt: result });
+  state.write(key, { sourceHash, ...(request && { request }), visibility, game: result.game.id, receipt: result });
   const listing = await authorized(api, state, '/games', {}, login);
   assert(listing.games?.some(row => row.id === result.game.id && row.version === result.game.version && row.sha256 === result.game.sha256 &&
     row.visibility === visibility), 'Uploaded game is missing from the personal library or has changed. Check status before retrying.');
@@ -217,5 +291,5 @@ export async function publishProject(path, api, state, options = {}) {
     ? gameRow?.creator === 'user' && gameRow.visibility === 'public' && gameRow.version === result.game.version &&
       gameRow.sha256 === result.game.sha256 && typeof guest.packs[result.game.id] === 'string'
     : !gameRow && !guest.packs[result.game.id]), 'Guest access does not match the published version and visibility');
-  return { ...result, guestAccess: shared };
+  return { ...result, guestAccess: shared, next: nextSteps(result) };
 }

@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { apiOrigin, authorized, creatorClient, deviceLogin, privateState, publishProject } from './publish.mjs';
+import { apiOrigin, authorized, creatorClient, deviceLogin, privateState, projectState, publishProject, pullProject } from './publish.mjs';
 
 const version = JSON.parse(readFileSync(new URL('./version.json', import.meta.url), 'utf8'));
 const usage = `Toymix SDK ${version.version} (package profile 2.0; host ${version.host})
@@ -13,9 +13,12 @@ const usage = `Toymix SDK ${version.version} (package profile 2.0; host ${versio
   export <project> <new.toymix.json>
   api [symbol] | samples | types <new.d.ts>
   login | whoami | logout | list
-  publish <project> [--private | --public] [--game u-ID] [--no-open]
-    New projects are public by default. Updates keep the current audience unless you change it.
-  status <u-ID> | ticket <u-ID>
+  publish <project> [--private | --public] [--allow-remix | --no-remix] [--game u-ID] [--overwrite] [--no-open]
+    New projects are public by default. Updates keep the current audience and Remix choice unless you change them.
+    Remix lets other people make their own copy from your source, with credit. It is off until you allow it.
+  status <project | u-ID>   what is only here, what is published, and what changed on the phone
+  pull <u-ID> <new-directory>   the current source of your own work, including changes made on the phone
+  ticket <u-ID>
 Creator commands accept --api-origin <https-origin> for an isolated deployment.
 Read QUICKSTART.md. No private repository or installed Skill is required.`;
 
@@ -31,16 +34,18 @@ async function main() {
     process.exitCode = child.status ?? 1;
     return;
   }
-  const { positionals, values } = parseArgs({ args: rest, allowPositionals: true, options: { 'api-origin': { type: 'string' }, 'no-open': { type: 'boolean' }, game: { type: 'string' }, private: { type: 'boolean' }, public: { type: 'boolean' } } });
-  if (!['login', 'whoami', 'logout', 'list', 'publish', 'status', 'ticket'].includes(action) ||
-      positionals.length !== (['publish', 'status', 'ticket'].includes(action) ? 1 : 0) || (values.private && values.public) ||
-      ((values.game || values.private || values.public) && action !== 'publish')) throw Error(usage);
+  const { positionals, values } = parseArgs({ args: rest, allowPositionals: true, options: { 'api-origin': { type: 'string' }, 'no-open': { type: 'boolean' }, game: { type: 'string' }, private: { type: 'boolean' }, public: { type: 'boolean' },
+    'allow-remix': { type: 'boolean' }, 'no-remix': { type: 'boolean' }, overwrite: { type: 'boolean' } } });
+  const operands = { login: 0, whoami: 0, logout: 0, list: 0, publish: 1, status: 1, ticket: 1, pull: 2 };
+  if (!Object.hasOwn(operands, action) || positionals.length !== operands[action] || (values.private && values.public) || (values['allow-remix'] && values['no-remix']) ||
+      ((values.game || values.private || values.public || values['allow-remix'] || values['no-remix'] || values.overwrite) && action !== 'publish')) throw Error(usage);
   const api = creatorClient({ origin: apiOrigin(values['api-origin']) }), state = privateState(api.origin);
   const unlock = state.lock(), controller = new AbortController();
   const cancel = () => controller.abort();
   process.once('SIGINT', cancel); process.once('SIGTERM', cancel);
   const options = { open: !values['no-open'], signal: controller.signal, game: values.game,
-    visibility: values.private ? 'private' : values.public ? 'public' : undefined };
+    visibility: values.private ? 'private' : values.public ? 'public' : undefined,
+    remix: values['allow-remix'] ? true : values['no-remix'] ? false : undefined, overwrite: values.overwrite };
   try {
     if (action === 'logout') {
       const saved = state.read('credentials');
@@ -49,6 +54,8 @@ async function main() {
     }
     if (action === 'login') await deviceLogin(api, state, options);
     const result = action === 'publish' ? await publishProject(positionals[0], api, state, options)
+      : action === 'pull' ? await pullProject(positionals[0], positionals[1], api, state, options)
+      : action === 'status' && !/^u-[0-9a-f]{20}$/.test(positionals[0]) ? await projectState(positionals[0], api, state, options)
       : await authorized(api, state, action === 'list' ? '/games' : ['status', 'ticket'].includes(action)
         ? '/games/' + encodeURIComponent(positionals[0]) + (action === 'status' ? '/status' : '/play') : '/me', {}, options);
     if (action === 'ticket') console.log(JSON.stringify({ game: result.game, expiresAt: result.expiresAt, ticketAvailable: typeof result.url === 'string' }, null, 2));
