@@ -7,7 +7,7 @@ description: Create or edit an original offline Toymix game with exact versioned
 
 Use Node.js 22.16+ or 24. The kit root contains `mini-games/build.mjs`. Set `kit` to its absolute path. Write projects outside the kit. No network connection, account, game engine, package install or server is needed for the core tools.
 
-This page covers the offline tools for a request that asks for local files only. For every other request to make, try or change a game, follow `$kit/AGENT_GUIDE.md` instead: check the person's login first with `node "$kit/toymix.mjs" whoami --no-open`, then make the game, publish it for whom the person said and hand over the work in the Toymix app. `$kit/CREATING.md` is the shared guide for every Toymix game.
+This page covers the offline tools for a request that asks for local files only. For every other request to make, try or change a game, follow `$kit/AGENT_GUIDE.md` instead: check the person's login first with `node "$kit/toymix.mjs" whoami --no-open`, then make the game, publish it and return its official link. `$kit/CREATING.md` is the shared guide for every Toymix game.
 
 ```sh
 author="$kit/scripts/mini-games/sdk-next/author.mjs"

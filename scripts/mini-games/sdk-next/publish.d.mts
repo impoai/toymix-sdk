@@ -9,7 +9,7 @@ export interface CreatorAPI {
   origin: string;
   request(path: string, options?: { token?: string; form?: Record<string, string>; body?: object; method?: string; signal?: AbortSignal; retry?: boolean; guest?: boolean }): Promise<any>;
 }
-export interface CreatorOptions { print?: (text: string) => void; wait?: (...args: any[]) => Promise<void>; signal?: AbortSignal; open?: boolean; refresh?: boolean; game?: string; visibility?: 'public' | 'private'; expectedAccount?: string; remix?: boolean; overwrite?: boolean }
+export interface CreatorOptions { print?: (text: string) => void; wait?: (...args: any[]) => Promise<void>; signal?: AbortSignal; open?: boolean; refresh?: boolean; game?: string; expectedAccount?: string; remix?: boolean; overwrite?: boolean }
 export class CreatorError extends Error { code: string; status: number; constructor(code: string, status?: number) }
 export function apiOrigin(value?: string): string;
 export function privateState(origin: string, base?: string): CreatorState;

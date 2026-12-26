@@ -34,10 +34,11 @@ export function buildSDKPreview(input: { id: string; layout?: 'arcade' | 'table'
   { id: string; layout: 'arcade' | 'table'; sdk: '1.2' | '1.3' | '1.4' | '1.5' | '2.0'; minRuntime: number; data: Buffer; sha256: string; files: BuiltFile[] };
 export const toymixBaseline: 7;
 export function buildSDKUserGame(input: Parameters<typeof buildSDKPreview>[0]): ReturnType<typeof buildSDKPreview>;
-export const toymixRuntime: 10;
+export const toymixRuntime: 11;
 export const godotRuntime: 10;
+export const cameraRuntime: 11;
 export function godotSource(folder: string): string;
-export const hostRevisions: Readonly<{ '2.0': 7; '2.1': 8; '2.2': 9; '2.3': 10 }>;
+export const hostRevisions: Readonly<{ '2.0': 7; '2.1': 8; '2.2': 9; '2.3': 10; '2.4': 11 }>;
 export type HostRuntime = (typeof hostRevisions)[keyof typeof hostRevisions];
 export function catalogRuntime(sdk: unknown): HostRuntime | undefined;
 export const latestPackRuntime: 7;

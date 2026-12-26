@@ -1,21 +1,20 @@
-# Toymix SDK 2.3.1
+# Toymix SDK 2.4.0
 
-**Sign in first, then make the game.** The guides now check the person's own Toymix login before any design or code. The result is a work that opens in the Toymix app, not an HTML file.
+**A finished new game is published, and you get its official link.** `publish` makes every new work public and returns a link that anyone can open and play. It does not ask who can play.
 
 ```sh
 node toymix.mjs whoami --no-open
+node toymix.mjs publish ./my-game --no-open
 ```
 
-- `whoami` uses the login saved on this computer or in this sandbox and renews it when needed. Without a valid one it prints one authorization link and code, waits for the person and then continues. It uploads nothing.
-- `AGENT_GUIDE.md` lists every answer and its next step: a refusal, an expired request, a network error, a command that still waits.
-- Signing in does not decide who can play. When the person asks to publish, new works are public by default. When they want to try the game themselves or did not say who can play, the agent saves it as a private work, and they open it in the Toymix app under **Me → My games**.
-- The HTML preview is an optional check on a computer. It is not a delivery for a phone.
-- A request for local files only, or for no upload, still needs no login.
+- The command line, its types, examples and guides have no audience options. An option of an earlier release that named an audience stops the command before any upload. When you do not want to publish, keep the project on your computer.
+- An update keeps the same work and who can play it. A work that its author closed stays closed. Only the author changes that, on the page of the work at `https://toymix.app/drafts`. Installing this version changes no existing work.
+- An upload that an earlier version left unfinished ends with the audience it asked for then.
+- The login comes first. When `whoami` or `publish` prints a link and a code, it now also tells an agent to stop, to hand both over at once and to leave the command running. The guides say to check the login before the work goes to another agent or a background task. A missing login is never a reason to deliver a file instead.
+- Remix stays the author's choice and off by default: `--allow-remix`, `--no-remix`.
 
-The guides of 2.3.0 asked for a preview first and for a login only at the first publish. Use this version instead.
+The live Toymix service supports this version. The tools target Toymix host 2.2 (revision 9). The package profile stays SDK 2.0 and the publication limit stays 8 MiB.
 
-The command line has the same commands and options as 2.3.0. Only the words of the authorization message and of `--help` changed. The live Toymix service supports this version. The tools target Toymix host 2.2 (revision 9). The package profile stays SDK 2.0 and the publication limit stays 8 MiB.
-
-Download the archive and `SHA256SUMS`, verify the file and extract it. See the [quick start](https://github.com/impoai/toymix-sdk/blob/v2.3.1/QUICKSTART.md), [agent instructions](https://github.com/impoai/toymix-sdk/blob/v2.3.1/AGENT_GUIDE.md) and [publishing guide](https://github.com/impoai/toymix-sdk/blob/v2.3.1/PUBLISHING.md).
+Download the archive and `SHA256SUMS`, verify the file and extract it. See the [quick start](https://github.com/impoai/toymix-sdk/blob/v2.4.0/QUICKSTART.md), [agent instructions](https://github.com/impoai/toymix-sdk/blob/v2.4.0/AGENT_GUIDE.md) and [publishing guide](https://github.com/impoai/toymix-sdk/blob/v2.4.0/PUBLISHING.md).
 
 This is a prerelease. No person approved a login or uploaded a work with it before the release.

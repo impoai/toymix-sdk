@@ -24,7 +24,7 @@ node toymix.mjs ticket u-RETURNED_ID
 node toymix.mjs logout
 ```
 
-`ticket` checks that the owned version can receive a play ticket; it does not print the signed package URL. Anyone can open a public play URL. Open a private URL while signed in to the same Toymix account. iOS and Android use their existing personal library and account-owned package launch path. Older players continue to reject games that need newer revisions.
+`ticket` checks that the owned version can receive a play ticket; it does not print the signed package URL. Anyone can open the play URL of a public work. iOS and Android use their existing personal library and account-owned package launch path. Older players continue to reject games that need newer revisions.
 
 Current creator publication keeps the existing 8 MiB package limit, including all linked libraries and assets. Local SDK 1.3–2.0 previews and exports retain their documented 64 MiB envelope. `inspect` shows the final size before authorization. Reducing a local preview to the publication limit is the author's responsibility. The server validates paths, budgets, asset framing, exact SDK and local player mode again.
 
@@ -36,20 +36,13 @@ A publication sends the exported project: every `.js` and `.json` source file, e
 
 ## Who can play
 
-The command makes new works **public by default**. An agent passes `--private` when the person wants to try the game themselves or did not say who can play. Anyone can open the returned `https://toymix.app/play/u-…` link without signing in. A public work can appear in discovery. Eligibility does not guarantee a placement. Publish only material you want others to be able to download and run.
+Every new work is **public**. Anyone can open the returned `https://toymix.app/play/u-…` link without signing in. A public work can appear in discovery. Eligibility does not guarantee a placement. Publish only material you want others to be able to download and run. When you do not want that, do not publish: the project stays on your computer.
 
 ```sh
 node toymix.mjs publish ./my-toy
-node toymix.mjs publish ./another-toy --private
-node toymix.mjs publish ./another-toy --public
-node toymix.mjs publish ./my-toy --private
 ```
 
-A private version has an owner-only `/drafts/u-…` URL and is excluded from discovery. Updates keep the project's current audience unless you explicitly select `--public` or `--private`. A change of visibility creates a new version, even if source files are unchanged. The ID stays the same. The current version determines public access. A switch to private cannot recall copies already downloaded or revoke short-lived pack tickets already issued. Use `status u-ID` to check the current version, visibility, URL and recommendation eligibility.
-
-The app changes who can play a work in place. The command line records a change of visibility as a version.
-
-SDK 2.2.0 and later use the creator API's `POST /publications`. The legacy SDK 2.1.0 upload endpoint keeps its original private contract. Installing a new SDK does not publish existing drafts.
+An update keeps the ID and who can play the work. It never opens a work that its author closed: only the author changes that, on the page of the work at `https://toymix.app/drafts`. For such a work `publish` returns `guestAccess: false`. Use `status u-ID` to check the current version, URL and recommendation eligibility. Installing a new SDK changes no existing work.
 
 ## Remix
 
@@ -60,6 +53,6 @@ node toymix.mjs publish ./my-toy --allow-remix
 node toymix.mjs publish ./my-toy --no-remix
 ```
 
-Remix is off for every work until its author turns it on, here or in the app, on the work's own screen under Publish (Share when the work is public). It needs a public work, and the server refuses it while a source file contains a key or token. It lets other signed-in people read the project, change it, and play and publish their versions with credit to you. A copy is a new private work in their account. Your work does not change. Updates keep your choice. Turning Remix off, or making the work private, stops new copies; copies that already exist stay. Allow it only when you have the right to share every file in the project.
+Remix is off for every work until its author turns it on, here or in the app, on the work's own screen under Share. It needs a public work, and the server refuses it while a source file contains a key or token. It lets other signed-in people read the project, change it, and play and publish their versions with credit to you. A copy is a new work in their account. Your work does not change. Updates keep your choice. Turning Remix off, or closing the work, stops new copies; copies that already exist stay. Allow it only when you have the right to share every file in the project.
 
 For an isolated deployment, pass `--api-origin https://your-test-api.example` (or an HTTP loopback server). The deployment must implement the same creator endpoints and provide a reviewed Toymix authorization page. Tokens are never forwarded across API origins or redirects. Local integration tests use synthetic identities and must be reported separately from a real user approving authorization.

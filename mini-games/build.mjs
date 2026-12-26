@@ -39,10 +39,11 @@ export function validateCopy(copy, required = locales) {
   }
 }
 
-export const hostRevisions = Object.freeze({ '2.0': 7, '2.1': 8, '2.2': 9, '2.3': 10 });
+export const hostRevisions = Object.freeze({ '2.0': 7, '2.1': 8, '2.2': 9, '2.3': 10, '2.4': 11 });
 export const toymixBaseline = hostRevisions['2.0'];
-export const toymixRuntime = hostRevisions['2.3'];
+export const toymixRuntime = hostRevisions['2.4'];
 export const godotRuntime = 10;
+export const cameraRuntime = 11;
 export const catalogRuntime = sdk => typeof sdk === 'string' && Object.hasOwn(hostRevisions, sdk) ? hostRevisions[sdk] : undefined;
 export const latestPackRuntime = 7;
 
@@ -116,7 +117,8 @@ export function pack(id, files) {
   const metadata = Buffer.from(JSON.stringify(header) + '\n');
   assert(metadata.length <= 65536);
   validatePackFiles(files);
-  const sdk = JSON.parse(files['game.json']).requiresSDK;
+  const { requiresSDK: sdk, camera } = JSON.parse(files['game.json']);
+  assert(camera === undefined || (camera === true && sdk === '2.0'), 'Only an SDK 2.0 pack can declare the camera');
   const length = metadata.length + paths.reduce((sum, path) => sum + files[path].length, 0);
   assert(length <= (nextRuntime(sdk) !== undefined || sdk === '2.3' ? nextPackLimit : packLimit), 'Pack exceeds runtime byte budget');
   return Buffer.concat([metadata, ...paths.map((p) => files[p])], length);
@@ -385,7 +387,7 @@ export function buildCatalog() {
   const abouts = {};
   const ids = new Set();
   const reviewRuntimes = {};
-  const games = catalog.map(({ id, genre, copy, minRuntime = toymixBaseline, reviewRuntime, sdk, layout = 'arcade', music, agent, betting: bets, held: hold, example, godot }) => {
+  const games = catalog.map(({ id, genre, copy, minRuntime = toymixBaseline, reviewRuntime, sdk, layout = 'arcade', music, agent, betting: bets, held: hold, example, godot, camera }) => {
     assert(
       layout === 'arcade' || (!rooms.has(id) && ['table', 'webgl'].includes(layout)),
       'Unknown or unsupported layout for ' + id,
@@ -411,6 +413,7 @@ export function buildCatalog() {
       : assemble(id, layout, own, gameKit, agent === true, { currentHost: !!nextRuntime(sdk) || (layout === 'arcade' && !!own['checkpoint.js']) });
     const packRuntime = godot ? godotRuntime : sdk === undefined ? 1 : sdk === '1.1' ? 2 : sdk === '1.2' ? 3 : nextRuntime(sdk);
     assert(packRuntime && minRuntime >= toymixBaseline && supportsRuntime({ minRuntime, packRuntime }, 2147483647), 'Invalid runtime for ' + id);
+    if (camera !== undefined) assert(camera === true && sdk === '2.0' && minRuntime >= cameraRuntime && !agent && !rooms.has(id) && !example, 'Invalid camera game ' + id);
     if (id === 'tarot-reading') assert(minRuntime === 8 && packRuntime === 1 && !agent, 'Tarot reading requires host 2.1');
     assert(packRuntime === 1 || (!agent && !rooms.has(id)), 'A table or room must use the original bridge');
     if (reviewRuntime !== undefined) {
@@ -430,6 +433,9 @@ export function buildCatalog() {
     } else if (!godot) {
       files['songbook.json'] = Buffer.from('{"themes":{}}');
     }
+    // The host reads the camera from the verified pack. A game cannot declare it in its own folder.
+    assert(!Object.hasOwn(JSON.parse(files['game.json']), 'camera'), 'Declare the camera in catalog.json for ' + id);
+    if (camera) files['game.json'] = Buffer.from(JSON.stringify({ ...JSON.parse(files['game.json']), camera }));
     if (!godot) linkSDK(files, { sdk, minRuntime: packRuntime, layout, id });
     const about = gameAbout(files);
     if (about) abouts[id] = about;
@@ -500,6 +506,7 @@ function authoredSources(files, strictEncoding = false) {
     }
     own[name] = bytes;
   }
+  if (own['game.json']) assert(JSON.parse(own['game.json'])?.camera === undefined, 'game.json: the camera is for first-party games only');
   assert(total <= userLimits.totalBytes, 'The files are larger than ' + userLimits.totalBytes + ' bytes together');
   return own;
 }

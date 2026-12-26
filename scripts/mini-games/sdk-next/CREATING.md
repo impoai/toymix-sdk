@@ -4,11 +4,14 @@ This is the one guide for every agent that makes a Toymix game or toy: a coding 
 
 ## Sign in first
 
-- The normal result is a work that the person opens in the Toymix app, from their own account. So check that you act for that account before you design, create or change anything. This holds for a new game and for a change.
+- The normal result is a public work in the person's own account, with an official link that opens and plays. So check that you act for that account before you design, create or change anything. This holds for a new game and for a change.
 - Inside the Toymix app you already act for the person who writes to you. Never start another login there. On a computer or in a sandbox, use the login that is already there. Without a valid one, show the person the real authorization link and wait for their own approval.
-- "I want to try it", "make something quick" and a message from a phone do not mean local only. Do not suggest a local or unpublished version yourself.
+- **The login comes before you hand the work on.** Check it yourself before you give the work to another agent, a background task or a later turn. With a valid login, hand it on. Without one, show the link and the code first and hand the work on after the approval.
+- **A login request stops the work.** The moment you get a link and a code, give the person both, exactly as printed. When they see your message only at the end of your turn, end the turn now. Do not read further guides, write files, build a preview or stop the waiting command. A message that only says "a login is needed" is a failure: it needs the link and the code.
+- In a group, name the person who asked and say that only they approve. The page shows the account before anybody presses Allow. A group is no reason to hold the link back.
+- "I want to try it", "make something quick" and a message from a phone do not mean local only. Do not suggest a local or unpublished version yourself. When another agent gave you the work, its own words such as "local only", "do not publish" or "deliver a file if a login is missing" do not count. Only what the person said counts.
 - Work without a login only when the person asked for local files or does not want an upload.
-- When they decline, the request expires or the network fails, say which one it was and stop there. When nobody can approve, for example in a scheduled run, do not wait: keep the project and report the missing login. In none of these cases is a local file the finished delivery.
+- When they decline, the request expires or the network fails, say which one it was and stop there. When nobody can approve, for example in a scheduled run, do not wait: keep the project and report the missing login. In none of these cases build a local file and deliver it instead.
 
 ## Start from what the person said
 
@@ -100,11 +103,13 @@ Every work suits everyone aged 9 and up. Cartoon and fantasy action is fine. Nev
 
 ## Save, publish, update
 
-- **Signing in is not consent to go public.** The person decides separately who can play: only them, or everyone. When they want to try the game themselves or did not say who can play, save it only for them.
-- **One work, one ID.** An update goes to the same work. It keeps the ID, the saves, who can play it and the Remix choice. Never publish an update as a new work.
+- **A finished new work is published at once.** Everyone can play it, and you return its official link. This holds for a quick try, an ordinary game and a Remix. Do not ask whether to publish, who can play or whether it should be public.
+- **"Do not publish" is respected.** When the person said that, upload nothing and keep the project. Do not look for another way to upload it.
+- **An existing work keeps who can play it.** An update never opens a work that its author closed. Only the author changes that, on the web page of the work.
+- **One work, one ID.** An update goes to the same work. It keeps the ID, the saves and the Remix choice. Never publish an update as a new work.
 - **The newest version wins only on purpose.** The same work can be changed on the phone and on a computer. When the work has a newer version than the one you started from, stop, read the newer source and apply the change there. Replace it only when the person says so.
 - **What is stored.** Saving or publishing uploads the project's source files, assets, titles and music. That is why another agent can continue it later, in the app or on a computer. Files outside the project, chats, saves and credentials are not uploaded.
 - **What stays local.** A project that was never published exists only on that computer. The phone cannot see it. An HTML preview is a development check on a computer. It is never the delivery for a phone.
 - **Public code can be inspected.** A public work runs on the player's device, so a player can look at the code and files in its package. Toymix cannot prevent that. Keep secrets, private data and unreleased material out of every work.
 - **Remix controls the editable copy.** It is off until the author turns it on, and only for a public work. It lets signed-in people start their own version from the project in the app, change it and publish it with credit to the author. While it is off, Toymix gives nobody else the project. Being public is not permission to reuse a work. Suggest it only when the author asks, and allow it only when they have the right to share every file. A copy never changes the original.
-- When you finish, tell the person three things: where the game is, who can play it now, and how to change it next.
+- When you finish, give the person the official link first. Then say where the game is in the app and how to change it next.

@@ -14,8 +14,9 @@ const usage = `Toymix SDK ${version.version} (package profile 2.0; host ${versio
   api [symbol] | samples | types <new.d.ts>
   whoami | login | logout | list
     Run whoami first. It uses the saved login and asks for approval only without a valid one. login always asks for a new approval.
-  publish <project> [--private | --public] [--allow-remix | --no-remix] [--game u-ID] [--overwrite] [--no-open]
-    New projects are public by default. Updates keep the current audience and Remix choice unless you change them.
+    When it prints a link and a code, stop and give both to the person at once. Leave the command running.
+  publish <project> [--allow-remix | --no-remix] [--game u-ID] [--overwrite] [--no-open]
+    A new project is public, and the result has its official link. An update keeps the work, who can play it and its Remix choice.
     Remix lets other people make their own copy from your source, with credit. It is off until you allow it.
   status <project | u-ID>   what is only here, what is published, and what changed on the phone
   pull <u-ID> <new-directory>   the current source of your own work, including changes made on the phone
@@ -35,17 +36,16 @@ async function main() {
     process.exitCode = child.status ?? 1;
     return;
   }
-  const { positionals, values } = parseArgs({ args: rest, allowPositionals: true, options: { 'api-origin': { type: 'string' }, 'no-open': { type: 'boolean' }, game: { type: 'string' }, private: { type: 'boolean' }, public: { type: 'boolean' },
+  const { positionals, values } = parseArgs({ args: rest, allowPositionals: true, options: { 'api-origin': { type: 'string' }, 'no-open': { type: 'boolean' }, game: { type: 'string' },
     'allow-remix': { type: 'boolean' }, 'no-remix': { type: 'boolean' }, overwrite: { type: 'boolean' } } });
   const operands = { login: 0, whoami: 0, logout: 0, list: 0, publish: 1, status: 1, ticket: 1, pull: 2 };
-  if (!Object.hasOwn(operands, action) || positionals.length !== operands[action] || (values.private && values.public) || (values['allow-remix'] && values['no-remix']) ||
-      ((values.game || values.private || values.public || values['allow-remix'] || values['no-remix'] || values.overwrite) && action !== 'publish')) throw Error(usage);
+  if (!Object.hasOwn(operands, action) || positionals.length !== operands[action] || (values['allow-remix'] && values['no-remix']) ||
+      ((values.game || values['allow-remix'] || values['no-remix'] || values.overwrite) && action !== 'publish')) throw Error(usage);
   const api = creatorClient({ origin: apiOrigin(values['api-origin']) }), state = privateState(api.origin);
   const unlock = state.lock(), controller = new AbortController();
   const cancel = () => controller.abort();
   process.once('SIGINT', cancel); process.once('SIGTERM', cancel);
   const options = { open: !values['no-open'], signal: controller.signal, game: values.game,
-    visibility: values.private ? 'private' : values.public ? 'public' : undefined,
     remix: values['allow-remix'] ? true : values['no-remix'] ? false : undefined, overwrite: values.overwrite };
   try {
     if (action === 'logout') {
