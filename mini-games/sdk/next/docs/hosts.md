@@ -1,14 +1,14 @@
 # Client hosts and local resources
 
-The Impo iOS, Android and shared Web/Desktop hosts can explicitly select SDK 1.3/runtime 4, 1.4/runtime 5, 1.5/runtime 6 and 2.0/runtime 7. Android also understands 1.1/runtime 2 and 1.2/runtime 3. Calls that omit the runtime default to runtime 1. Select a maximum explicitly to accept newer packs; each game retains its declared SDK and runtime.
+The Impo iOS, Android and shared Web/Desktop hosts can explicitly select SDK 1.3/runtime 4, 1.4/runtime 5, 1.5/runtime 6 and 2.0/runtime 7. Android also understands 1.1/runtime 2 and 1.2/runtime 3. Calls that omit the runtime default to runtime 1. Select a maximum explicitly to accept newer packs; each toy retains its declared SDK and runtime.
 
-The Toymix apps select revision 7 on the feed, saved games, drafts, tables and example players. Versioned API responses use `minRuntime` for the minimum installed player and `packRuntime` for the exact SDK. Existing local example catalogs retain only the latter in their original `minRuntime` field. The 2.0 reader normalizes those entries on load. For instance a 1.3 example uses SDK 1.3 inside the 2.0 player. Never change its SDK string to make a player accept it.
+The Toymix apps select revision 7 on the feed, saved toys, drafts, tables and example players. Versioned API responses use `minRuntime` for the minimum installed player and `packRuntime` for the exact SDK. Existing local example catalogs retain only the latter in their original `minRuntime` field. The 2.0 reader normalizes those entries on load. For instance a 1.3 example uses SDK 1.3 inside the 2.0 player. Never change its SDK string to make a player accept it.
 
 ## Integration
 
-- Swift: set `GameSource.runtime` to the selected maximum. Construct `GameWebEngine(game:runtime:options:storage:version:...)` with the `PlayableGame` returned by `GameStore`. The existing raw `files:` initializer preserves its earlier behavior and never grants binary reads. Impo's app stage uses the verified constructor. The game keeps its own runtime even when the source supports a newer maximum. The same isolated WebKit host runs every pack.
+- Swift: set `GameSource.runtime` to the selected maximum. Construct `GameWebEngine(game:runtime:options:storage:version:...)` with the `PlayableGame` returned by `GameStore`. The existing raw `files:` initializer preserves its earlier behavior and never grants binary reads. Impo's app stage uses the verified constructor. The toy keeps its own runtime even when the source supports a newer maximum. The same isolated WebKit host runs every pack.
 - Kotlin: use `MiniGameRuntime` and `MiniGameSource.runtime`, or pass the selected runtime to `MiniGameVerifier.index`, `ticket` and `messagePack`. `ImpoClient.miniGameSource(runtime = ...)` selects local verification only. It does not send a new negotiation header. `MiniGameStore` separates listing caches by runtime and checks a ticket's version, runtime, hash and length against the selected listing before downloading. The app launch derives the SDK and resource table from the verified result.
-- Web/Desktop: `readGamePackage(payload, expected, locale, runtime)` and `gamePreview(payload, id, locale, runtime)` take an optional maximum runtime. Existing calls remain version 1. `miniGameDocument` supplies the exact game's SDK in `wx.getExtConfigSync()`. Pass the verified package runtime into `GameFrame` so the host also rejects agent and room services for SDK games. The same opaque iframe and permissions restrictions apply in the browser and Electron; there is no Desktop filesystem bridge for assets.
+- Web/Desktop: `readGamePackage(payload, expected, locale, runtime)` and `gamePreview(payload, id, locale, runtime)` take an optional maximum runtime. Existing calls remain version 1. `miniGameDocument` supplies the exact toy's SDK in `wx.getExtConfigSync()`. Pass the verified package runtime into `GameFrame` so the host also rejects agent and room services for SDK toys. The same opaque iframe and permissions restrictions apply in the browser and Electron; there is no Desktop filesystem bridge for assets.
 
 All SDK runtimes reject the legacy `plugin:agentSession` and network room service on each host; the standard finish action still accepts zero.
 
@@ -30,7 +30,7 @@ const settings = await resources.load_json('data/settings.json');
 
 `wx.readPackJSON(path) -> Promise` is available in the same verified runtime 4–7 documents. It reads only JSON source text already declared by `__igDefineJson`, using the complete case-sensitive project-relative path, for example `data/settings.json`. The runtime snapshots these declarations immediately before executing `game.js`; registration calls made by game code cannot expand this resource set. No `./` prefix, extension lookup, parent-relative resolution, traversal, URL, query, fragment or encoded alias is accepted. A JavaScript module named like JSON is also refused. Every call parses the original text again, so changes to a returned object or cached `require()` export cannot change the next result. JSON primitives and arrays are supported; malformed JSON rejects. Reads reject before boot, after close or failed boot, and when the path is absent. Parsing uses no network, module execution or native bridge. JSON stays within the existing linked JS/JSON wire budget; the two concurrent raw binary read limit remains unchanged.
 
-The host forwards each contact with stable identifiers and the full current contacts array. Blur, capture loss, page hiding and pause cancel active contacts. An unavailable GPU context returns `null`; games must use their SDK fallback or supported unavailable state. No GPU or audio capability is simulated by the host.
+The host forwards each contact with stable identifiers and the full current contacts array. Blur, capture loss, page hiding and pause cancel active contacts. An unavailable GPU context returns `null`; toys must use their SDK fallback or supported unavailable state. No GPU or audio capability is simulated by the host.
 
 ## Regression and device checks
 
@@ -49,7 +49,7 @@ malformed assets, presentation-origin routes, fresh buffers, exact JSON paths,
 fresh parses, failed/closed-document refusal, two-read concurrency, contact
 cancellation and unavailable GPU contexts.
 
-When embedding a game in another client, use the verified-package initializer
+When embedding a toy in another client, use the verified-package initializer
 and carry its selected runtime into the host; a raw files initializer does not
 grant local asset reads. Check the actual native and Web/Desktop presentation:
 

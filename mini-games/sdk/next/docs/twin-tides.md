@@ -1,7 +1,7 @@
 # Twin Tides: an original SDK 1.3 arcade sample
 
 Source: `mini-games/examples-next/twin-tides/`. SDK 1.3, runtime 4, local arcade.
-The game is one score run with nine rescue targets. Artwork consists of
+The toy is one score run with nine rescue targets. Artwork consists of
 original Canvas paths and gradients: a paper-sail skiff, warm floating lanterns,
 coral reefs, sea urchins, water contours, a cone of light and responsive controls.
 There are no downloaded images or external dependencies.
@@ -22,7 +22,7 @@ HTML for local play and use the same source for native-player checks.
 
 The first frame shows the skiff facing a lantern inside its gold light cone.
 The left mint control steers; the right gold control points the lamp. The first
-touch starts the standard arcade host and acts on the game immediately. A white
+touch starts the standard arcade host and acts on the toy immediately. A white
 ring fills while a lantern is within 110 world units, unblocked by a reef and
 inside the beam. A full ring rescues it for 100 points. A lantern is recognizable
 without sound; light alignment, fill, pickup stars and hull hits are visual.
@@ -36,7 +36,7 @@ boat and lamp but do not take hearts.
 
 `TwinTides` calls `g.finish(won)` once when the rules reach a terminal state. The
 standard arcade host submits the score, including zero, and owns results, replay
-and sharing. The game draws no result or sharing page. The standard menu can end
+and sharing. The toy draws no result or sharing page. The standard menu can end
 the round early. Its score is always the currently rescued lantern score; the
 victory bonus is added only after all nine are rescued.
 
@@ -119,7 +119,7 @@ All simulation time advances by real delta × speed/100: boat, current, hazards,
 lantern drift/charge, pulse and tide deadline. At 80, one real second advances
 0.8 tide seconds and a full timeout lasts 90 real seconds. The default timeout
 lasts 72 real seconds. Pulse's displayed cooldown uses the same conversion. The
-game reads tuning at round creation; no setting mutates a running round. Labels
+toy reads tuning at round creation; no setting mutates a running round. Labels
 and instructions are supplied for en, zh-Hans, zh-Hant, ja, ko and es in the
 project copy and words files.
 

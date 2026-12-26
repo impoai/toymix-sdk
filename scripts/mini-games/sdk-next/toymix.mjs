@@ -12,15 +12,17 @@ const usage = `Toymix SDK ${version.version} (package profile 2.0; host ${versio
   preview <project> <new.html> [--language en]
   export <project> <new.toymix.json>
   api [symbol] | samples | types <new.d.ts>
-  whoami | login | logout | list
+  whoami | login | logout | toys
     Run whoami first. It uses the saved login and asks for approval only without a valid one. login always asks for a new approval.
     When it prints a link and a code, stop and give both to the person at once. Leave the command running.
-  publish <project> [--allow-remix | --no-remix] [--game u-ID] [--overwrite] [--no-open]
+    toys lists your own works. list does the same in the earlier output format.
+  publish <project> [--allow-remix | --no-remix] [--toy u-ID] [--overwrite] [--no-open]
     A new project is public, and the result has its official link. An update keeps the work, who can play it and its Remix choice.
     Remix lets other people make their own copy from your source, with credit. It is off until you allow it.
   status <project | u-ID>   what is only here, what is published, and what changed on the phone
   pull <u-ID> <new-directory>   the current source of your own work, including changes made on the phone
   ticket <u-ID>
+--game u-ID is the earlier name of --toy u-ID and still works. A result names the work as toy, and as game for earlier scripts.
 Creator commands accept --api-origin <https-origin> for an isolated deployment.
 Read QUICKSTART.md. No private repository or installed Skill is required.`;
 
@@ -36,16 +38,16 @@ async function main() {
     process.exitCode = child.status ?? 1;
     return;
   }
-  const { positionals, values } = parseArgs({ args: rest, allowPositionals: true, options: { 'api-origin': { type: 'string' }, 'no-open': { type: 'boolean' }, game: { type: 'string' },
+  const { positionals, values } = parseArgs({ args: rest, allowPositionals: true, options: { 'api-origin': { type: 'string' }, 'no-open': { type: 'boolean' }, toy: { type: 'string' }, game: { type: 'string' },
     'allow-remix': { type: 'boolean' }, 'no-remix': { type: 'boolean' }, overwrite: { type: 'boolean' } } });
-  const operands = { login: 0, whoami: 0, logout: 0, list: 0, publish: 1, status: 1, ticket: 1, pull: 2 };
+  const operands = { login: 0, whoami: 0, logout: 0, toys: 0, list: 0, publish: 1, status: 1, ticket: 1, pull: 2 };
   if (!Object.hasOwn(operands, action) || positionals.length !== operands[action] || (values['allow-remix'] && values['no-remix']) ||
-      ((values.game || values['allow-remix'] || values['no-remix'] || values.overwrite) && action !== 'publish')) throw Error(usage);
+      ((values.toy || values.game || values['allow-remix'] || values['no-remix'] || values.overwrite) && action !== 'publish')) throw Error(usage);
   const api = creatorClient({ origin: apiOrigin(values['api-origin']) }), state = privateState(api.origin);
   const unlock = state.lock(), controller = new AbortController();
   const cancel = () => controller.abort();
   process.once('SIGINT', cancel); process.once('SIGTERM', cancel);
-  const options = { open: !values['no-open'], signal: controller.signal, game: values.game,
+  const options = { open: !values['no-open'], signal: controller.signal, toy: values.toy, game: values.game,
     remix: values['allow-remix'] ? true : values['no-remix'] ? false : undefined, overwrite: values.overwrite };
   try {
     if (action === 'logout') {
@@ -57,10 +59,11 @@ async function main() {
     const result = action === 'publish' ? await publishProject(positionals[0], api, state, options)
       : action === 'pull' ? await pullProject(positionals[0], positionals[1], api, state, options)
       : action === 'status' && !/^u-[0-9a-f]{20}$/.test(positionals[0]) ? await projectState(positionals[0], api, state, options)
-      : await authorized(api, state, action === 'list' ? '/games' : ['status', 'ticket'].includes(action)
+      : await authorized(api, state, ['toys', 'list'].includes(action) ? '/games' : ['status', 'ticket'].includes(action)
         ? '/games/' + encodeURIComponent(positionals[0]) + (action === 'status' ? '/status' : '/play') : '/me', {}, options);
-    if (action === 'ticket') console.log(JSON.stringify({ game: result.game, expiresAt: result.expiresAt, ticketAvailable: typeof result.url === 'string' }, null, 2));
-    else console.log(JSON.stringify(result, null, 2));
+    const shown = action === 'ticket' ? { game: result.game, expiresAt: result.expiresAt, ticketAvailable: typeof result.url === 'string' } : result;
+    const { games, ...others } = shown;
+    console.log(JSON.stringify(action === 'toys' ? { toys: games, ...others } : shown.game ? { toy: shown.game, ...shown } : shown, null, 2));
   } finally {
     process.removeListener('SIGINT', cancel); process.removeListener('SIGTERM', cancel); unlock();
   }

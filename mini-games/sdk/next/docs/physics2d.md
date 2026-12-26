@@ -87,7 +87,7 @@ Numerical tolerances are recorded in the assertions.
   drop a crate. Check torque, rope slack and the dock's hold condition.
 - In River Path, switch both gates during each log phase. Check that mice
   replan around the current blockers and resume when a crossing opens.
-- For each game, pause/resume, cancel a pointer, End at zero, reach natural
+- For each toy, pause/resume, cancel a pointer, End at zero, reach natural
   success/failure, repeat End and use host replay. Each round must submit only
   its earned score once and restart with zero deliveries.
 - Check actual iOS, Android and Web/Desktop input, safe areas and frame cost.

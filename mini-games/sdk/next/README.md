@@ -1,10 +1,10 @@
 # Toymix SDK 1.3–2.0
 
-Choose an example close to the game you want to make. Give a coding agent the [creator guide](../../../scripts/mini-games/sdk-next/toymix-create/SKILL.md) and describe the change in play. Start with one observable action, such as making a projectile travel farther when the player holds the right stick. Keep a playable copy of the original for comparison.
+Choose an example close to the toy you want to make. Give a coding agent the [creator guide](../../../scripts/mini-games/sdk-next/toymix-create/SKILL.md) and describe the change in play. Start with one observable action, such as making a projectile travel farther when the player holds the right stick. Keep a playable copy of the original for comparison.
 
 New blank projects default to SDK 2.0. The published Toymix catalog requires at least runtime 2.0 (revision 7), including when hosting earlier game packages. Existing local project imports keep their exact SDK. See the [host contract](docs/hosts.md).
 
-## Play and change a game
+## Play and change a toy
 
 Use Node.js 22.16 or later. From a source checkout or an extracted creator kit, set `kit` to that folder. Create a project in a new directory outside the kit.
 
@@ -35,7 +35,7 @@ Open the HTML file. Try the left stick to steer and the right stick to aim. In `
 
 Each profile includes the earlier capabilities. A kit may cover only the earlier profiles. Use `samples` to see its actual projects. The [author tools](AUTHORING.md) can find the earliest profile for a requested API, emit declarations and check the project with a local TypeScript compiler.
 
-The author chooses the exact SDK in `toymix.json` and in the static import at the top of `play.js`. The runtime checks the matching minimum version. Older players reject unsupported packages before opening a game. See [client hosts](docs/hosts.md) for asset access and device constraints.
+The author chooses the exact SDK in `toymix.json` and in the static import at the top of `play.js`. The runtime checks the matching minimum version. Older players reject unsupported packages before opening a toy. See [client hosts](docs/hosts.md) for asset access and device constraints.
 
 ## Measure the actual package
 
@@ -48,7 +48,7 @@ The author chooses the exact SDK in `toymix.json` and in the static import at th
 | Linked JS and JSON, including the host and SDK | 1 MiB | 8 MiB |
 | Complete local package | — | 64 MiB with up to 256 entries and a header of at most 64 KiB |
 
-These limits apply together. A standalone game uses its own package. The earlier runtime 1–3 package ceiling remains 8 MiB. The new assets are local to SDK 1.3–2.0 projects. Creating a preview does not publish the project.
+These limits apply together. A standalone toy uses its own package. The earlier runtime 1–3 package ceiling remains 8 MiB. The new assets are local to SDK 1.3–2.0 projects. Creating a preview does not publish the project.
 
 ## Compatibility
 

@@ -1,7 +1,7 @@
 # Animation, 2D bones and weighted meshes
 
 SDK 1.3/runtime 4 provides `animation`, `blend` and `animationtree`.
-SDK 1.4/runtime 5 adds `skeleton` and `skin`. Select the exact profile in the game
+SDK 1.4/runtime 5 adds `skeleton` and `skin`. Select the exact profile in the toy
 entry; SDK 1.2 retains its original API.
 
 ```js
@@ -184,10 +184,10 @@ normalized skin weights, bind transforms, mesh coordinates and terminal scoring.
 
 `SpriteLibrary2D` is an opt-in SDK 1.4/runtime 5 resource helper. It combines
 round-scoped `ResourceLoader` image caching with `AtlasTexture`, `SpriteFrames`
-and Canvas drawing. Game-specific images, crop coordinates and frame sequences
-stay in the game's manifest. The module does no work until constructed.
+and Canvas drawing. Toy-specific images, crop coordinates and frame sequences
+stay in the toy's manifest. The module does no work until constructed.
 
-For a matching-card game, put an original three-face sheet in `assets/cards.png`:
+For a matching-card toy, put an original three-face sheet in `assets/cards.png`:
 
 ```js
 const { SpriteLibrary2D } = require('../../sdk/1.4/godot');
@@ -205,7 +205,7 @@ if (ready) {
 }
 ```
 
-Advance `frameIndex` from the game's own animation clock. The library does not
+Advance `frameIndex` from the toy's own animation clock. The library does not
 install a scene callback, input handler or clock. Call `cards.dispose()` when the
 round closes. It does not own the supplied context or another subsystem's images.
 

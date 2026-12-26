@@ -86,7 +86,7 @@ export function sources(folder, excluded = []) {
     const path = join(dir, name);
     const stat = lstatSync(path);
     if (stat.isDirectory()) continue;
-    assert(stat.isFile() && name.length <= 160 && pathPattern.test(name), 'Invalid game asset ' + name);
+    assert(stat.isFile() && name.length <= 160 && pathPattern.test(name), 'Invalid toy asset ' + name);
     files[name] = readFileSync(path);
   }
   return files;
@@ -506,7 +506,7 @@ function authoredSources(files, strictEncoding = false) {
     }
     own[name] = bytes;
   }
-  if (own['game.json']) assert(JSON.parse(own['game.json'])?.camera === undefined, 'game.json: the camera is for first-party games only');
+  if (own['game.json']) assert(JSON.parse(own['game.json'])?.camera === undefined, 'game.json: the camera is for first-party toys only');
   assert(total <= userLimits.totalBytes, 'The files are larger than ' + userLimits.totalBytes + ' bytes together');
   return own;
 }
@@ -517,7 +517,7 @@ export function buildSDKPreview({ id, layout = 'arcade', files, assets = {}, mus
 }
 
 export function buildSDKUserGame(input) {
-  assert(/^u-[0-9a-f]{20}$/.test(input.id), 'Invalid creator game id');
+  assert(/^u-[0-9a-f]{20}$/.test(input.id), 'Invalid creator toy id');
   assert(nextRuntime(input.sdk) !== undefined, 'Creator publication requires SDK 1.3 or newer');
   const built = buildSDKProject(input);
   assert(built.data.length <= packLimit, 'Published creator packages are limited to 8 MiB');
@@ -530,7 +530,7 @@ function buildSDKProject({ id, layout = 'arcade', files, assets = {}, music = de
   assert(next || Object.keys(assets).length === 0, 'Binary assets need runtime 4 or newer');
   assert(layout === 'arcade' || layout === 'table', 'Use arcade or a local table');
   const own = authoredSources(files, next);
-  if (own['player.json']) assert(JSON.parse(own['player.json']).mode === 'local', 'Preview local games only');
+  if (own['player.json']) assert(JSON.parse(own['player.json']).mode === 'local', 'Preview local toys only');
   validateMusic(id, music);
   const shared = sources('kit');
   shared['scores.json'] = Buffer.from(JSON.stringify({ [id]: music }));
@@ -548,7 +548,7 @@ function buildSDKProject({ id, layout = 'arcade', files, assets = {}, music = de
   }
   linkSDK(all, { sdk, minRuntime, layout, id });
   const data = pack(id, all);
-  assert(!/tmx_[ar]_[A-Za-z0-9_-]{43}/.test(data.toString('latin1')), 'OAuth credentials are forbidden in a game package');
+  assert(!/tmx_[ar]_[A-Za-z0-9_-]{43}/.test(data.toString('latin1')), 'OAuth credentials are forbidden in a toy package');
   return { id, layout, sdk, minRuntime, data, sha256: sha(data), files: manifest(data, Object.keys(own)) };
 }
 
@@ -559,9 +559,9 @@ export function buildUserGame({ id, layout = 'arcade', files, music = defaultMus
   if (own['game.json']) {
     const metadata = JSON.parse(own['game.json']);
     assert(metadata && typeof metadata === 'object' && !Array.isArray(metadata), 'Legacy game.json must be an object');
-    assert(!Object.hasOwn(metadata, 'requiresSDK') && !Object.hasOwn(metadata, 'sdkModules'), 'Legacy games cannot declare SDK versions or modules');
+    assert(!Object.hasOwn(metadata, 'requiresSDK') && !Object.hasOwn(metadata, 'sdkModules'), 'Legacy toys cannot declare SDK versions or modules');
   }
-  for (const name of Object.keys(own)) assert(!/^(?:godot\.js$|toy12\/|toynext\/|licenses\/pcg\.json$)/i.test(name), 'Legacy games cannot include reserved SDK files: ' + name);
+  for (const name of Object.keys(own)) assert(!/^(?:godot\.js$|toy12\/|toynext\/|licenses\/pcg\.json$)/i.test(name), 'Legacy toys cannot include reserved SDK files: ' + name);
   for (const [name, source] of Object.entries(own)) {
     if (name.endsWith('.js')) {
       assert(!/\brequire\s*\(\s*['"]\.\.\/\.\.\/sdk\/1\.2\//.test(source), 'SDK 1.2 needs a runtime 3 Web preview');

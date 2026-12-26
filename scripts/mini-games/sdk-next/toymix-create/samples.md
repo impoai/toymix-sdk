@@ -1,6 +1,6 @@
 # Complete starter projects
 
-Run `node "$author" samples` to list the projects included up to your kit's SDK ceiling. A smaller kit includes only projects whose exact SDK is supported. Each project includes its source, six-language metadata, optional player configuration and required local assets. Root example READMEs are documentation and are not authored or packaged game files.
+Run `node "$author" samples` to list the projects included up to your kit's SDK ceiling. A smaller kit includes only projects whose exact SDK is supported. Each project includes its source, six-language metadata, optional player configuration and required local assets. Root example READMEs are documentation and are not authored or packaged toy files.
 
 | SDK / runtime | Projects | Main use |
 | --- | --- | --- |
@@ -28,4 +28,4 @@ node "$cli" preview my-tides my-tides.html
 node "$cli" export my-tides my-tides.toymix.json
 ```
 
-Check that the destination player accepts the declared runtime before handing out a pack. For a browser demo, send the standalone HTML preview. Send the editable project separately to someone who wants to change the game.
+Check that the destination player accepts the declared runtime before handing out a pack. For a browser demo, send the standalone HTML preview. Send the editable project separately to someone who wants to change the toy.

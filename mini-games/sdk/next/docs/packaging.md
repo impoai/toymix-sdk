@@ -1,6 +1,6 @@
 # Versioned projects and pack resources
 
-This is a local authoring implementation. It does not publish a game, upgrade a feed or grant a client new privileges. SDK profiles are exact: 1.3/runtime 4, 1.4/runtime 5, 1.5/runtime 6 and 2.0/runtime 7. A newer profile includes the earlier APIs. SDK values must be exact strings; arrays, objects and boxed strings never select a profile. Unchanged sources and notices come from pinned SDK 1.2 modules. Registry fragments select compatible overrides and add exports without duplicating unchanged modules.
+This is a local authoring implementation. It does not publish a toy, upgrade a feed or grant a client new privileges. SDK profiles are exact: 1.3/runtime 4, 1.4/runtime 5, 1.5/runtime 6 and 2.0/runtime 7. A newer profile includes the earlier APIs. SDK values must be exact strings; arrays, objects and boxed strings never select a profile. Unchanged sources and notices come from pinned SDK 1.2 modules. Registry fragments select compatible overrides and add exports without duplicating unchanged modules.
 
 Use a static named import at the beginning of play.js:
 
@@ -30,7 +30,7 @@ Outputs refuse to overwrite existing files. compile(input) does not execute auth
 
 Provide copy in all six player languages. The blank project starts with a short arcade round. The host already supplies the timer, score, results and restart. To make a campaign, add your own progression rules and try each stage in order.
 
-## Plan the size of a game
+## Plan the size of a toy
 
 Run `node scripts/mini-games/sdk-next/cli.mjs inspect <project>` after importing assets or changing SDK modules. Check `source.largest` and `assets.largest` first. Each lists up to three files. The corresponding `remainingFiles` and `remainingBytes` fields show the remaining budget for that category.
 
@@ -38,7 +38,7 @@ Run `node scripts/mini-games/sdk-next/cli.mjs inspect <project>` after importing
 | --- | --- | --- |
 | Author input | 96 files, 1 MiB each, 4 MiB total | UTF-8 JavaScript and JSON |
 | Resources | 96 files, 16 MiB each, 48 MiB total | Original binary files in `assets/` |
-| Linked code | 1 MiB per file, 8 MiB total | Rewritten game files, SDK, player, configuration and license data |
+| Linked code | 1 MiB per file, 8 MiB total | Rewritten toy files, SDK, player, configuration and license data |
 | File table | 256 entries, 64 KiB header | All paths, including generated and shared files |
 | Transfer | 64 MiB for runtime 4 and later | The complete raw package, including its table |
 
@@ -97,4 +97,4 @@ For two background chunks and two hit samples, share the same host object across
 
 ## Offline Web preview
 
-A standalone HTML file contains an opaque sandbox with only allow-scripts, nonced static CommonJS factories and a CSP that blocks network/eval. Assets are separate data records, read only by exact path with at most two concurrent byte reads. The preview maps each pointer to stable touch identifiers and supplies full touches/changedTouches arrays. Up/cancel affects one contact; hide/blur cancels all. Lost pointer capture is cancellation, not success. The host supports keyboard, resize, GPU canvas creation and local audio when the browser does. Browser autoplay policy still requires a gesture. Scores include zero and are accepted once. The parent owns bounded per-game preview storage and restart; unavailable browser file storage falls back to session memory. CPU/memory confinement and hostile-code review are outside this local sandbox's guarantees.
+A standalone HTML file contains an opaque sandbox with only allow-scripts, nonced static CommonJS factories and a CSP that blocks network/eval. Assets are separate data records, read only by exact path with at most two concurrent byte reads. The preview maps each pointer to stable touch identifiers and supplies full touches/changedTouches arrays. Up/cancel affects one contact; hide/blur cancels all. Lost pointer capture is cancellation, not success. The host supports keyboard, resize, GPU canvas creation and local audio when the browser does. Browser autoplay policy still requires a gesture. Scores include zero and are accepted once. The parent owns bounded per-toy preview storage and restart; unavailable browser file storage falls back to session memory. CPU/memory confinement and hostile-code review are outside this local sandbox's guarantees.

@@ -11,7 +11,7 @@ node scripts/mini-games/sdk-next/author.mjs types author-1.3.d.ts --sdk 1.3
 node scripts/mini-games/sdk-next/author.mjs version --uses ResourceLoader --uses HitFeedback2D
 ```
 
-`api.mjs` reads `1.2/godot.d.ts`, `1.2/modules.json`, sorted `next/registry/*.json` and the selected `next/types/<module>.d.ts`. No runtime module or game is imported. Value declarations must match registered exports. Helper types can be exported without becoming runtime symbols. The emitted declarations preserve baseline classes and merge same-name interface additions. Existing helper interfaces can also merge. Exact member repeats deduplicate; distinct method overloads remain; conflicting properties or identical-input return types fail. Duplicate classes/value/type aliases fail.
+`api.mjs` reads `1.2/godot.d.ts`, `1.2/modules.json`, sorted `next/registry/*.json` and the selected `next/types/<module>.d.ts`. No runtime module or toy is imported. Value declarations must match registered exports. Helper types can be exported without becoming runtime symbols. The emitted declarations preserve baseline classes and merge same-name interface additions. Existing helper interfaces can also merge. Exact member repeats deduplicate; distinct method overloads remain; conflicting properties or identical-input return types fail. Duplicate classes/value/type aliases fail.
 
 Top-level method parameter labels do not define distinct signatures. Renaming `x: number` to `value: number` deduplicates an otherwise identical declaration; changing its return type requires an explicit replacement. Object field names remain part of the input type. Optional methods retain optionality, so an optional/required mismatch is not silently merged. Type substitutions and fragment overrides can begin only at SDK 1.3; rules cannot rewrite the 1.2 profile.
 
@@ -27,7 +27,7 @@ Reviewed changes to pinned baseline signatures live in `types-substitutions.json
 
 ## Portable author kit
 
-See [packing](../../../scripts/mini-games/sdk-next/toymix-create/PACKING.md) for archive contents, source checks and optional TypeScript support. The 1.3 kit includes Twin Tides, Threadwake and the blank starter. The full 2.0 kit includes all eleven reviewed projects and their local resources. Each game keeps its declared SDK and minimum runtime.
+See [packing](../../../scripts/mini-games/sdk-next/toymix-create/PACKING.md) for archive contents, source checks and optional TypeScript support. The 1.3 kit includes Twin Tides, Threadwake and the blank starter. The full 2.0 kit includes all eleven reviewed projects and their local resources. Each toy keeps its declared SDK and minimum runtime.
 
 `kit-dependencies.mjs` follows literal imports, skipping comments, regular expressions and generated factory strings. The shared host templates can use their existing dynamic project rules. Only committed, unchanged, selected files are copied. Git metadata, test fixtures and gallery build tools remain in the repository.
 

@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | 1.2 | 3 | Pinned baseline; Canvas scenes, basic physics and compact software 3D |
 | 1.3 | 4 | Separate local assets, multi-touch, adaptive controls, animation blending and sampled audio |
-| 1.4 | 5 | 2D skeletons/skin, lighting/materials, feedback and reusable game components |
+| 1.4 | 5 | 2D skeletons/skin, lighting/materials, feedback and reusable toy components |
 | 1.5 | 6 | 2D dynamics/joints, terrain, navigation and avoidance |
 | 2.0 | 7 | GPU 3D, local glTF/GLB data, rigging and 3D physics |
 

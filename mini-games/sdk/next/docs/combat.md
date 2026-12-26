@@ -1,4 +1,4 @@
-# SDK 1.4 battle kit and original game examples
+# SDK 1.4 battle kit and original toy examples
 
 These are original Toymix components. They use the existing scene, Signal, math
 and GUI conventions. They do not port Godot combat code or add account, network,
@@ -120,7 +120,7 @@ const settings = read_tuning(wx, exports.tuning, {
 This can configure a non-tower image viewer: rate controls an authored animation
 and margin controls framing. The same schema can read plain custom values with
 `read_tuning({ rate: 1.25, margin: 24 }, exports.tuning, schema)`. The helper has
-no game-specific keys, UI, networking, persistence or presets.
+no toy-specific keys, UI, networking, persistence or presets.
 
 Each schema key defines min/max/step. Strict grids reject non-finite values,
 strings, off-step values and out-of-range numbers. `rounding: true` admits only

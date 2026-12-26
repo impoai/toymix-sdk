@@ -9,6 +9,7 @@ export interface SDKProject {
   files: Record<string, string>;
   assets: Record<string, string>;
 }
+export type ToyProject = SDKProject;
 export function collect(folder: string): Pick<SDKProject, 'files' | 'assets'>;
 export function openProject(path: string): SDKProject;
 export function compile(input: SDKProject): { game: ReturnType<typeof buildSDKPreview>; files: Record<string, Buffer>; manifest: Record<string, unknown>; summary: { id: string; bytes: number; sha256: string } };

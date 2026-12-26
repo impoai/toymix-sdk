@@ -1,8 +1,8 @@
 # Concrete user requests
 
-## English: a small tap game
+## English: a small tap toy
 
-> Make a 25-second lantern collecting game. Tap the bright lantern to score. Keep the background dark and make the next lantern appear at a different position. Give me a playable offline preview and the editable project.
+> Make a 25-second lantern collecting toy. Tap the bright lantern to score. Keep the background dark and make the next lantern appear at a different position. Give me a playable offline preview and the editable project.
 
 The blank starter implements this request. Initialize it and export both deliverables:
 
@@ -29,7 +29,7 @@ node "$cli" export lantern-hop-cn lantern-hop-cn.toymix.json
 
 ## English: edit the action sample
 
-> Start from Lantern Guard. Keep the controls and campaign, but make the projectile trail warmer. Give me the editable project before changing any other game rules.
+> Start from Lantern Guard. Keep the controls and campaign, but make the projectile trail warmer. Give me the editable project before changing any other rules.
 
 ```sh
 node "$cli" init "$kit/mini-games/examples-next/lantern-guard" warm-lantern --sdk 1.4

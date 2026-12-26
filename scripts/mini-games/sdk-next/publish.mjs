@@ -51,10 +51,10 @@ export function privateState(origin, base = process.env.TOYMIX_CONFIG_HOME || jo
 
 const explanations = {
   work_changed_elsewhere: 'This work has a newer version, for example from an edit on the phone. Nothing was uploaded. Run pull <u-ID> <new-directory>, bring your local changes into that copy and publish from it. Use --overwrite only when the person chooses to replace the newer version; earlier versions stay in the version list.',
-  previous_upload_exists: 'The last upload already created a work, and that work changed afterwards. Nothing new was uploaded. Run list to find it, then pull <u-ID> <new-directory>, or publish with --game <u-ID>.',
+  previous_upload_exists: 'The last upload already created a work, and that work changed afterwards. Nothing new was uploaded. Run toys to find it, then pull <u-ID> <new-directory>, or publish with --toy <u-ID>.',
   publication_changed: 'The work, who can play it or its Remix setting changed after this command read it, for example on the phone. Nothing was uploaded. Run status, tell the person what is current, then publish again.',
-  project_needs_the_app: 'This game was made in the earlier in-app format. Change it in the Toymix app on the phone.',
-  mini_game_source_missing: 'The server has only the playable package of this version. Publish the original project again with publish <project> --game <u-ID>.',
+  project_needs_the_app: 'This toy was made in the earlier in-app format. Change it in the Toymix app on the phone.',
+  mini_game_source_missing: 'The server has only the playable package of this version. Publish the original project again with publish <project> --toy <u-ID>.',
   mini_game_rejected: 'The server refused the files. Run check, and remove any key or token before you allow Remix. A work that its author closed cannot allow Remix.',
 };
 
@@ -66,7 +66,7 @@ export class CreatorError extends Error {
 }
 
 const nextSteps = (result) => ({
-  phone: 'Open the Toymix app with the same account. Open the work in My games. Type what to change in the box under the game. Share on the same screen sends its link.',
+  phone: 'Open the Toymix app with the same account. Open the work in My toys, called My games in an older app. Type what to change in the box under the toy. Share on the same screen sends its link.',
   computer: 'After a change on the phone, run pull ' + result.game.id + ' <new-directory> before you edit here again.',
   audience: result.visibility === 'public' ? 'Anyone can play it at ' + result.playURL + '. Give the person this link. Remix is ' + (result.remix ? 'on: others can make their own copy from the source, with credit.' : 'off: nobody else can use the source. The author can turn it on in the app or with --allow-remix.')
     : 'Its author closed this work, and an update keeps it closed. Only the author can open it to everyone, at https://toymix.app/drafts.',
@@ -118,7 +118,7 @@ export async function deviceLogin(api, state, { print = console.log, wait = dela
   assert(address.origin === 'https://toymix.app' && address.pathname === '/authorize' && !address.username && !address.password
     && !address.hash && address.searchParams.size === 1 && address.searchParams.get('user_code') === device.user_code, 'Unexpected authorization page');
   print('Open ' + address.href + '\nConfirm code ' + device.user_code + ' and your Toymix account. Only you can approve this request.\nWaiting for authorization. This command then continues automatically.\n'
-    + 'Agent: stop other work now. Give the person this exact link and code. If they see your message only when your turn ends, end your turn now. Leave this command running. Do not build the game or deliver a file before the approval.');
+    + 'Agent: stop other work now. Give the person this exact link and code. If they see your message only when your turn ends, end your turn now. Leave this command running. Do not build the toy or deliver a file before the approval.');
   if (open && process.platform === 'darwin') {
     const child = spawn('open', [address.href], { stdio: 'ignore' }); child.on('error', () => {}); child.unref();
   }
@@ -212,7 +212,7 @@ export async function projectState(path, api, state, options = {}) {
 }
 
 export async function pullProject(game, target, api, state, options = {}) {
-  assert(/^u-[0-9a-f]{20}$/.test(game), 'Use an owned creator game ID');
+  assert(/^u-[0-9a-f]{20}$/.test(game), 'Use the ID of your own toy');
   assert(!existsSync(target), 'Choose a new directory. This path already exists: ' + target);
   const account = await signedAccount(api, state, options), login = { ...options, expectedAccount: account };
   const { project, version } = await authorized(api, state, '/games/' + game + '/project', {}, login);
@@ -223,16 +223,18 @@ export async function pullProject(game, target, api, state, options = {}) {
   return { game, version, visibility: status.visibility, directory: resolve(target), next: 'Edit and publish from this directory. It updates the same work.' };
 }
 
-export async function publishProject(path, api, state, options = {}) {
+export async function publishProject(path, api, state, { toy, ...options } = {}) {
+  if (toy && options.game && toy !== options.game) throw Error('toy and game are two names for one option. Pass one of them.');
+  options.game ??= toy;
   const location = realpathSync(path), base = lstatSync(location).isDirectory() ? location : dirname(location);
   if (state.directory) {
     const local = relative(base, realpathSync(state.directory));
-    assert(local === '..' || local.startsWith('..' + sep) || local.startsWith(sep), 'Toymix credentials must be outside the game project');
+    assert(local === '..' || local.startsWith('..' + sep) || local.startsWith(sep), 'Toymix credentials must be outside the toy project');
   }
   const project = openProject(path), built = compile(project);
   const credential = /tmx_[ar]_[A-Za-z0-9_-]{43}/;
   assert(!Object.values(project.files).some(text => credential.test(text)) &&
-    !Object.values(project.assets).some(text => credential.test(Buffer.from(text, 'base64').toString('utf8'))), 'A game project must not contain OAuth credentials');
+    !Object.values(project.assets).some(text => credential.test(Buffer.from(text, 'base64').toString('utf8'))), 'A toy project must not contain OAuth credentials');
   assert(built.summary.bytes <= 8 * 1024 * 1024, 'Creator publication supports packs up to 8 MiB; local previews support 64 MiB');
   const metadata = await api.request('/oauth/metadata');
   assert(metadata.sdk === '2.0' && metadata.revision >= 8 && metadata.publicationDefault === 'public', 'The server does not yet support this SDK release');
@@ -243,7 +245,7 @@ export async function publishProject(path, api, state, options = {}) {
   if (options.game && prior?.game && options.game !== prior.game) throw new CreatorError('project_already_bound_to_a_different_game');
   if (prior?.created && !options.game) throw new CreatorError('previous_upload_exists');
   const game = options.game ?? prior?.game;
-  assert(game === undefined || /^u-[0-9a-f]{20}$/.test(game), 'Use an owned creator game ID');
+  assert(game === undefined || /^u-[0-9a-f]{20}$/.test(game), 'Use the ID of your own toy');
   const pending = prior?.request && !prior.receipt;
   const login = { ...options, expectedAccount: account.account };
   const current = game && !pending ? await authorized(api, state, '/games/' + game + '/status', {}, login) : undefined;
@@ -282,7 +284,7 @@ export async function publishProject(path, api, state, options = {}) {
   state.write(key, { sourceHash, ...(request && { request }), game: result.game.id, receipt: result });
   const listing = await authorized(api, state, '/games', {}, login);
   assert(listing.games?.some(row => row.id === result.game.id && row.version === result.game.version && row.sha256 === result.game.sha256 &&
-    row.visibility === result.visibility), 'Uploaded game is missing from the personal library or has changed. Check status before retrying.');
+    row.visibility === result.visibility), 'Uploaded toy is missing from the personal library or has changed. Check status before retrying.');
   const guest = await api.request('/swipe?ids=' + result.game.id, { guest: true, signal: options.signal });
   const shared = result.visibility === 'public';
   const gameRow = guest.games?.find(row => row.id === result.game.id);

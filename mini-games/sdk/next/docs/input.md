@@ -29,9 +29,9 @@ class Arena extends Node {
 module.exports = { create: scene(Arena) };
 ```
 
-The example is an API fragment, not a complete game. Supply an original icon to
-each skill and localized labels from the game's six-language dictionary. There
-are no default player-facing strings in these controls. The game keeps its own
+The example is an API fragment, not a complete toy. Supply an original icon to
+each skill and localized labels from the toy's six-language dictionary. There
+are no default player-facing strings in these controls. The toy keeps its own
 round, score and the standard host's menu, finish and retry behavior.
 
 `VirtualJoystick2D` keeps its original radius, direction, actions, colors and
@@ -61,7 +61,7 @@ sticks and skills; call it when opening an in-game modal menu. Re-enable on clos
 ## Viewport and layout
 
 `AdaptiveHUD` fills its parent Control, or the viewport when added to a
-CanvasLayer. Place it on a CanvasLayer when the game uses a moving camera. The
+CanvasLayer. Place it on a CanvasLayer when the toy uses a moving camera. The
 left/right controls use the safe bottom corners. Status controls flow at the
 top. Skills flow above the sticks in portrait and between them in landscape.
 `ui_scale` is clamped to 0.6–2. Child transformations are also used for hit testing.
@@ -73,7 +73,7 @@ coordinates**, with left/top/right/bottom or x/y/width/height. Missing safe area
 means the whole stage is usable. The standard host already fits its stage inside
 the physical safe area. `get_safe_rect()` returns a copy. Resize cancels every
 active contact and held key before the layout changes. All rectangles are local
-to this game, not screen pixels or device coordinates.
+to this toy, not screen pixels or device coordinates.
 
 - Control supports direct anchor_left/top/right/bottom and offset_left/top/right/
   bottom fields, set_anchor, set_offset and set_anchors_preset. Fractional anchors
@@ -125,7 +125,7 @@ For next-profile arcade packs, an omitted `exports.night` uses the higher
 contrast of the host's ink (`#202840`) and cream (`#fff8e6`) against an opaque
 `exports.bg` in `#RGB` or `#RRGGBB` form. The comparison uses linear sRGB relative
 luminance, including mixed-case hex. It changes only the host's local drawing
-choices; the game's exports can remain frozen. Explicit Boolean `night: true`
+choices; the toy's exports can remain frozen. Explicit Boolean `night: true`
 or `night: false` keeps its original appearance choice.
 
 The selected foreground covers title, score, hint, ordinary countdown and its
@@ -135,7 +135,7 @@ uses the same foreground for the final-five-second warning if the original red
 would fall below 4.5:1 against the background. The player-layout title follows
 the chosen appearance; its gold score falls back to the foreground when needed.
 Pause/help controls and player menu panels keep their own light boxes and dark
-text, without recoloring the game's custom UI.
+text, without recoloring the toy's custom UI.
 
 Named colors, alpha hex, CSS rgb/rgba, gradients, absent backgrounds and other
 unknown values keep the original host fallback, including the existing
@@ -158,7 +158,7 @@ keydown; a late autorepeat cannot restore its old pressed state. Player-menu
 Escape handling and registered native control callbacks also ignore hidden input.
 
 Visibility suspension does not open a player menu. One outer Resume is enough
-for a previously running game. A menu or help page opened by the player remains
+for a previously running toy. A menu or help page opened by the player remains
 open, with its page and prior ready/count/play phase preserved. Its own Continue
 is still required. An audio interruption creates the usual explicit pause even
 if it arrives while hidden; a later show does not dismiss it. In a table without
@@ -175,7 +175,7 @@ terminal result reached while hidden is delivered after showing, through the
 standard once-only finish path.
 
 Only the versioned `adaptInput` output changes. The original kit/table templates,
-old packages, custom game text, native hosts and public feeds are untouched.
+old packages, custom toy text, native hosts and public feeds are untouched.
 The Web lab's outer pause/source view must deliver these same hide/show events
 to the existing live iframe; replacing that iframe is a restart, not a resume.
 
@@ -210,5 +210,5 @@ On iOS, Android and Web/Desktop, check the actual host dispatch:
 - Check physical safe areas, stable native contact IDs and simultaneous touch
   on a device. JavaScript assertions alone do not exercise native dispatch.
 
-See [Twin Tides](twin-tides.md) for a complete two-stick game and bounded
+See [Twin Tides](twin-tides.md) for a complete two-stick toy and bounded
 launch tuning.

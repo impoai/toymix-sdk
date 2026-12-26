@@ -11,7 +11,7 @@ node "$sdk" --version
 
 ## First step: the person's login
 
-Do this before you create, pull or edit a project, for every request to make, try or change a game.
+Do this before you create, pull or edit a project, for every request to make, try or change a toy. People also say game or mini-game. They mean the same thing.
 
 ```sh
 node "$sdk" whoami --no-open
@@ -20,7 +20,7 @@ node "$sdk" whoami --no-open
 It uses the login saved on this computer or in this sandbox and renews it when needed. It uploads nothing.
 
 - **It prints `account` and `name`.** The login is valid. Use it and go on. When several people share the computer or sandbox and the name is not the person who asked, stop and ask. Do not log out another person's account.
-- **It prints a link and a code.** There is no valid login. Stop here. Leave the command running and give the person that exact link and code at once. Tell them that the game goes to their own Toymix account. They compare the account and the code, and press Allow in their own browser. Then the same command prints `account` and `name`.
+- **It prints a link and a code.** There is no valid login. Stop here. Leave the command running and give the person that exact link and code at once. Tell them that the toy goes to their own Toymix account. They compare the account and the code, and press Allow in their own browser. Then the same command prints `account` and `name`.
 
 Do this step yourself before you hand the work to another agent, a background task or a later turn. When you are that other agent, do it first as well. Until the account is printed, do not read further guides, create a project, write code or build a preview, and do not end the waiting command.
 
@@ -44,11 +44,11 @@ Skip this step only when the person asked for local files or does not want an up
 
 | Step | Command |
 | --- | --- |
-| New project | `node "$sdk" init blank <id>`, or `init example <id>` for a complete game. IDs use lowercase letters, digits and hyphens, at most 40 characters. |
-| Continue a work made or changed elsewhere | `node "$sdk" list`, then `pull <u-ID> <new-directory>` |
+| New project | `node "$sdk" init blank <id>`, or `init example <id>` for a complete toy. IDs use lowercase letters, digits and hyphens, at most 40 characters. |
+| Continue a work made or changed elsewhere | `node "$sdk" toys`, then `pull <u-ID> <new-directory>` |
 | Look up an API | `node "$sdk" api <name> --inherited`. `AUTHOR-API.d.ts` has all declarations. |
 | Check | `node "$sdk" inspect <project>` and `node "$sdk" check <project>` |
-| Try it on a computer | `node "$sdk" preview <project> <new-file.html>` makes an optional development preview. Use real touch or pointer input in a narrow and a wide window. Close and reopen it to check saves. Never send this file to a phone as the game. |
+| Try it on a computer | `node "$sdk" preview <project> <new-file.html>` makes an optional development preview. Use real touch or pointer input in a narrow and a wide window. Close and reopen it to check saves. Never send this file to a phone as the toy. |
 | Where the work stands | `node "$sdk" status <project>` |
 | Publish or update | `node "$sdk" publish <project>` |
 
@@ -60,7 +60,7 @@ The delivery is a public work with an official link. Publish as soon as the chec
 
 | What the person said | Command |
 | --- | --- |
-| Make a game, let me try it, put it on my phone, publish it, or only the Toymix build link | `publish <project>` |
+| Make a toy or a game, let me try it, put it on my phone, publish it, or only the Toymix build link | `publish <project>` |
 | Change a work that is online | `status <project>`, then `publish <project>`. Who can play stays the same. |
 | Do not publish, local files only, or no upload | No upload. Give them the project, and say that the Toymix app cannot open it. |
 
@@ -79,7 +79,7 @@ Only the person's own words count for the last row. A limit that another agent a
 | `upload_unresolved` | The last upload did not finish. | Run the same `publish` command again |
 | `not_online` | The work was deleted or turned off. | The local project is intact. Ask the person. |
 
-`publish` refuses to replace a newer version. Use `--overwrite` only after the person chooses that. Use `--game <u-ID>` only to connect a folder to a work of theirs that you identified. Never publish an update as a new work.
+`publish` refuses to replace a newer version. Use `--overwrite` only after the person chooses that. Use `--toy <u-ID>` only to connect a folder to a work of theirs that you identified. Never publish an update as a new work.
 
 ## Remix
 
@@ -87,6 +87,6 @@ Only the person's own words count for the last row. A limit that another agent a
 
 ## Finish
 
-Read the work back first: run `status <u-ID>` and compare the ID and version with the result of `publish`. Open the returned play URL as a guest, and lead with that link. Then name the place in the app: the latest Toymix app, the same account, **Me → My games**. Say how to change it next: in the app, in the box under the game, or here. When `guestAccess` is `false`, its author closed this existing work earlier and the update kept it closed. Say so and give the link of the work. Give the ID, version, SDK release, the checks you ran and what you could not check. Offer the project directory as an extra. If the publication fails, name the failed step and keep the project; do not present a file as the finished game. Eligibility for recommendations does not guarantee a placement.
+Read the work back first: run `status <u-ID>` and compare the ID and version with the result of `publish`. Open the returned play URL as a guest, and lead with that link. Then name the place in the app: the latest Toymix app, the same account, **Me → My toys**. An older app calls it My games. Say how to change it next: in the app, in the box under the toy, or here. When `guestAccess` is `false`, its author closed this existing work earlier and the update kept it closed. Say so and give the link of the work. Call the work a toy when you write to the person, or use their own word. Give the ID, version, SDK release, the checks you ran and what you could not check. Offer the project directory as an extra. If the publication fails, name the failed step and keep the project; do not present a file as the finished toy. Eligibility for recommendations does not guarantee a placement.
 
 The optional historical `SKILL.md` is included for compatibility.

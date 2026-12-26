@@ -70,7 +70,7 @@ network or animation service is created. Use the same painter on the Canvas
 fallback path and scope its lifetime to the owning round.
 
 Foxfire Grove's `brush(context, CanvasPainter2D)` is an explicit theme adapter.
-Its game colors, fonts and ornaments remain in `brush.js`; the SDK contains no
+Its toy colors, fonts and ornaments remain in `brush.js`; the SDK contains no
 campaign names, balances or art presets. The focused `painter.test.mjs` source
 covers ordinary themes, input bounds, cross-realm themes, cleanup, independent
 dashboard styling and a pixel comparison against the immutable original brush.
