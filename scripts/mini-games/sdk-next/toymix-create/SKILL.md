@@ -7,7 +7,7 @@ description: Create or edit an original offline Toymix game with exact versioned
 
 Use Node.js 22.16+ or 24. The kit root contains `mini-games/build.mjs`. Set `kit` to its absolute path. Write projects outside the kit. No network connection, account, game engine, package install or server is needed for the core tools.
 
-This page covers the offline tools. `$kit/CREATING.md` is the shared guide for every Toymix game. When the person wants to publish a finished game, open it on their phone or continue it there, follow `$kit/AGENT_GUIDE.md`: `node "$kit/toymix.mjs" publish <project>`.
+This page covers the offline tools for a request that asks for local files only. For every other request to make, try or change a game, follow `$kit/AGENT_GUIDE.md` instead: check the person's login first with `node "$kit/toymix.mjs" whoami --no-open`, then make the game, publish it for whom the person said and hand over the work in the Toymix app. `$kit/CREATING.md` is the shared guide for every Toymix game.
 
 ```sh
 author="$kit/scripts/mini-games/sdk-next/author.mjs"
@@ -39,4 +39,4 @@ Put binary resources under `assets/` and load them through `ResourceLoader`. Kee
 
 When a local TypeScript compiler is present, run `node "$author" check lantern-run --uses Class.member`. It checks the composed declarations and the project without executing the game. It is optional; missing TypeScript is reported and never triggers an install. `types new.d.ts --sdk 1.4` emits the exact declarations for editor use. An unknown method is unsupported; do not invent a shim that claims engine parity.
 
-Deliver a playable HTML file, editable `.toymix.json` and a short control hint. State the chosen SDK/runtime, the behavior checked and remaining device limitations. Compilation and a browser preview do not establish physical multi-touch, microphone, background or GPU behavior. No author command publishes a game or grants server, seat, account or wallet access.
+For a local-only request, deliver a playable HTML file, editable `.toymix.json` and a short control hint. The HTML file is for a computer, not for a phone. State the chosen SDK/runtime, the behavior checked and remaining device limitations. Compilation and a browser preview do not establish physical multi-touch, microphone, background or GPU behavior. No author command publishes a game or grants server, seat, account or wallet access.

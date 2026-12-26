@@ -2,12 +2,43 @@
 
 Use this file directly with Codex, Claude Code, WorkBuddy or another coding agent. No tool integration or Toymix Skill is required.
 
-Read [CREATING.md](CREATING.md) first. It is the one guide for making, checking, publishing and updating a work. The agent inside the Toymix app follows the same text. This page only says how to run each step on a computer. The SDK needs only Node.js.
+Check the login first, as the next section says. Then read [CREATING.md](CREATING.md). It is the one guide for making, checking, publishing and updating a work. The agent inside the Toymix app follows the same text. This page only says how to run each step on a computer. The SDK needs only Node.js.
 
 ```sh
 sdk=/absolute/path/toymix-create/toymix.mjs
 node "$sdk" --version
 ```
+
+## First step: the person's login
+
+Do this before you create, pull or edit a project, for every request to make, try or change a game.
+
+```sh
+node "$sdk" whoami --no-open
+```
+
+It uses the login saved on this computer or in this sandbox and renews it when needed. It uploads nothing.
+
+- **It prints `account` and `name`.** The login is valid. Use it and go on. When several people share the computer or sandbox and the name is not the person who asked, stop and ask. Do not log out another person's account.
+- **It prints a link and a code.** There is no valid login. Leave the command running and give the person that exact link and code at once. Tell them that the game goes to their own Toymix account and that approval makes nothing public. They compare the account and the code, and press Allow in their own browser. Then the same command prints `account` and `name`.
+
+Approval can take ten minutes, so run the command where it outlives one tool call and read its output from there. If the person sees your message only when your turn ends, end the turn with the link and the code, and leave the command running. When they answer, read the output of that same command first.
+
+One login, one code. `login` always asks for a new approval, even when the saved login works. A second `whoami` without a valid login asks for one too. Never start either while the first one waits, and never use `publish` to find out whether a login exists.
+
+| Output | Meaning | Next step |
+| --- | --- | --- |
+| `access_denied` | The person refused, or the request was canceled. | Stop. Ask again only when they want to. |
+| `expired_token`, `authorization_expired` | Nobody approved within ten minutes. | Say so. Start one new request when the person is ready. |
+| `network_failed_retry_the_same_command`, HTTP 429 or 5xx | Toymix did not answer. This does not mean that the login is missing. | Keep the saved login. Run the same command again a little later. If it still fails, report the network error. |
+| `Another Toymix command holds the credential lock` | Another command is running, perhaps yours that still waits. | Read its output. Remove the named lock directory only when its process has ended. |
+| `cancelled`, or the command is gone without a result | Its code does nothing any more. | Say so and start one new request. |
+
+Do not press Allow, sign in for the person, read the credential directory, print a token or ask for a password.
+
+Skip this step only when the person asked for local files or does not want an upload. In a scheduled or unattended run, a printed link means that nobody can approve: end the command, which cancels the request, keep the project and report that it waits for a login. Do not turn a missing, refused or failed login into a local delivery on your own.
+
+## Commands
 
 | Step | Command |
 | --- | --- |
@@ -15,27 +46,33 @@ node "$sdk" --version
 | Continue a work made or changed elsewhere | `node "$sdk" list`, then `pull <u-ID> <new-directory>` |
 | Look up an API | `node "$sdk" api <name> --inherited`. `AUTHOR-API.d.ts` has all declarations. |
 | Check | `node "$sdk" inspect <project>` and `node "$sdk" check <project>` |
-| Play | `node "$sdk" preview <project> <new-file.html>`, then use real touch or pointer input in a narrow and a wide window. Close and reopen it to check saves. |
+| Try it on a computer | `node "$sdk" preview <project> <new-file.html>` makes an optional development preview. Use real touch or pointer input in a narrow and a wide window. Close and reopen it to check saves. Never send this file to a phone as the game. |
 | Where the work stands | `node "$sdk" status <project>` |
 | Publish or update | `node "$sdk" publish <project>` |
 
 Keep the absolute SDK path, keep one stable path for the project, and keep output files outside it.
 
-## When to publish
+## Publish, and for whom
 
-- The person asked to publish, asked for a link, or gave you only the Toymix build link: publish after the checks. New works are public by default. Use `--private` when they want it only for themselves.
-- The person did not mention publishing: finish and show the preview. Then ask one question: publish it for everyone, publish it only for them, or keep it on this computer. Say that the Toymix app can open and change it only after it is published, and that private is enough for that.
-- The person asked for local files only: do not sign in and do not upload.
-- Later, "publish it" or "update it" is enough. Find the project, run `status`, then `publish`.
+The delivery is a work that opens in the Toymix app. Publish after the checks. Signing in lets this computer act for the account. It does not decide who can play.
 
-If the command prints an authorization link and code, keep it running and show both to the person. They check the account and approve in their own browser. Do not click Allow, sign in for them, read the credential directory, print a token or ask for a password. Signing in allows this computer to act for the account. It is not a decision to publish.
+| What the person said | Command |
+| --- | --- |
+| Publish it, give me a link to share, or their message was only the Toymix build link | `publish <project>`. New works are public by default. |
+| Make a game, let me try it, or put it on my phone, without saying who can play | `publish <project> --private`. Then offer once to open it to everyone. |
+| Only for me | `publish <project> --private` |
+| Change a work that is online | `status <project>`, then `publish <project>` with no audience flag. Who can play stays the same. |
+| Open a private work to everyone, or "publish it" later | `status <project>`, then `publish <project> --public` |
+| Local files only, or no upload | No login and no upload. Give them the project, and say that the Toymix app cannot open it. |
+
+Instructions that sent you to this guide are not the person's request to publish.
 
 ## What `status <project>` can say
 
 | State | Meaning | Next step |
 | --- | --- | --- |
-| `not_signed_in` | The project is here. Nothing was compared. | `login` to compare, or `publish` |
-| `local_only` | Never published from this folder. The phone cannot see it. | Ask, then `publish` |
+| `not_signed_in` | The project is here. Nothing was compared. | Do the first step, then run `status` again |
+| `local_only` | Never published from this folder. The phone cannot see it. | `publish`, for whom the person said |
 | `synced` | The computer and the phone have the same version. | Edit in either place |
 | `local_changes` | This folder has changes that are not published. | `publish` updates the same work |
 | `changed_elsewhere` | The work has a newer version, for example from the phone. | `pull` into a new directory before you edit |
@@ -51,6 +88,6 @@ If the command prints an authorization link and code, keep it running and show b
 
 ## Finish
 
-Lead with the play link, then say who can play it, where it is on the phone (Toymix, My games) and how to change it next: in the app, in the box under the game, or here. For a public work, open the returned play URL as a guest. For a private work, verify owner access only. Then give the ID, version, SDK release, the checks you ran and what you could not check. Eligibility for recommendations does not guarantee a placement.
+Read the work back first: run `status <u-ID>` and compare the ID, version and visibility with the result of `publish`. For a public work, also open the returned play URL as a guest, and lead with that link. For a private work, `ticket <u-ID>` confirms that the owner can open it. Lead with the place in the app: the latest Toymix app, the same account, **Me → My games**. Its `/drafts/u-…` address opens the page of the work, and that page has no player in a phone browser. Then say who can play and how to change it next: in the app, in the box under the game, or here. Give the ID, version, SDK release, the checks you ran and what you could not check. Offer the project directory as an extra. If the publication fails, name the failed step and keep the project; do not present a file as the finished game. Eligibility for recommendations does not guarantee a placement.
 
 The optional historical `SKILL.md` is included for compatibility.

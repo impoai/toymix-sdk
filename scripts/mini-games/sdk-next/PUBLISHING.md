@@ -1,5 +1,7 @@
 # Authorization and publication
 
+Sign in before you make or change a game, not when it is finished. `whoami --no-open` is the first command. It returns the account of a valid saved login, renews an expired one, and otherwise prints an authorization link and waits for the person. It never uploads. `login` always asks for a new approval, so do not use it to check a login. [AGENT_GUIDE.md](AGENT_GUIDE.md) lists every answer and its next step.
+
 `node toymix.mjs publish <project>` checks and packages locally, obtains account authorization, uploads source and local assets, and checks both the personal library and the anonymous catalog. The returned `guestAccess` confirms whether the published version has a guest play ticket. The server rebuilds the pack from those sources. It assigns an immutable version and an account-owned `u-…` ID. It never trusts a client-supplied user ID or a prebuilt executable pack.
 
 Toymix uses the OAuth 2.0 device authorization grant ([RFC 8628](https://www.rfc-editor.org/rfc/rfc8628)). This supports remote or headless coding agents without a callback server on the person's machine. The public client ID is `toymix-cli`. The only scopes are `games:read games:write`: read your personal game library and create/update your own games. The grant cannot access chat, credits, payments, other accounts or first-party AI. Your browser uses Toymix's existing login. The authorization page displays your account, scopes and the code that must match the terminal. Authorization requires an explicit button press by you.
@@ -11,8 +13,8 @@ Credentials live outside projects in a user-owned mode-0700 directory, `~/.confi
 Publication requests have stable IDs. Bounded retries cover timeouts, transient network errors, rate limits and temporary server failures. Retrying a command after losing the upload response reads the same version. Reusing a request ID with different content or visibility fails. Changed source in a bound project creates a new version. Before each update the CLI compares the current online version with the one this folder last published or pulled. When they differ, for example after an edit on the phone, it uploads nothing and reports `work_changed_elsewhere`. Use `pull` to get the newer source into a new directory, or `--overwrite` to replace it on purpose; earlier versions stay in the version list. Do not move a project between machines without recording its game ID. On another machine use `pull`, or `--game u-ID` to connect an existing folder.
 
 ```sh
+node toymix.mjs whoami --no-open
 node toymix.mjs login --no-open
-node toymix.mjs whoami
 node toymix.mjs publish /path/to/project --no-open
 node toymix.mjs list
 node toymix.mjs status /path/to/project
@@ -34,7 +36,7 @@ A publication sends the exported project: every `.js` and `.json` source file, e
 
 ## Who can play
 
-New works are **public by default**. Anyone can open the returned `https://toymix.app/play/u-…` link without signing in. A public work can appear in discovery. Eligibility does not guarantee a placement. Publish only material you want others to be able to download and run.
+The command makes new works **public by default**. An agent passes `--private` when the person wants to try the game themselves or did not say who can play. Anyone can open the returned `https://toymix.app/play/u-…` link without signing in. A public work can appear in discovery. Eligibility does not guarantee a placement. Publish only material you want others to be able to download and run.
 
 ```sh
 node toymix.mjs publish ./my-toy

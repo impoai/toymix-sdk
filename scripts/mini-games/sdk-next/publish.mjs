@@ -117,7 +117,7 @@ export async function deviceLogin(api, state, { print = console.log, wait = dela
   const address = new URL(device.verification_uri_complete);
   assert(address.origin === 'https://toymix.app' && address.pathname === '/authorize' && !address.username && !address.password
     && !address.hash && address.searchParams.size === 1 && address.searchParams.get('user_code') === device.user_code, 'Unexpected authorization page');
-  print('Open ' + address.href + '\nConfirm code ' + device.user_code + ' and your Toymix account. Only you can approve this request.\nWaiting for authorization; upload continues automatically.');
+  print('Open ' + address.href + '\nConfirm code ' + device.user_code + ' and your Toymix account. Only you can approve this request.\nWaiting for authorization. This command then continues automatically.');
   if (open && process.platform === 'darwin') {
     const child = spawn('open', [address.href], { stdio: 'ignore' }); child.on('error', () => {}); child.unref();
   }

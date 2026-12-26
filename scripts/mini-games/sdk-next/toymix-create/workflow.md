@@ -1,5 +1,7 @@
 # Author workflow
 
+These steps make local files. For a game that the person opens in Toymix, do the login step in `AGENT_GUIDE.md` first and publish the result.
+
 1. Read the player's request and write one round's controls, scoring and end condition. Select APIs with `find`, then inspect exact signatures with `api`.
 2. Run `version --uses API --uses Class.member` to choose a profile. Check the intended host's runtime ceiling. Initialize a blank project or clone the included original action sample with the shared CLI.
 3. Edit adjacent JS/JSON in the project directory. Keep one static named import at the start of `play.js`. Keep the English metadata and all six player languages together. Keep binary resources in `assets/`.

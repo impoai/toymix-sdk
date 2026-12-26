@@ -12,7 +12,8 @@ const usage = `Toymix SDK ${version.version} (package profile 2.0; host ${versio
   preview <project> <new.html> [--language en]
   export <project> <new.toymix.json>
   api [symbol] | samples | types <new.d.ts>
-  login | whoami | logout | list
+  whoami | login | logout | list
+    Run whoami first. It uses the saved login and asks for approval only without a valid one. login always asks for a new approval.
   publish <project> [--private | --public] [--allow-remix | --no-remix] [--game u-ID] [--overwrite] [--no-open]
     New projects are public by default. Updates keep the current audience and Remix choice unless you change them.
     Remix lets other people make their own copy from your source, with credit. It is off until you allow it.
