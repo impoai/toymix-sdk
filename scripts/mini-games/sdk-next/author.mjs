@@ -58,8 +58,8 @@ export async function main(argv = process.argv.slice(2), print = (value) => cons
   }
   if (action === 'version' && args.length === 0) return print(minimumVersion(values.uses));
   if ((['version', 'check'].includes(action) && args.length === 1) || (action === 'select' && args.length === 2)) {
-    const { openProject } = await import('./project.mjs');
-    const input = openProject(args[0]);
+    const { openWork } = await import('./project.mjs');
+    const { project: input, poster } = openWork(args[0]);
     if (action === 'check') {
       const { checkProject } = await import('./check.mjs');
       const report = await checkProject(input, { uses: values.uses });
@@ -73,7 +73,7 @@ export async function main(argv = process.argv.slice(2), print = (value) => cons
     const files = { ...input.files, 'play.js': input.files['play.js'].replace('../../sdk/' + input.sdk + '/godot', '../../sdk/' + selected.sdk + '/godot') };
     const output = { ...input, ...selected, files };
     const { exportProject } = await import('./project.mjs');
-    writeFileSync(args[1], exportProject(output), { flag: 'wx', mode: 0o600 });
+    writeFileSync(args[1], exportProject(output, poster), { flag: 'wx', mode: 0o600 });
     return print({ ...report, selected, output: resolve(args[1]), hint: 'Selection uses named imports and explicit --uses. Declare every newer instance method in --uses.' });
   }
   if (action === 'kit' && args.length === 1) {

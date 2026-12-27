@@ -75,8 +75,8 @@ class TiltHarbor extends Node2D {
       mesh(crate, new BoxMesh(V(width + 0.03, 0.055, depth + 0.03)), '#e2dbb2', V(0, 0.15, 0));
     }
     if (course.ramp) {
-      const ramp = this.solid(this.board, V(1.15, 0.16, 1.2), V(1.75, 0.1, 0.1), '#c98759');
-      ramp.rotation.x = -0.16;
+      const ramp = this.solid(this.board, V(1.15, 0.16, 1.2), V(1.75, 0.02, 0.1), '#c98759');
+      ramp.rotation.x = 0.16;
       for (let i = 0; i < 4; i++) mesh(ramp, new BoxMesh(V(1.1, 0.03, 0.05)), '#fff0c5', V(0, 0.1, -0.4 + i * 0.27));
     }
     this.docks = course.docks.map(([x, z]) => {

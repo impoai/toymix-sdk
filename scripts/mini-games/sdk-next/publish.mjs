@@ -5,7 +5,9 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSyn
 import { homedir } from 'node:os';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { compile, exportProject, openProject, writeProject } from './project.mjs';
+import { compile, exportProject, openWork, writeProject } from './project.mjs';
+import { decodePoster, posterFile, readPoster } from './poster.mjs';
+import { defaultPoster } from './poster-art.mjs';
 
 const { host } = JSON.parse(readFileSync(new URL('./version.json', import.meta.url), 'utf8'));
 const client = 'toymix-cli', scope = 'games:read games:write';
@@ -55,6 +57,8 @@ const explanations = {
   publication_changed: 'The work, who can play it or its Remix setting changed after this command read it, for example on the phone. Nothing was uploaded. Run status, tell the person what is current, then publish again.',
   project_needs_the_app: 'This toy was made in the earlier in-app format. Change it in the Toymix app on the phone.',
   mini_game_source_missing: 'The server has only the playable package of this version. Publish the original project again with publish <project> --toy <u-ID>.',
+  poster_required: 'The server needs a poster. Add an upright picture as poster.jpg to the project and run publish again.',
+  poster_invalid: 'The server could not use the poster. Save poster.jpg again as an ordinary upright JPEG, 720 x 1280, and run publish again.',
   mini_game_rejected: 'The server refused the files. Run check, and remove any key or token before you allow Remix. A work that its author closed cannot allow Remix.',
 };
 
@@ -66,6 +70,8 @@ export class CreatorError extends Error {
 }
 
 const nextSteps = (result) => ({
+  ...(result.posterGenerated === true && { poster: 'The lists show a default poster. For a better one, save an upright picture of the toy as poster.jpg in the project, 720 x 1280, and run publish again.' }),
+  ...(result.posterGenerated === false && { poster: 'The lists show the author\'s own poster. To change it, replace poster.jpg in the project and run publish again.' }),
   phone: 'Open the Toymix app with the same account. Open the work in My toys, called My games in an older app. Type what to change in the box under the toy. Share on the same screen sends its link.',
   computer: 'After a change on the phone, run pull ' + result.game.id + ' <new-directory> before you edit here again.',
   audience: result.visibility === 'public' ? 'Anyone can play it at ' + result.playURL + '. Give the person this link. Remix is ' + (result.remix ? 'on: others can make their own copy from the source, with credit.' : 'off: nobody else can use the source. The author can turn it on in the app or with --allow-remix.')
@@ -74,14 +80,14 @@ const nextSteps = (result) => ({
 
 export function creatorClient({ origin = 'https://api.impo.ai', fetcher = fetch, wait = delay } = {}) {
   origin = apiOrigin(origin);
-  async function request(path, { token, form, body, method = body || form ? 'POST' : 'GET', signal, retry = true, guest = false } = {}) {
+  async function request(path, { token, form, body, poster = false, method = body || form ? 'POST' : 'GET', signal, retry = true, guest = false } = {}) {
     if (guest) assert(!token && !form && !body && method === 'GET' && /^\/swipe\?ids=u-[0-9a-f]{20}$/.test(path), 'Invalid guest lookup');
     for (let attempt = 0; ; attempt++) {
       let response;
       try {
         response = await fetcher(origin + (guest ? '/api/v1/mini-games' : '/api/v1/toymix-sdk') + path, {
           method, redirect: 'error', credentials: 'omit', cache: 'no-store',
-          headers: { Accept: 'application/json', ...(guest ? { 'X-Toymix-SDK': host, 'X-Toymix-Publications': '1' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}),
+          headers: { Accept: 'application/json', ...(guest ? { 'X-Toymix-SDK': host, 'X-Toymix-Publications': '1' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(poster ? { 'X-Toymix-Poster': '1' } : {}),
             ...(form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : body ? { 'Content-Type': 'application/json' } : {}) },
           body: form ? new URLSearchParams({ client_id: client, ...form }).toString() : body ? JSON.stringify(body) : undefined,
           signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(90_000)]),
@@ -180,6 +186,19 @@ export async function authorized(api, state, path, options = {}, loginOptions = 
 const listed = (game) => JSON.stringify([game.sha256, game.genre, Object.entries(game.copy).sort(([a], [b]) => a < b ? -1 : 1)]);
 const sameWork = (a, b) => a.sha256 === b.sha256 && (a.copy && b.copy ? listed(a) === listed(b) : a.version === b.version);
 
+const samePoster = (a, b) => !a.posterSha256 || !b.posterSha256 || a.posterSha256 === b.posterSha256;
+const sameRelease = (current, receipt) => sameWork(current.game, receipt.game) && samePoster(current, receipt);
+
+function drawPoster(project) {
+  try { return { ...readPoster(defaultPoster(project)), generated: true }; }
+  catch {
+    console.error('Toymix: this computer could not draw a default poster. The server makes one.');
+    return undefined;
+  }
+}
+const savedPoster = (saved, own, project) => !saved ? undefined : !saved.generated ? own
+  : saved.data ? { bytes: Buffer.from(saved.data, 'base64'), sha256: saved.sha256, generated: true } : drawPoster(project);
+
 const bindingKey = (account, path) => 'project-' + digest(account + '\n' + realpathSync(path));
 
 async function signedAccount(api, state, options) {
@@ -189,7 +208,7 @@ async function signedAccount(api, state, options) {
 }
 
 export async function projectState(path, api, state, options = {}) {
-  const sourceHash = digest(exportProject(openProject(path)));
+  const { project, poster } = openWork(path), sourceHash = digest(exportProject(project));
   if (!state.read('credentials')) return { state: 'not_signed_in', next: 'The project is on this computer. Run login to compare it with your Toymix works, or publish to upload it.' };
   const prior = state.read(bindingKey(await signedAccount(api, state, options), path));
   if (!prior) return { state: 'local_only', next: 'The project exists only on this computer. The phone cannot see it until you publish it.' };
@@ -201,7 +220,7 @@ export async function projectState(path, api, state, options = {}) {
     if (error.status !== 404) throw error;
     return { state: 'not_online', game: prior.game, next: 'The work was deleted or turned off. The local project is intact.' };
   }
-  const edited = prior.sourceHash !== sourceHash, moved = !sameWork(current.game, prior.receipt.game);
+  const edited = prior.sourceHash !== sourceHash || (poster !== undefined && poster.sha256 !== prior.poster?.sha256), moved = !sameRelease(current, prior.receipt);
   const name = edited && moved ? 'conflict' : moved ? 'changed_elsewhere' : edited ? 'local_changes' : 'synced';
   return { state: name, game: prior.game, localVersion: prior.receipt.game.version, onlineVersion: current.game.version, visibility: current.visibility, remix: current.remix === true, playURL: current.playURL, next: {
     conflict: explanations.work_changed_elsewhere,
@@ -215,12 +234,14 @@ export async function pullProject(game, target, api, state, options = {}) {
   assert(/^u-[0-9a-f]{20}$/.test(game), 'Use the ID of your own toy');
   assert(!existsSync(target), 'Choose a new directory. This path already exists: ' + target);
   const account = await signedAccount(api, state, options), login = { ...options, expectedAccount: account };
-  const { project, version } = await authorized(api, state, '/games/' + game + '/project', {}, login);
+  const { project, version, poster, posterGenerated } = await authorized(api, state, '/games/' + game + '/project', {}, login);
   const status = await authorized(api, state, '/games/' + game + '/status', {}, login);
   if (status.game?.id !== game || status.game.version !== version) throw new CreatorError('publication_changed');
-  writeProject({ id: basename(resolve(target)), ...project }, target);
-  state.write(bindingKey(account, target), { sourceHash: digest(exportProject(openProject(target))), game, receipt: { ...status, account } });
-  return { game, version, visibility: status.visibility, directory: resolve(target), next: 'Edit and publish from this directory. It updates the same work.' };
+  let cover;
+  if (poster !== undefined && !posterGenerated) try { cover = decodePoster(poster); } catch { cover = undefined; }
+  writeProject({ id: basename(resolve(target)), ...project }, target, cover);
+  state.write(bindingKey(account, target), { sourceHash: digest(exportProject(openWork(target).project)), game, receipt: { ...status, account }, ...(cover && { poster: { sha256: cover.sha256 } }) });
+  return { game, version, visibility: status.visibility, directory: resolve(target), poster: cover ? posterFile(cover) : null, next: 'Edit and publish from this directory. It updates the same work.' };
 }
 
 export async function publishProject(path, api, state, { toy, ...options } = {}) {
@@ -231,17 +252,18 @@ export async function publishProject(path, api, state, { toy, ...options } = {})
     const local = relative(base, realpathSync(state.directory));
     assert(local === '..' || local.startsWith('..' + sep) || local.startsWith(sep), 'Toymix credentials must be outside the toy project');
   }
-  const project = openProject(path), built = compile(project);
+  const { project, poster } = openWork(path), built = compile(project);
   const credential = /tmx_[ar]_[A-Za-z0-9_-]{43}/;
   assert(!Object.values(project.files).some(text => credential.test(text)) &&
     !Object.values(project.assets).some(text => credential.test(Buffer.from(text, 'base64').toString('utf8'))), 'A toy project must not contain OAuth credentials');
   assert(built.summary.bytes <= 8 * 1024 * 1024, 'Creator publication supports packs up to 8 MiB; local previews support 64 MiB');
   const metadata = await api.request('/oauth/metadata');
   assert(metadata.sdk === '2.0' && metadata.revision >= 8 && metadata.publicationDefault === 'public', 'The server does not yet support this SDK release');
+  const covers = metadata.poster === 1;
   const account = { account: await signedAccount(api, state, options) };
   const source = exportProject(project), key = bindingKey(account.account, path);
   const prior = state.read(key), sourceHash = digest(source);
-  if (prior?.request && !prior.receipt && prior.sourceHash !== sourceHash) throw new CreatorError('previous_upload_unresolved_restore_previous_source_and_retry');
+  if (prior?.request && !prior.receipt && (prior.sourceHash !== sourceHash || (prior.poster && !prior.poster.generated && prior.poster.sha256 !== poster?.sha256))) throw new CreatorError('previous_upload_unresolved_restore_previous_source_and_retry');
   if (options.game && prior?.game && options.game !== prior.game) throw new CreatorError('project_already_bound_to_a_different_game');
   if (prior?.created && !options.game) throw new CreatorError('previous_upload_exists');
   const game = options.game ?? prior?.game;
@@ -250,25 +272,38 @@ export async function publishProject(path, api, state, { toy, ...options } = {})
   const login = { ...options, expectedAccount: account.account };
   const current = game && !pending ? await authorized(api, state, '/games/' + game + '/status', {}, login) : undefined;
   if (current) assert(current.game?.id === game, 'Cannot read the current work');
-  const known = current && prior?.receipt && sameWork(current.game, prior.receipt.game);
+  const known = current && prior?.receipt && sameRelease(current, prior.receipt);
   if (current && prior?.receipt && !known && !options.overwrite) throw new CreatorError('work_changed_elsewhere');
   if (pending && (options.remix ?? prior.remix) !== prior.remix) throw new CreatorError('previous_upload_unresolved_retry_the_same_remix_choice');
   const visibility = pending ? prior.visibility : game ? undefined : 'public';
   const remix = pending ? prior.remix : options.remix;
-  const settled = known && prior.sourceHash === sourceHash && (remix === undefined || remix === (current.remix === true));
+  const repaint = covers && (poster ? poster.sha256 !== prior?.poster?.sha256 : !current?.game.poster);
+  const settled = known && prior.sourceHash === sourceHash && !repaint && (remix === undefined || remix === (current.remix === true));
   let result = settled ? { ...current, account: account.account, created: false, uploaded: false, version: { version: current.game.version } } : undefined, request;
+  let cover = prior?.poster;
   if (!settled) {
     request = pending ? prior.request : randomUUID();
     const legacyRetry = pending && !prior.visibility && !prior.ifVersion;
     const ifVersion = pending ? prior.ifVersion : current?.game.version;
     const seen = pending ? prior.seen : typeof current?.remix === 'boolean' ? { visibility: current.visibility, remix: current.remix } : undefined;
     const target = { ...(game ? { game } : {}), ...(ifVersion ? { ifVersion } : {}), ...(visibility ? { visibility } : {}), ...(remix === undefined ? {} : { remix }), ...(seen ? { seen } : {}) };
-    const base = pending ? prior.base : prior?.receipt && { sourceHash: prior.sourceHash, game: prior.game, receipt: prior.receipt };
-    state.write(key, { sourceHash, request, ...target, ...(base && { base }) });
-    try {
-      result = await authorized(api, state, legacyRetry ? '/games' : '/publications', {
-        body: { project, requestId: request, ...target }, signal: options.signal,
+    const base = pending ? prior.base : prior?.receipt && { sourceHash: prior.sourceHash, game: prior.game, receipt: prior.receipt, ...(prior.poster && { poster: prior.poster }) };
+    const send = (image) => {
+      cover = image && { sha256: image.sha256, ...(image.generated && { generated: true }) };
+      state.write(key, { sourceHash, request, ...target, ...(base && { base }), ...(cover && { poster: { ...cover, ...(image.generated && { data: image.bytes.toString('base64') }) } }) });
+      return authorized(api, state, legacyRetry ? '/games' : '/publications', {
+        body: { project, requestId: request, ...target, ...(image && { poster: image.bytes.toString('base64'), ...(image.generated && { posterGenerated: true }) }) },
+        poster: image !== undefined, signal: options.signal,
       }, login);
+    };
+    const image = pending ? savedPoster(prior.poster, poster, project) : covers ? poster ?? drawPoster(project) : undefined;
+    try {
+      try { result = await send(image); }
+      catch (error) {
+        if (error.code !== 'poster_invalid' || !image?.generated) throw error;
+        console.error('Toymix: the server did not accept the default poster from this computer. It makes one itself.');
+        result = await send(undefined);
+      }
     } catch (error) {
       if (['publication_changed', 'idempotency_conflict'].includes(error.code) || [400, 413, 422].includes(error.status)) {
         if (base) state.write(key, base);
@@ -281,7 +316,8 @@ export async function publishProject(path, api, state, { toy, ...options } = {})
   }
   assert(result.account === account.account && /^u-[0-9a-f]{20}$/.test(result.game?.id) && (!game || result.game.id === game), 'Publication ownership mismatch');
   assert(result.game.visibility === result.visibility && (!visibility || result.visibility === visibility), 'Publication audience mismatch');
-  state.write(key, { sourceHash, ...(request && { request }), game: result.game.id, receipt: result });
+  state.write(key, { sourceHash, ...(request && { request }), game: result.game.id, receipt: result, ...(cover && { poster: cover }) });
+  if (pending && covers && poster && poster.sha256 !== cover?.sha256) return publishProject(path, api, state, options);
   const listing = await authorized(api, state, '/games', {}, login);
   assert(listing.games?.some(row => row.id === result.game.id && row.version === result.game.version && row.sha256 === result.game.sha256 &&
     row.visibility === result.visibility), 'Uploaded toy is missing from the personal library or has changed. Check status before retrying.');
@@ -292,5 +328,6 @@ export async function publishProject(path, api, state, { toy, ...options } = {})
     ? gameRow?.creator === 'user' && gameRow.visibility === 'public' && gameRow.version === result.game.version &&
       gameRow.sha256 === result.game.sha256 && typeof guest.packs[result.game.id] === 'string'
     : !gameRow && !guest.packs[result.game.id]), 'Guest access does not match the published version');
-  return { ...result, guestAccess: shared, next: nextSteps(result) };
+  const picture = '/api/v1/mini-games/posters/' + result.game.id + '/' + result.game.version;
+  return { ...result, guestAccess: shared, ...(result.game.poster === picture && { posterURL: api.origin + picture }), next: nextSteps(result) };
 }

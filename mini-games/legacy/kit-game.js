@@ -245,6 +245,7 @@ function finish() {
   phase = 'done';
   pointer = null;
   audio.dispose();
+  if (g.top > g.score) g.score = g.top;
   if (g.score > best) {
     try {
       wx.setStorageSync?.('best', g.score);
@@ -323,7 +324,7 @@ function tapControl(x, y) {
 }
 function input(kind, id, x, y) {
   if (kind === 'down') {
-    if (pointer !== null) return;
+    if (pointer !== null && !(game.taps && !g.scene.run?.held)) return;
     dirty = true;
     if (tapControl(x, y) || phase === 'count') return;
     if (x < 0 || y < 0 || x > 360 || y > 480) return;
@@ -339,6 +340,7 @@ function touch(kind, e) {
 }
 function keyboard(kind, e) {
   if (!game.keys || e.repeat) return;
+  if (kind === 'down' && phase !== 'ready' && phase !== 'play') return;
   const key = e.key.toLowerCase();
   const index = game.keys.indexOf(key);
   if (index < 0) return;

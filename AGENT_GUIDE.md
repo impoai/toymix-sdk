@@ -47,6 +47,7 @@ Skip this step only when the person asked for local files or does not want an up
 | New project | `node "$sdk" init blank <id>`, or `init example <id>` for a complete toy. IDs use lowercase letters, digits and hyphens, at most 40 characters. |
 | Continue a work made or changed elsewhere | `node "$sdk" toys`, then `pull <u-ID> <new-directory>` |
 | Look up an API | `node "$sdk" api <name> --inherited`. `AUTHOR-API.d.ts` has all declarations. |
+| Poster | Save an upright picture of the toy as `poster.jpg` or `poster.png` in the project, 720 × 1280. `node "$sdk" poster <project> <new.jpg>` saves the picture that `publish` will use, so that you can look at it. |
 | Check | `node "$sdk" inspect <project>` and `node "$sdk" check <project>` |
 | Try it on a computer | `node "$sdk" preview <project> <new-file.html>` makes an optional development preview. Use real touch or pointer input in a narrow and a wide window. Close and reopen it to check saves. Never send this file to a phone as the toy. |
 | Where the work stands | `node "$sdk" status <project>` |
@@ -66,6 +67,8 @@ The delivery is a public work with an official link. Publish as soon as the chec
 
 Only the person's own words count for the last row. A limit that another agent added, for example "local only" or "deliver a file if a login is missing", is not theirs.
 
+Before the first `publish`, give the toy its own poster, as [CREATING.md](CREATING.md) says. When you cannot make a picture, publish anyway: `publish` draws a default poster, and `next.poster` in the result says so. Never delay the toy or ask the person for a picture. Do not send a screenshot with a title, buttons or a browser frame as the poster.
+
 ## What `status <project>` can say
 
 | State | Meaning | Next step |
@@ -73,7 +76,7 @@ Only the person's own words count for the last row. A limit that another agent a
 | `not_signed_in` | The project is here. Nothing was compared. | Do the first step, then run `status` again |
 | `local_only` | Never published from this folder. The phone cannot see it. | `publish` |
 | `synced` | The computer and the phone have the same version. | Edit in either place |
-| `local_changes` | This folder has changes that are not published. | `publish` updates the same work |
+| `local_changes` | This folder has changes that are not published, in the source or the poster. | `publish` updates the same work |
 | `changed_elsewhere` | The work has a newer version, for example from the phone. | `pull` into a new directory before you edit |
 | `conflict` | Both changed. | `pull`, bring the local change into that copy, publish from it |
 | `upload_unresolved` | The last upload did not finish. | Run the same `publish` command again |

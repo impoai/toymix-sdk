@@ -11,6 +11,8 @@ const usage = `Toymix SDK ${version.version} (package profile 2.0; host ${versio
   inspect <project> | check <project> | pack <project> <new.pack>
   preview <project> <new.html> [--language en]
   export <project> <new.toymix.json>
+  poster <project> <new.jpg>   save the poster that publish uploads
+    Put your own upright picture in the project as poster.jpg or poster.png. Without one, publish draws a default poster.
   api [symbol] | samples | types <new.d.ts>
   whoami | login | logout | toys
     Run whoami first. It uses the saved login and asks for approval only without a valid one. login always asks for a new approval.
@@ -18,6 +20,7 @@ const usage = `Toymix SDK ${version.version} (package profile 2.0; host ${versio
     toys lists your own works. list does the same in the earlier output format.
   publish <project> [--allow-remix | --no-remix] [--toy u-ID] [--overwrite] [--no-open]
     A new project is public, and the result has its official link. An update keeps the work, who can play it and its Remix choice.
+    Every upload includes the poster. A new poster.jpg alone also makes a new version.
     Remix lets other people make their own copy from your source, with credit. It is off until you allow it.
   status <project | u-ID>   what is only here, what is published, and what changed on the phone
   pull <u-ID> <new-directory>   the current source of your own work, including changes made on the phone
@@ -30,7 +33,7 @@ async function main() {
   const argv = process.argv.slice(2), [action, ...rest] = argv;
   if (!action || ['help', '--help', '-h'].includes(action)) return console.log(usage);
   if (['version', '--version', '-v'].includes(action)) return console.log(JSON.stringify(version));
-  if (['init', 'inspect', 'pack', 'preview', 'export', 'api', 'samples', 'types', 'check', 'find'].includes(action)) {
+  if (['init', 'inspect', 'pack', 'preview', 'export', 'poster', 'api', 'samples', 'types', 'check', 'find'].includes(action)) {
     const tool = ['api', 'samples', 'types', 'check', 'find'].includes(action) ? 'author.mjs' : 'cli.mjs';
     if (action === 'init' && rest[0] === 'example') rest[0] = fileURLToPath(new URL('../../../mini-games/examples-next/foxfire-grove', import.meta.url));
     const child = spawnSync(process.execPath, [fileURLToPath(new URL(tool, import.meta.url)), action, ...rest], { stdio: 'inherit' });

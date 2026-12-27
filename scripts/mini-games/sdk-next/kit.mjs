@@ -17,6 +17,7 @@ const fixed = [
   ...['art.js', 'tracks.js', 'game.json', 'synth.js', 'voices.js', 'songbook.json', 'game.js', 'labels.json', 'round.js', 'player.js', 'rhythm.js', 'player-labels.json', 'music.js'].map((n) => 'mini-games/kit/' + n),
   ...['author.mjs', 'api.mjs', 'check.mjs', 'kit.mjs', 'kit-dependencies.mjs', 'types-overrides.json', 'types-substitutions.json', 'kit-examples.json',
     'cli.mjs', 'project.mjs', 'preview.mjs', 'loader.mjs', 'resolve.mjs', 'resources.mjs',
+    'jpeg.mjs', 'poster.mjs', 'poster.d.mts', 'poster-art.mjs', 'poster-canvas.mjs', 'poster-motifs.mjs',
     'toymix.mjs', 'publish.mjs', 'version.json', 'README.md', 'QUICKSTART.md', 'PUBLISHING.md', 'AGENT_GUIDE.md', 'CREATING.md',
     'project.d.mts', 'publish.d.mts', 'api.d.mts',
     'toymix-create/SKILL.md', 'toymix-create/versions.md', 'toymix-create/limits.md',

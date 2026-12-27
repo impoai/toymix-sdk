@@ -284,6 +284,8 @@ function linkParts(files, id) {
     files[name] = Buffer.from(linked);
   }
   for (const file of names) {
+    if (file === 'vision.js') names.add('licenses/vision.json');
+    else if (/^vision-[a-z-]+\.json$/.test(file)) names.add('assets/' + file.replace(/json$/, 'bin'));
     assert(!Object.hasOwn(files, file), 'Duplicate shared part ' + file + ' in ' + id);
     files[file] = readFileSync(join(root, 'parts', file));
   }
@@ -387,7 +389,7 @@ export function buildCatalog() {
   const abouts = {};
   const ids = new Set();
   const reviewRuntimes = {};
-  const games = catalog.map(({ id, genre, copy, minRuntime = toymixBaseline, reviewRuntime, sdk, layout = 'arcade', music, agent, betting: bets, held: hold, example, godot, camera }) => {
+  const games = catalog.map(({ id, genre, copy, minRuntime = toymixBaseline, reviewRuntime, sdk, layout = 'arcade', music, agent, betting: bets, held: hold, example, godot, camera, holdScore }) => {
     assert(
       layout === 'arcade' || (!rooms.has(id) && ['table', 'webgl'].includes(layout)),
       'Unknown or unsupported layout for ' + id,
@@ -411,6 +413,14 @@ export function buildCatalog() {
     const files = godot ? own : rooms.has(id)
       ? { ...gameKit.audio, ...(roomFiles['player.json'] ? gameKit.player : {}), ...roomFiles }
       : assemble(id, layout, own, gameKit, agent === true, { currentHost: !!nextRuntime(sdk) || (layout === 'arcade' && !!own['checkpoint.js']) });
+    if (holdScore !== undefined) {
+      assert(!agent && !hold && !godot && !rooms.has(id) && layout === 'arcade' && /^#[a-f0-9]{6}$/i.test(holdScore), 'Invalid arcade score color for ' + id);
+      assert(!files['base-round.js'] && !files['round-labels.json'], 'Reserved score file in ' + id);
+      files['base-round.js'] = files['round.js'];
+      files['round.js'] = readFileSync(join(root, 'arcade/round.js'));
+      const labels = JSON.parse(readFileSync(join(root, 'arcade/round-labels.json')));
+      files['round-labels.json'] = Buffer.from(JSON.stringify({ ...labels, accent: holdScore }));
+    }
     const packRuntime = godot ? godotRuntime : sdk === undefined ? 1 : sdk === '1.1' ? 2 : sdk === '1.2' ? 3 : nextRuntime(sdk);
     assert(packRuntime && minRuntime >= toymixBaseline && supportsRuntime({ minRuntime, packRuntime }, 2147483647), 'Invalid runtime for ' + id);
     if (camera !== undefined) assert(camera === true && sdk === '2.0' && minRuntime >= cameraRuntime && !agent && !rooms.has(id) && !example, 'Invalid camera game ' + id);
@@ -461,6 +471,19 @@ export function buildCatalog() {
   });
   assert(games.length <= 512);
   return { games, packs, layouts, agents, betting, held, abouts, reviewRuntimes };
+}
+
+export function importSelection(build, ids) {
+  assert(ids.length && ids.length <= 50 && new Set(ids).size === ids.length, 'Supply 1–50 distinct game IDs');
+  const games = ids.map(id => {
+    assert(gameId.test(id) && !id.startsWith('u-'), 'Expected a first-party game ID');
+    const order = build.games.findIndex(item => item.id === id);
+    const game = build.games[order];
+    assert(game && !build.held[id] && !build.agents[id] && !build.betting[id] && game.genre !== 'room'
+      && supportsRuntime(game, toymixRuntime), `Missing, held or unsupported solo game: ${id}`);
+    return { game, order, layout: build.layouts[id], review: build.reviewRuntimes?.[id], about: build.abouts[id] };
+  });
+  return { digest: sha(JSON.stringify(games)), packs: games.map(({ game: { id, sha256, bytes } }) => ({ id, sha256, bytes })) };
 }
 
 export function buildReviewCatalog() {

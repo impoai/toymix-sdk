@@ -55,6 +55,13 @@ function sdkPlayerHost() {
     },
   };
 }
+function sdkCode(event) {
+  const code = event.code;
+  if (typeof code !== 'number') return code || event.key;
+  if (code >= 65 && code <= 90) return 'Key' + String.fromCharCode(code);
+  if (code >= 48 && code <= 57) return 'Digit' + String.fromCharCode(code);
+  return code === 32 ? 'Space' : event.key;
+}
 function sdkTerminal() { return ${arcade ? "!g || g.over || phase === 'done'" : 'g.over || ended'}; }
 function sdkBlocked() { return sdkHidden || player?.blocked || ${arcade ? "phase === 'pause' || phase === 'help'" : 'sdkTablePaused'}; }
 function sdkRebase() { ${arcade ? 'last = 0;' : 'frameAt = null;'} dirty = true; }
@@ -192,10 +199,10 @@ ${dispatch('scene', `const x = (px - viewport.x) / viewport.z, y = (py - viewpor
     source += `
 function sdkKey(event, down) {
   if (sdkHidden) { scene.cancel(); return; }
-  const code = event.code || event.key;
+  const code = sdkCode(event);
   if (down && event.repeat && !sdkKeys.has(code)) return;
   if (!down) { sdkKeys.delete(code); scene.key(code, false, event.repeat); dirty = true; return; }
-  if (sdkTablePaused && !player && !event.repeat && (event.code === 'Space' || event.key === 'Enter')) { sdkResume(); return; }
+  if (sdkTablePaused && !player && !event.repeat && (code === 'Space' || event.key === 'Enter')) { sdkResume(); return; }
   if (sdkTablePaused) { sdkCancel(); return; }
   if (g.over || event.key === 'Escape' || player?.blocked) { sdkCancel(); return; }
   sdkKeys.add(code); scene.key(code, true, event.repeat); dirty = true;
@@ -234,7 +241,7 @@ function touch(kind, event) { sdkTouch(kind, event); }
 ${dispatch('g?.scene', "input(kind, id, (px - dx) / z, (py - dy) / z, start);")}
 function keyboard(kind, event) {
   if (sdkHidden) { g.scene.cancel(); return; }
-  const down = kind === 'down', code = event.code || event.key;
+  const down = kind === 'down', code = sdkCode(event);
   if (down && event.repeat && !sdkKeys.has(code)) return;
   if (!down) { sdkKeys.delete(code); g.scene.key(code, false, event.repeat); }
   if (event.key === 'Escape' || player?.blocked || g.over) { sdkCancel(); return; }

@@ -5,6 +5,7 @@ import { TextDecoder } from 'node:util';
 import { buildSDKPreview, validateCopy, locales, unpack, userLimits, projectJSONLimit, gameId } from '../../../mini-games/build.mjs';
 import { decodeAssets, assetPath, assetLimits, validateAsset } from './resources.mjs';
 import { resolveSDK } from './resolve.mjs';
+import { decodePoster, folderPoster, posterFile, posterLimits, posterNames } from './poster.mjs';
 const allowed = new Set(['id','sdk','minRuntime','layout','copy','music','files','assets']);
 const decoder = new TextDecoder('utf-8', { fatal: true });
 function readJSON(path, limit) {
@@ -23,6 +24,8 @@ export function collect(folder) {
       if (leaf === '.DS_Store' || name === 'toymix.json') continue;
       const path = join(folder, name), stat = lstatSync(path);
       assert(!stat.isSymbolicLink(), 'Symbolic links are forbidden: ' + name);
+      if (posterNames.includes(name)) continue;
+      assert(!/^poster\.(?!js$|json$)/i.test(name), 'Name the poster poster.jpg or poster.png, not ' + name);
       if (name === 'README.md') { assert(stat.isFile(), 'README.md must be a regular file'); continue; }
       if (stat.isDirectory()) {
         assert(/^[a-z0-9_-]+$/.test(leaf), 'Invalid folder ' + name);
@@ -47,14 +50,18 @@ export function collect(folder) {
   }
   visit(''); return { files, assets };
 }
-export function openProject(path) {
+export function openWork(path) {
   const stat = lstatSync(path);
   assert(!stat.isSymbolicLink(), 'Project links are forbidden');
-  if (!stat.isDirectory()) return readJSON(path, projectJSONLimit);
+  if (!stat.isDirectory()) {
+    const { poster, ...project } = readJSON(path, projectJSONLimit + 2 * posterLimits.bytes);
+    return { project, poster: poster === undefined ? undefined : decodePoster(poster, 'The poster in ' + basename(path)) };
+  }
   const meta = readJSON(join(path, 'toymix.json'), 16384);
   assert(!Object.hasOwn(meta, 'files') && !Object.hasOwn(meta, 'assets'), 'Folder metadata must use adjacent sources and assets');
-  return { ...meta, ...collect(path) };
+  return { project: { ...meta, ...collect(path) }, poster: folderPoster(path) };
 }
+export const openProject = (path) => openWork(path).project;
 export function compile(input) {
   assert(input && typeof input === 'object' && !Array.isArray(input) && Object.keys(input).every((key) => allowed.has(key)), 'Unsupported project field');
   assert(gameId.test(input.id), 'Invalid project id');
@@ -84,18 +91,18 @@ export function compile(input) {
     bytes: game.data.length, sha256: game.sha256,
   } };
 }
-export function exportProject(input) {
+export function exportProject(input, poster) {
   compile(input);
   const output = JSON.stringify(input, null, 2) + '\n';
   assert(Buffer.byteLength(output) <= projectJSONLimit, 'Encoded project exceeds import budget');
-  return output;
+  return poster ? JSON.stringify({ ...input, poster: poster.bytes.toString('base64') }, null, 2) + '\n' : output;
 }
-export function writeProject(input, target) {
+export function writeProject(input, target, poster) {
   const { summary } = compile(input), assets = decodeAssets(input.assets), { files, assets: ignored, ...meta } = input;
   const metadata = JSON.stringify(meta, null, 2) + '\n';
   assert(Buffer.byteLength(metadata) <= 16384, 'Project metadata exceeds folder import budget');
   mkdirSync(target, { mode: 0o700 });
-  for (const [name, body] of Object.entries({ ...files, ...assets, 'toymix.json': metadata })) {
+  for (const [name, body] of Object.entries({ ...files, ...assets, 'toymix.json': metadata, ...(poster && { [posterFile(poster)]: poster.bytes }) })) {
     const out = join(target, name);
     mkdirSync(dirname(out), { recursive: true, mode: 0o700 });
     writeFileSync(out, body, { flag: 'wx', mode: 0o600 });
@@ -103,9 +110,9 @@ export function writeProject(input, target) {
   return summary;
 }
 export function createProject(selector, target, sdk = '2.0') {
-  const input = selector === 'blank' ? starter(basename(resolve(target)), sdk) : openProject(selector);
-  input.id = basename(resolve(target));
-  return writeProject(input, target);
+  const { project, poster } = selector === 'blank' ? { project: starter(basename(resolve(target)), sdk) } : openWork(selector);
+  project.id = basename(resolve(target));
+  return writeProject(project, target, poster);
 }
 export function starter(id, sdk = '2.0') {
   const { minRuntime } = resolveSDK(sdk);

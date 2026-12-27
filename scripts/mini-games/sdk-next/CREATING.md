@@ -29,6 +29,7 @@ This is the one guide for every agent that makes a Toymix toy: a coding agent wi
 | `play.js` | The toy. JavaScript, CommonJS. |
 | other `.js` and `.json` files | Your own modules and data, with lowercase names, loaded with `require('./name')`. |
 | `assets/` | Images, sound and models: PNG, JPEG, WebP, WAV, MP3 or BIN. |
+| poster | One still, upright picture that people see before the toy loads. On a computer it is `poster.jpg` or `poster.png` next to `play.js`. |
 | copy | A title (up to 40 characters) and a one-sentence hint in `en`, `zh-Hans`, `zh-Hant`, `ja`, `ko` and `es`. |
 | `sdk` | The SDK profile. A new project uses 2.0. An existing project keeps its own. |
 
@@ -84,6 +85,19 @@ exports.create = scene(class extends Node2D {
 - Use short words only, in all six languages.
 - Respect reduced motion and a muted phone. Keep important sounds distinct from music.
 
+## The poster
+
+Every published version has a poster. The lists show it before any code of the toy loads, so it decides whether a person stops to play.
+
+- A picture that the person gives or describes is the poster. Use it. Otherwise make one for this toy with what you have: an image tool, the toy's own artwork or a drawing made with code.
+- Show the main thing of the toy at its best moment, large and near the middle, in the colors of the toy. One clear subject on a simple background still reads on a small card. Show only what the toy really has.
+- Put no title, button, score, frame or phone into it. Toymix adds the title itself, over the lowest part, so keep that part calm.
+- It is 720 wide and 1280 high. On a computer, save a JPEG or PNG of at most 1 MiB. Allowed are 480 to 2160 pixels wide and 800 to 3840 high, with a width of 0.5 to 0.8 of the height.
+- Look at the picture before you publish it, also as small as a card in a list.
+- Without a picture, the version gets a default poster that Toymix draws from what it knows about the toy. That is enough for a quick try. A picture made for the toy is better.
+- An update keeps the poster. A new picture alone makes a new version. The code of the toy and the players' saves stay the same.
+- The rules below for people, brands, rights and private data also hold for the poster. Everyone can see the poster of a public work.
+
 ## Who it is for
 
 Every work suits everyone aged 9 and up. Cartoon and fantasy action is fine. Never make realistic violence or gore, sexual content, swearing, drugs, alcohol or tobacco, gambling, horror that is meant to frighten, hate or harassment, a real person, or a character, brand, logo, piece of music or name that belongs to someone else. When a request asks for this, make nothing, say why in one sentence and suggest an idea that fits.
@@ -110,7 +124,7 @@ Every work suits everyone aged 9 and up. Cartoon and fantasy action is fine. Nev
 - **An existing work keeps who can play it.** An update never opens a work that its author closed. Only the author changes that, on the web page of the work.
 - **One work, one ID.** An update goes to the same work. It keeps the ID, the saves and the Remix choice. Never publish an update as a new work.
 - **The newest version wins only on purpose.** The same work can be changed on the phone and on a computer. When the work has a newer version than the one you started from, stop, read the newer source and apply the change there. Replace it only when the person says so.
-- **What is stored.** Saving or publishing uploads the project's source files, assets, titles and music. That is why another agent can continue it later, in the app or on a computer. Files outside the project, chats, saves and credentials are not uploaded.
+- **What is stored.** Saving or publishing uploads the project's source files, assets, titles, music and poster. That is why another agent can continue it later, in the app or on a computer. Files outside the project, chats, saves and credentials are not uploaded.
 - **What stays local.** A project that was never published exists only on that computer. The phone cannot see it. An HTML preview is a development check on a computer. It is never the delivery for a phone.
 - **Public code can be inspected.** A public work runs on the player's device, so a player can look at the code and files in its package. Toymix cannot prevent that. Keep secrets, private data and unreleased material out of every work.
 - **Remix controls the editable copy.** It is off until the author turns it on, and only for a public work. It lets signed-in people start their own version from the project in the app, change it and publish it with credit to the author. While it is off, Toymix gives nobody else the project. Being public is not permission to reuse a work. Suggest it only when the author asks, and allow it only when they have the right to share every file. A copy never changes the original.

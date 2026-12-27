@@ -10,10 +10,12 @@ export interface SDKProject {
   assets: Record<string, string>;
 }
 export type ToyProject = SDKProject;
+export interface Poster { bytes: Buffer; type: 'image/jpeg' | 'image/png'; width: number; height: number; sha256: string; file?: string }
+export function openWork(path: string): { project: SDKProject; poster?: Poster };
 export function collect(folder: string): Pick<SDKProject, 'files' | 'assets'>;
 export function openProject(path: string): SDKProject;
 export function compile(input: SDKProject): { game: ReturnType<typeof buildSDKPreview>; files: Record<string, Buffer>; manifest: Record<string, unknown>; summary: { id: string; bytes: number; sha256: string } };
 export function starter(id: string, sdk?: SDKProject['sdk']): SDKProject;
 export function createProject(selector: string, target: string, sdk?: SDKProject['sdk']): ReturnType<typeof compile>['summary'];
-export function writeProject(input: SDKProject, target: string): ReturnType<typeof compile>['summary'];
-export function exportProject(input: SDKProject): string;
+export function writeProject(input: SDKProject, target: string, poster?: Poster): ReturnType<typeof compile>['summary'];
+export function exportProject(input: SDKProject, poster?: Poster): string;

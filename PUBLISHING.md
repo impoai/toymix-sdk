@@ -30,9 +30,35 @@ Current creator publication keeps the existing 8 MiB package limit, including al
 
 ## What is uploaded
 
-A publication sends the exported project: every `.js` and `.json` source file, every file in `assets/`, the SDK profile, layout, titles in six languages and music. The server keeps it with the version and builds the package from it. This is why the Toymix app, or another computer with `pull`, can continue the work from the real source. `README.md` is not uploaded. Other file types, linked files and hidden files make the check fail before the upload. Files outside the project, the preview, saves, chats and credentials are never uploaded.
+A publication sends the exported project: every `.js` and `.json` source file, every file in `assets/`, the SDK profile, layout, titles in six languages and music. The poster goes with it, as the next section says. The server keeps it with the version and builds the package from it. This is why the Toymix app, or another computer with `pull`, can continue the work from the real source. `README.md` is not uploaded. Other file types, linked files and hidden files make the check fail before the upload. Files outside the project, the preview, saves, chats and credentials are never uploaded.
 
 `pull` returns the same project. A `.glb` model comes back as `.bin`. Toys made in the app before SDK projects have an earlier format; change them in the app. When the server has only a playable package and no source, it says `mini_game_source_missing`. Publish the original project again with `--toy u-ID` to make that work editable.
+
+## The poster
+
+Every version has one still, upright picture. Toymix shows it in the lists before the toy loads. Put yours into the project as `poster.jpg` or `poster.png`, next to `play.js`:
+
+| | |
+| --- | --- |
+| Format | JPEG or PNG, at most 1 MiB. No animation. |
+| Size | 720 × 1280 is best. 480 to 2160 pixels wide, 800 to 3840 high, with a width of 0.5 to 0.8 of the height. |
+
+`inspect` names the poster that it found and refuses a picture that does not fit. Without one, `publish` draws a default poster on this computer from the title, the hint, the colors in the source and the PNG images in `assets/`. It opens no browser and does not run the toy. To see it first, or to start your own picture from it:
+
+```sh
+node toymix.mjs poster ./my-toy picture.jpg
+```
+
+- The poster is not in the package. It does not change the package, its size limit or the players' saves.
+- A new `poster.jpg` alone makes a new version. Without any change, `publish` uploads nothing.
+- When the project has no picture, an update keeps the poster that the author chose earlier. Deleting `poster.jpg` does not bring the default back. Put another picture in its place.
+- `pull` writes the author's poster into the new directory. It writes no file for a default poster.
+- When only the poster changed on the phone, `status` says `changed_elsewhere`, like for any other change.
+- The location, the camera and every other note inside the picture are removed before the upload. The server makes its own clean copy, at most 720 × 1280. The picture of a public work is public.
+- `posterURL` in the result is the address of the published poster. For a work that its author closed, it needs the author's login.
+- An interrupted upload repeats the same picture. When you changed `poster.jpg` in between, put the earlier picture back and run the same command first.
+
+An older server without posters still accepts the toy. The SDK then sends no picture.
 
 ## Who can play
 

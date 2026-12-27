@@ -44,6 +44,8 @@ export function catalogRuntime(sdk: unknown): HostRuntime | undefined;
 export const latestPackRuntime: 7;
 export function supportsRuntime(input: { minRuntime: number; packRuntime?: number }, installed: number): boolean;
 export function runtimeRequirements(input: { minRuntime: number; packRuntime?: number }): { minRuntime: number; packRuntime: number };
+export function importSelection(build: ReturnType<typeof buildCatalog>, ids: readonly string[]):
+  { digest: string; packs: Pick<CatalogGame, 'id' | 'sha256' | 'bytes'>[] };
 export function buildReviewCatalog(): ReturnType<typeof buildCatalog>;
 export function buildCatalog(): { games: CatalogGame[]; packs: Map<string, Buffer>; layouts: Record<string, 'arcade' | 'table' | 'webgl'>; agents: Record<string, true>; betting: Record<string, true>; held: Record<string, true>; abouts: Record<string, GameAbout>; reviewRuntimes?: Record<string, number> };
 export function buildUserGame(input: { id: string; layout?: string; files: Record<string, string>; music?: MusicProfile }):
