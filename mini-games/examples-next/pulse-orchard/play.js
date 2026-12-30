@@ -25,7 +25,8 @@ class Orchard extends Node2D {
     this.words = exports.words[this.game.language] ?? exports.words.en;
     this.notes = chart.map(([beat, lane]) => ({ at: beat * 0.625, lane, done: false }));
     this.clock = new BeatClock({ bpm: 96 }); this.clock.start();
-    this.visual_time = 0; this.message_time = 0; this.message = this.words.tap;
+    this.visual_time = 0; this.message_time = 0; this.message = '';
+    this.picked = [0, 0]; this.perfect = 0;
     this.pressed = [-1, -1]; this._paused = false; this._quiet = false;
     const host = typeof wx === 'undefined' ? null : wx;
     this.mixer = new AudioMixer(host?.createWebAudioContext ? {
@@ -98,6 +99,8 @@ class Orchard extends Node2D {
     }
     note.done = true;
     const perfect = Math.abs(note.at - now) <= 0.065;
+    this.picked[lane]++;
+    if (perfect) this.perfect++;
     this.message = perfect ? this.words.perfect : this.words.good; this.message_time = 0.65;
     if (this.players[lane].stream) this.players[lane].play();
     const position = V(lanes[lane], 350);
@@ -115,8 +118,10 @@ class Orchard extends Node2D {
     for (const note of this.notes) if (!note.done && this.game.t - note.at > 0.18) {
       note.done = true; this.message = this.words.late; this.message_time = 0.65;
     }
-    if (!this.message_time) this.message = this.game.t < 8 ? this.words.alternate :
-      this.game.t < 15 ? this.words.short : this.words.listen;
+  }
+  scoreSheet() {
+    return { line: this.words.tap + '  ' + (this.picked[0] + this.picked[1]) + ' / ' + this.notes.length +
+      '   ·   ' + this.words.perfect + '  ' + this.perfect };
   }
   _exit_tree() {
     this.backing.stop(); for (const player of this.players) player.stop();
@@ -132,7 +137,12 @@ class Orchard extends Node2D {
     }
     d.box(23, 32, 314, 414, '#0c26294d', 32);
     d.text(this.words.title, 180, 63, 23, '#ffedc8');
-    d.text(this.message, 180, 101, 13, '#bed5bd', 290);
+    const tally = this.words.tap + '  ' + (this.picked[0] + this.picked[1]) + ' / ' + this.notes.length;
+    d.text(this.message_time && !this.game.over ? this.message : tally, 180, 99, 15, '#bed5bd', 270);
+    for (let i = 0; i < this.notes.length; i++) {
+      const x = 49.5 + i * 9;
+      d.ball(x, 121, 2.8, i < this.picked[0] + this.picked[1] ? '#f9cf85' : '#436859');
+    }
     for (let lane = 0; lane < 2; lane++) {
       const x = lanes[lane];
       d.line([x, 131, x, 351], '#6e9b7666', 3);
@@ -147,7 +157,7 @@ class Orchard extends Node2D {
       const pulse = this.reduced_motion ? 0 : (1 - this.clock.get_phase()) * 4;
       d.ring(x, 350, 31 + pulse, pressed ? '#fff3d4' : '#93b18b', pressed ? 4 : 2);
       d.ring(x, 350, 24, colors[lane] + '45', 7);
-      d.text(lane === 0 ? this.words.left : this.words.right, x, 423, 13, '#c9d5bb');
+      d.text((lane === 0 ? this.words.left : this.words.right) + '  ' + this.picked[lane], x, 423, 13, '#c9d5bb');
     }
     for (const note of this.notes) {
       const until = note.at - now;

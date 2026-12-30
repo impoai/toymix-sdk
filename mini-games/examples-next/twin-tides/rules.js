@@ -32,7 +32,7 @@ class TideRun {
     this.elapsed = 0;
     this.duration = 72;
     this.boat = { x: 160, y: 156 };
-    this.aim = { x: 0, y: -1 };
+    this.aim = { x: 1, y: 0 };
     this.reefs = [{ x: 92, y: 110, radius: 23 }, { x: 237, y: 129, radius: 21 }];
     this.lanterns = [];
     this.next = 0;
@@ -61,11 +61,6 @@ class TideRun {
     if (this.phase >= 1) hazards.push({ x: 160 + Math.sin(t * 0.65) * 106, y: 88, radius: 12, id: 0 });
     if (this.phase >= 2) hazards.push({ x: 160 + Math.sin(t * 0.83 + 2) * 112, y: 175, radius: 13, id: 1 });
     return hazards;
-  }
-  nearest() {
-    return this.lanterns.filter(lantern => !obstructed(this.boat, lantern, this.reefs))
-      .slice().sort((a, b) => Math.hypot(a.x - this.boat.x, a.y - this.boat.y) -
-        Math.hypot(b.x - this.boat.x, b.y - this.boat.y))[0] ?? null;
   }
   pulse() {
     if (this.outcome || this.pulse_remaining > 0) return false;
@@ -112,8 +107,7 @@ class TideRun {
       lantern.x = x + (lantern.id >= 3 ? Math.sin(this.elapsed * 0.54 + lantern.id) * 9 : 0);
       lantern.y = y + (lantern.id >= 3 ? Math.cos(this.elapsed * 0.61 + lantern.id) * 6 : 0);
     }
-    const target = this.nearest();
-    const aim = controls.manual ? controls.aim : target && { x: target.x - this.boat.x, y: target.y - this.boat.y };
+    const aim = controls.manual ? controls.aim : drive;
     const aimLength = aim && Math.hypot(aim.x, aim.y);
     if (aimLength > 0.12) this.aim = { x: aim.x / aimLength, y: aim.y / aimLength };
     for (const hazard of this.hazards()) {

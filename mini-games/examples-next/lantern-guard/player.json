@@ -4,7 +4,7 @@
   "result": "score",
   "rules": "words.json",
   "round": {
-    "natural": "Clear six sequential watches, then submit once after the dawn message.",
+    "natural": "Inspect each watch before choosing a gift. After the sixth, open the full record and choose when to submit.",
     "finish": "The host player menu ends immediately at the current score, including zero.",
     "retry": "Retry restores the current watch and its gifts. A new completed run starts at watch one.",
     "resume": "The host menu pauses simulation. Local storage restores the first uncleared watch and earned gifts."

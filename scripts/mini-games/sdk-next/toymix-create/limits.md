@@ -1,6 +1,6 @@
 # Runtime and authoring limits
 
-The SDK is a bounded JavaScript subset inspired by Godot, with original Toymix helpers. There is no GDScript interpreter, editor, project importer, plug-in system or native engine. Exact signatures come from `api`; module-specific limitations remain in the included SDK documentation.
+The SDK is a bounded JavaScript subset inspired by Godot, with original Toymix helpers. The JavaScript SDK has no GDScript interpreter, editor, project importer, plug-in system or native engine. To publish a game from the Godot editor, read `$kit/scripts/mini-games/sdk-next/GODOT.md`. Exact signatures come from `api`; module-specific limitations remain in the included SDK documentation.
 
 | Resource | Limit |
 | --- | --- |

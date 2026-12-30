@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { compile, openWork, createProject, exportProject } from './project.mjs';
+import { compile, openWork, createProject, exportProject, isGodotProject } from './project.mjs';
 import { readPoster } from './poster.mjs';
 import { defaultPoster } from './poster-art.mjs';
 import { renderPreview } from './preview.mjs';
@@ -31,6 +31,7 @@ function main() {
   }
   const extension = {pack:'.pack',export:'.toymix.json',preview:'.html'}[action];
   assert(args[1].endsWith(extension), 'Output must end in ' + extension);
+  if (action === 'preview' && isGodotProject(input)) throw Error('Play a Godot toy in the Godot editor. The preview page has no Godot engine');
   const body = action === 'pack' ? built.game.data : action === 'export' ? exportProject(input, poster) : renderPreview(built,input.copy,values.language);
   writeFileSync(args[1],body,{flag:'wx',mode:0o600});
   print({...built.summary,output:resolve(args[1]),outputBytes:Buffer.byteLength(body)});

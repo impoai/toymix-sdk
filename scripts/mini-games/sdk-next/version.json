@@ -1,8 +1,9 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "sdk": "2.0",
   "host": "2.2",
   "hostRevision": 9,
   "minimumHostRevision": 7,
-  "publishPackBytes": 8388608
+  "publishPackBytes": 8388608,
+  "godot": "4.6"
 }

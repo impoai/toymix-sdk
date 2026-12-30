@@ -1,7 +1,7 @@
 'use strict';
 const {
   Node2D, Node3D, Vector3, Camera3D, Stage3D, MeshInstance3D, StandardMaterial3D,
-  InputEventScreenTouch, InputEventScreenDrag,
+  InputEventScreenTouch, InputEventScreenDrag, InputEventKey,
   BoxMesh, CylinderMesh, SphereMesh, DirectionalLight3D, Gesture2D, GLTFDocument, ResourceLoader, scene,
 } = require('../../sdk/2.0/godot');
 const words = require('./words.json');
@@ -52,7 +52,7 @@ function tokenOwner(collider) {
 class SignalGrove extends Node2D {
   _ready() {
     this.words=words[this.game.language] || words.en;
-    this.age=0; this.wave=0; this.taken=0; this.hint=0; this.loaded=[]; this.closed=false;
+    this.wave=0; this.taken=0; this.waitingForPlayer=false; this.delay=0; this.loaded=[]; this.closed=false;
     this.compare=wx.getLaunchOptionsSync?.()?.envVersion!=='release';
     this.compare_touches=new Map(); this.model_loading=false;
     this.stage=this.add_child(new Stage3D()); this.stage.ambient=.38; this.stage.shadow_extent=6;
@@ -79,7 +79,7 @@ class SignalGrove extends Node2D {
     this.targets=[];
     this.spawn();
     this.touch=new Gesture2D({threshold:6});
-    this.touch.dragged.connect((p,delta) => { if(!this.game.over) this.grove.rotation.y+=delta.x*.012; });
+    this.touch.dragged.connect((p,delta) => { if(!this.game.over && !this.waitingForPlayer) this.grove.rotation.y+=delta.x*.012; });
     this.touch.tapped.connect(p=>this.collect(p));
     this.touch.double_tapped.connect(p=>this.collect(p));
     const overlay=this.add_child(new Node2D()); overlay._draw=()=>this.overlay();
@@ -158,25 +158,39 @@ class SignalGrove extends Node2D {
     this.game.stage=this.wave+1;
   }
   collect(point) {
-    if(this.game.over || this.closed) return;
+    if(this.game.over || this.closed || this.waitingForPlayer) return;
     const node=tokenOwner(this.stage.pick(point)?.collider);
-    if(!node || node.taken) { this.hint=1.4; return; }
+    if(!node || node.taken) return;
     node.taken=true; node.hide(); this.taken++;
     this.game.gain(100,point.x,point.y,palette.amber);
     if(this.targets.every(t=>t.taken)) {
       if(this.wave===2) { this.game.finish(true); return; }
-      this.wave++; this.spawn();
+      this.delay=.32; this.waitingForPlayer=true;
     }
   }
+  nextWave() {
+    if(!this.waitingForPlayer || this.delay || this.game.over || this.closed) return;
+    this.waitingForPlayer=false;
+    this.wave++; this.spawn();
+  }
+  scoreSheet() { return {line:this.taken+' / 9'}; }
   _unhandled_input(event) {
     if(this.compare && this.compare_input(event)) return;
     if(event.position && event.pressed && event.position.y>408 && event.position.y<456 && event.position.x>236) {
       event.accept(); if(!this.game.over) this.game.finish(false); return;
     }
+    if(this.waitingForPlayer) {
+      if((event instanceof InputEventKey && event.is_pressed() && !event.echo && event.keycode==='Enter') ||
+         (event instanceof InputEventScreenTouch && event.pressed && !event.canceled &&
+          inside(event.position,{x:20,y:412,width:204,height:46}))) {
+        event.accept(); this.nextWave();
+      }
+      return;
+    }
     this.touch.handle_input(event);
   }
   _process(delta) {
-    this.age+=delta; this.hint=Math.max(0,this.hint-delta);
+    if(this.waitingForPlayer) { this.delay=Math.max(0,this.delay-delta); return; }
     for(const target of this.targets) if(target.model && !this.reduced_motion) target.model.update(delta);
   }
   _exit_tree() {
@@ -186,18 +200,23 @@ class SignalGrove extends Node2D {
   overlay() {
     const d=this.game.d;
     d.box(20,63,320,55,'#12353ae8',16);
-    d.text(this.words.find,180,82,15,palette.cream,292);
-    d.text(this.hint?this.words.hidden:this.words.drag,180,103,12,'#b8d8ce',292);
-    if(this.compare) this.draw_compare();
-    d.box(238,414,102,36,'#234e53',12); d.text(this.words.end,289,437,13,palette.cream,90);
-    for(let i=0;i<9;i++) d.ball(49+i*22,434,5,i<this.taken?palette.amber:'#45666b');
-    for(const target of this.targets) {
-      if(target.taken) continue;
-      const p=this.cam.unproject_position(target.global_position);
-      const owner=tokenOwner(this.stage.visible_object_at(p));
-      if(owner!==target) continue;
-      d.star(p.x,p.y-24,4,palette.cream,4);
+    d.text(this.words.find,180,81,15,palette.cream,292);
+    d.text(this.words.wave+' '+(this.wave+1)+' / 3',91,103,13,'#b8d8ce',116);
+    for(let i=0;i<9;i++) {
+      const x=173+i*15+Math.floor(i/3)*8, lit=i<this.taken;
+      if(lit) d.glow(x,103,13,'#ffbd5838');
+      d.box(x-3,96,6,14,'#cc9d61',2);
+      d.box(x-5,98,10,10,lit?palette.amber:'#45666b',4);
+      if(lit) d.oval(x-1,102,1.6,3,palette.cream);
     }
+    if(this.game.over) return;
+    if(this.compare) this.draw_compare();
+    d.box(238,412,102,46,'#234e53',14); d.text(this.words.end,289,435,13,palette.cream,90);
+    if(this.waitingForPlayer) {
+      d.box(20,416,204,46,'#513922',15);
+      d.box(20,412,204,46,palette.amber,15);
+      d.text(this.words.next,122,435,16,palette.ink,186);
+    } else d.text(this.taken+' / 9',115,435,18,palette.cream,188);
   }
   draw_compare() {
     const d=this.game.d;

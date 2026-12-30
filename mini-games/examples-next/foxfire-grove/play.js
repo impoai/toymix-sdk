@@ -23,7 +23,7 @@ const {
   FixedStepClock,
 } = require('../../sdk/1.4/godot');
 const { Defense, readRoute } = require('./defense');
-const { heroes, invaders, schedule } = require('./campaign');
+const { heroes, invaders } = require('./campaign');
 const { layout, hit, closest, target } = require('./layout');
 const { backdrop, drawHUD } = require('./hud');
 const field = require('./field'),
@@ -125,7 +125,7 @@ class Watch extends Node2D {
     this.effects = [];
     this.outTime = 0;
     this.zoom = 1;
-    this.orders = [];
+    this.results = false;
     this.counts = [];
     this.words = labels.en;
     this.rng = new RandomNumberGenerator(31);
@@ -145,7 +145,7 @@ class Watch extends Node2D {
     this.game.score = this.base;
     this.game.stage = index + 1;
     this.b = new Defense(index, api, (kind, src, amt) => this.event(kind, src, amt), tune);
-    this.updateOrders();
+    this.counts = this.b.counts;
   }
   _configure(config) {
     this.words = labels[config.language] ?? labels.en;
@@ -171,22 +171,6 @@ class Watch extends Node2D {
   get selected() {
     const p = this.b.pads[this.selection];
     return p?.unit ? p : null;
-  }
-  updateOrders() {
-    const b = this.b;
-    const seq = schedule(b.map, b.wave);
-    this.counts = b.counts;
-    this.orders = b.paths.map((path, i) => {
-      const previews = seq
-        .filter((s) => s.road === i)
-        .slice(0, 3)
-        .map((s) => s.kind);
-      if (b.index === 2) {
-        if (i === 1) return [];
-        return seq.slice(0, 2).map((s) => s.kind);
-      }
-      return previews.reverse();
-    });
   }
   say(text, left = 1.5) {
     this.msg = { text, left };
@@ -277,7 +261,7 @@ class Watch extends Node2D {
         this.session.audio.pause();
         tone('bell');
         this.resetChoice();
-        this.updateOrders();
+        this.counts = this.b.counts;
         this.announce(w.clear + '   +35');
         break;
       case 'clear':
@@ -344,7 +328,6 @@ class Watch extends Node2D {
     this.readyForInput = true;
     if (this.b.done || this.hold) {
       this.outTime += dt;
-      if (this.b.phase === 'final' && this.outTime >= 3.2) this.finish();
       return;
     }
     this.clock += dt;
@@ -396,11 +379,7 @@ class Watch extends Node2D {
     backdrop(this);
     field(this);
     drawHUD(this);
-    if (!this.leaving && (this.b.done || this.hold)) {
-      if (this.b.phase === 'final' && !this.slow)
-        c.globalAlpha = Math.max(0, Math.min(1, (3.2 - this.outTime) * 5));
-      outcome(this);
-    }
+    if (!this.leaving && (this.results || this.hold)) outcome(this);
     c.restore();
   }
   resetChoice(keepMessage = false) {
@@ -482,6 +461,13 @@ class Watch extends Node2D {
   keyAction(id, p = null) {
     const b = this.b;
     this.msg = null;
+    if (b.done && this.outTime < 0.32) return;
+    if (b.done && (id === 'results' || id === 'field')) {
+      this.results = id === 'results';
+      if (this.results) this.panel();
+      else this.outTime = 0;
+      return;
+    }
     if (id === 'end') {
       this.finish();
       return;
@@ -513,7 +499,9 @@ class Watch extends Node2D {
       if (!e.pressed || e.echo || e.canceled) return;
       this.sfx.touch();
       if (e.keycode === 'Space' || e.keycode === 'Enter') {
-        this.keyAction(this.b.done || this.hold ? 'resume' : 'action');
+        if (this.b.done && !this.results) this.keyAction('results');
+        else if (this.b.phase === 'final') this.keyAction('end');
+        else this.keyAction(this.b.done || this.hold ? 'resume' : 'action');
       } else if (e.keycode === 'KeyS') this.keyAction('speed');
       else if (e.keycode === 'KeyU') this.keyAction('upgrade');
       else if (/^Digit[1-4]$/.test(e.keycode) && !this.hold && !this.b.done) {

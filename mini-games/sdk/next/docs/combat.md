@@ -196,9 +196,12 @@ availability, retries, range endpoints, the strength grid, floating-point
 aliases, radius hits, spawned health and malformed input. Deterministic input
 fixtures provide reproducible cases; they do not measure human difficulty.
 
-- Play a first clear, a failure/retry, a mid-run close/resume and the final
-  automatic finish. Check that gifts and cleared scores restore only through
-  contiguous progress.
+- In Lantern Guard, clear the first watch, retry a failed watch and resume
+  after closing the toy mid-run. Check that only gifts and scores from
+  consecutive cleared watches are restored.
+- Clear the sixth watch. The courtyard should stay on screen. Open the ledger,
+  return to the courtyard, then reopen the ledger and choose Finish. Check that
+  repeated taps submit the score only once.
 - Hold move and aim/fire independently. Cancel, hide/resume and rotate without
   preserving stale input. Check charge warnings, Pulse feedback and sound
   preferences.

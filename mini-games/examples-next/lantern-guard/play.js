@@ -77,6 +77,8 @@ class LanternGuard extends Node2D {
     this.pulseButton.activated.connect(() => { this.castRequested = true; });
     this.startButton = this.add_child(new Button());
     this.startButton.pressed.connect(() => this.begin());
+    this.backButton = this.add_child(new Button());
+    this.backButton.pressed.connect(() => this.show('complete'));
     this.upgradePanel = this.add_child(new UpgradePanel());
     this.feedback = this.add_child(new HitFeedback2D({ reduced_motion: this.reduced_motion }));
     this.makeBattle();
@@ -97,7 +99,7 @@ class LanternGuard extends Node2D {
         this.feedback.trigger(new Vector2(p.x, p.y), { color: kind === 'hurt' ? '#fb967e' : '#ffe3a2', strength: 0.5 });
       }
       if (kind === 'clear') this.clearStage();
-      if (kind === 'lost') { this.screen = 'lost'; this.refreshUI(); }
+      if (kind === 'lost') this.show('lost');
     });
     this.healthBar.bind(this.battle.health);
     this.pulseButton.bind(this.battle.pulse);
@@ -113,7 +115,12 @@ class LanternGuard extends Node2D {
     this.progress.clear(this.battle.stage, this.battle.score);
     this.save();
     this.game.score = this.progress.score;
-    this.screen = this.progress.complete ? 'complete' : 'upgrade';
+    this.show(this.progress.complete ? 'complete' : 'cleared');
+  }
+  show(screen) {
+    if (this.result.finished || this.paused) return;
+    this.screen = screen;
+    this.game.audio?.pause();
     this.ending = 0;
     this.refreshUI();
   }
@@ -124,8 +131,12 @@ class LanternGuard extends Node2D {
     this.pulseButton.visible = fight;
     this.healthBar.visible = true;
     this.pulseButton.text = this.words.pulse;
-    this.startButton.text = this.screen === 'lost' ? this.words.retry : this.words.start;
-    this.startButton.visible = this.screen === 'ready' || this.screen === 'lost';
+    const action = { lost: 'retry', cleared: 'gift', complete: 'recap', results: 'finish', ready: 'start' }[this.screen];
+    this.startButton.visible = !!action;
+    if (action) this.startButton.text = this.words[action];
+    this.backButton.visible = this.screen === 'results';
+    this.backButton.text = this.words.back;
+    this.placeActions();
     this.upgradePanel.visible = this.screen === 'upgrade';
     if (this.screen === 'upgrade') {
       this.upgradePanel.set_options(['bright', 'quick', 'heart'].map((id) => ({ id, label: this.words[id], apply: () => {
@@ -139,8 +150,24 @@ class LanternGuard extends Node2D {
       this.get_tree().cancel();
     }
   }
+  placeActions() {
+    if (!this.area) return;
+    const { x, y, width, height } = this.area;
+    const pair = this.screen === 'results';
+    const size = pair ? Math.min(165, (width - 32) / 2) : Math.min(230, width - 40);
+    const center = x + width / 2;
+    const top = this.screen === 'ready' ? y + height * 0.64 : y + height - 69;
+    this.startButton.size = new Vector2(size, 50);
+    this.startButton.position = new Vector2(pair ? center + 5 : center - size / 2, top);
+    this.backButton.size = new Vector2(size, 50);
+    this.backButton.position = new Vector2(center - 5 - size, top);
+  }
   begin() {
     if (this.paused || this.result.finished) return;
+    if (this.screen !== 'ready' && this.ending < 0.32) return;
+    if (this.screen === 'results') return this.finish();
+    if (this.screen === 'complete') return this.show('results');
+    if (this.screen === 'cleared') return this.show('upgrade');
     if (this.screen === 'lost') this.makeBattle();
     if (this.screen !== 'ready') return;
     this.game.audio?.play();
@@ -161,9 +188,8 @@ class LanternGuard extends Node2D {
     this.healthBar.size = new Vector2(Math.min(128, area.width * 0.32), 12);
     this.pulseButton.size = new Vector2(Math.min(106, area.width * 0.28), 48);
     this.pulseButton.position = new Vector2(area.x + (area.width - this.pulseButton.size.x) / 2, area.y + area.height - 102);
-    this.startButton.size = new Vector2(Math.min(230, area.width - 40), 50);
-    this.startButton.position = new Vector2(area.x + (area.width - this.startButton.size.x) / 2, area.y + area.height * 0.64);
-    this.upgradePanel.position = new Vector2(area.x + (area.width - 246) / 2, area.y + area.height * 0.47);
+    this.placeActions();
+    this.upgradePanel.position = new Vector2(area.x + (area.width - 246) / 2, area.y + Math.min(area.height - 163, area.height * 0.47));
     this.upgradePanel.size = new Vector2(246, 156);
     this.clock.reset(); this.keys.clear();
   }
@@ -191,12 +217,10 @@ class LanternGuard extends Node2D {
     this.visualTime += dt;
     for (const effect of this.fx) effect.age += dt;
     this.fx = this.fx.filter((effect) => effect.age < (effect.kind === 'pulse' ? 0.55 : 0.32));
-    if (this.screen === 'complete') {
+    if (this.screen !== 'fight') {
       this.ending += dt;
-      if (this.ending >= 2.6) this.finish();
       return;
     }
-    if (this.screen !== 'fight') return;
     const axis = (minus, plus) => Number(this.keys.has(plus)) - Number(this.keys.has(minus));
     const moveKeys = { x: axis('KeyA', 'KeyD'), y: axis('KeyW', 'KeyS') };
     const aimKeys = { x: axis('ArrowLeft', 'ArrowRight'), y: axis('ArrowUp', 'ArrowDown') };

@@ -3,6 +3,7 @@ const { Node2D, DualJoystick2D, InputEventKey, scene } = require('../../sdk/1.3/
 const { RiverRun, readTuning, ROUND_SECONDS } = require('./model');
 const words = require('./words.json');
 exports.tuning = { acceleration: 800, drag: 5, current: 63 };
+exports.words = words;
 exports.bg = '#1d3639';
 exports.cover = (d) => d.tile('#1d3639', '#10282c', () => {
   d.poly([50, 15, 66, 72, 50, 88, 34, 72], '#e9d9b0');
@@ -38,8 +39,9 @@ class Threadwake extends Node2D {
     if (move.length() > 1) move = move.normalized();
     this.run.advance(delta, move, aim);
     this.game.score = this.run.score;
-    if (this.run.ended && !this.announced) { this.announced = true; this.controls.cancel(); this.game.finish(); }
+    if (this.run.ended && !this.announced) { this.announced = true; this.controls.cancel(); this.game.finish(this.run.collected >= 12); }
   }
+  scoreSheet() { return { line: this.run.collected + ' / 12    ·    ♥  ' + this.run.hearts }; }
   _draw() {
     const d = this.game.d, ctx = d.ctx, run = this.run;
     d.box(0, 0, 360, 480, '#1d3639');
@@ -78,7 +80,12 @@ class Threadwake extends Node2D {
     d.text(run.collected + ' / 12', 180, 354, 14, '#ebddbc');
     d.text(this.words.move, 69, 470, 11, '#c8d7bd');
     d.text(this.words.aim, 291, 470, 11, '#c8d7bd');
-    if (run.time < 6) d.text(this.words.keys, 180, 388, 10, '#b4c9b6');
+    d.line([92, 388, 268, 388], '#588481', 1);
+    for (let i = 0; i < 12; i++) {
+      const x = 97.5 + i * 15;
+      d.ball(x, 388, 5.5, i < run.collected ? '#ebd798' : '#3a6262');
+      if (i < run.collected) d.ball(x - 1.5, 386.5, 1.8, '#fff9dd');
+    }
   }
 }
 exports.create = scene(Threadwake);

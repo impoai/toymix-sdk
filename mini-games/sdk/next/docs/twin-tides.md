@@ -20,7 +20,7 @@ HTML for local play and use the same source for native-player checks.
 
 ## First action and complete round
 
-The first frame shows the skiff facing a lantern inside its gold light cone.
+The skiff starts with its beam facing east. The player sets its heading.
 The left mint control steers; the right gold control points the lamp. The first
 touch starts the standard arcade host and acts on the toy immediately. A white
 ring fills while a lantern is within 110 world units, unblocked by a reef and
@@ -51,9 +51,9 @@ level selection is stored. The host retains its usual best score only.
 | Input | Move | Aim | Pulse |
 | --- | --- | --- | --- |
 | Two fingers | Left stick | Right stick with its own captured finger | Center button |
-| One finger | Left stick, or tap/drag water to set a destination | Automatic nearest unblocked lantern | Center button after releasing the stick |
-| Keyboard | WASD | Arrow keys; release to return to automatic light | Space |
-| Mouse | Click intermediate destinations around reefs | Automatic light, or drag right stick while the boat follows the destination | Click center button |
+| One finger | Left stick, or tap/drag water to set a destination | Beam follows steering, then holds its angle at rest | Center button after releasing the stick |
+| Keyboard | WASD | Arrow keys take priority over steering | Space |
+| Mouse | Click a destination | Follow the heading or drag the right stick while the boat moves | Click center button |
 
 Manual aim does not change boat direction. Releasing one stick does not release
 the other. Water drags also claim only their own finger. A destination moves in

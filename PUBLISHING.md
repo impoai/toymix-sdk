@@ -34,6 +34,8 @@ A publication sends the exported project: every `.js` and `.json` source file, e
 
 `pull` returns the same project. A `.glb` model comes back as `.bin`. Toys made in the app before SDK projects have an earlier format; change them in the app. When the server has only a playable package and no source, it says `mini_game_source_missing`. Publish the original project again with `--toy u-ID` to make that work editable.
 
+A game made in the Godot editor is different: only the exported `game.pck` goes to the server. It has no source there, no `pull` and no Remix. See [GODOT.md](GODOT.md).
+
 ## The poster
 
 Every version has one still, upright picture. Toymix shows it in the lists before the toy loads. Put yours into the project as `poster.jpg` or `poster.png`, next to `play.js`:

@@ -22,6 +22,7 @@ const usage = `Toymix SDK ${version.version} (package profile 2.0; host ${versio
     A new project is public, and the result has its official link. An update keeps the work, who can play it and its Remix choice.
     Every upload includes the poster. A new poster.jpg alone also makes a new version.
     Remix lets other people make their own copy from your source, with credit. It is off until you allow it.
+    A game from the Godot editor is a folder with game.pck and toymix.json (SDK 2.3). Read GODOT.md. It has no Remix.
   status <project | u-ID>   what is only here, what is published, and what changed on the phone
   pull <u-ID> <new-directory>   the current source of your own work, including changes made on the phone
   ticket <u-ID>

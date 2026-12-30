@@ -17,6 +17,7 @@ const V = (x, y) => new Vector2(x, y),
   ink = '#183e49',
   gold = '#f7bd66';
 exports.bg = ink;
+exports.words = words;
 exports.night = true;
 exports.fps = 60;
 exports.cover = (d) =>
@@ -35,6 +36,8 @@ class Ferry extends Node2D {
     this.side = 0;
     this.steady = 0;
     this.deliveries = 0;
+    this.waitingForPlayer = false;
+    this.delay = 0;
     this.anchorL = V(120, 76);
     this.anchorR = V(240, 76);
     const world = PhysicsWorld2D.for_node(this);
@@ -76,8 +79,21 @@ class Ferry extends Node2D {
   steer(p) {
     return p.y > 421 && p.x < 258 ? (p.x < 131 ? -1 : 1) : p.x < 180 ? -1 : 1;
   }
+  scoreSheet() { return { line: this.deliveries + ' / 3' }; }
+  waitStep(dt) { this.delay = Math.max(0, this.delay - dt); }
   _unhandled_input(e) {
     if (this.game.over) return;
+    if (this.waitingForPlayer) {
+      if (this.delay || !e.pressed || e.canceled || e.echo) return;
+      const touch = e instanceof InputEventScreenTouch && e.world_position.y > 421 && e.world_position.y < 471;
+      if (touch && e.world_position.x > 266) { this.game.finish(false); return; }
+      if ((touch && e.world_position.x >= 14 && e.world_position.x <= 248) ||
+          (e instanceof InputEventKey && e.keycode === 'Enter')) {
+        this.waitingForPlayer = false;
+        this.load();
+      }
+      return;
+    }
     if (e instanceof InputEventScreenTouch) {
       if (e.pressed && e.world_position.y > 421 && e.world_position.x > 266) {
         this.game.finish(false);
@@ -99,6 +115,7 @@ class Ferry extends Node2D {
     }
   }
   _physics_process(dt) {
+    if (this.waitingForPlayer) { this.waitStep(dt); return; }
     if (!this.active || this.game.over) return;
     this.clock += dt;
     this.deck.apply_force(V(this.side * 1250, 0), V(0, -5));
@@ -116,11 +133,15 @@ class Ferry extends Node2D {
       this.steady = 0;
       this.deliveries++;
       this.game.gain(100, this.deck.position.x, this.deck.position.y - 30, cream);
-      if (this.deliveries === 3) {
-        this.game.finish(true);
+      this.hold = null;
+      this.side = 0;
+      if (this.deliveries === 3 || this.clock >= 75) {
+        this.game.finish(this.deliveries === 3);
         return;
       }
-      this.load();
+      this.waitingForPlayer = true;
+      this.delay = 0.32;
+      return;
     }
     if (this.crate.position.y > 437 || this.clock > 75) this.game.finish(false);
   }
@@ -150,7 +171,9 @@ class Ferry extends Node2D {
       right = this.deck.to_global(V(48, -4));
     d.line([this.anchorL.x, this.anchorL.y, left.x, left.y], cream, 2.6);
     d.line([this.anchorR.x, this.anchorR.y, right.x, right.y], cream, 2.6);
-    const tx = this.deliveries % 2 ? 88 : 272;
+    const dock = this.deliveries - (this.waitingForPlayer || this.deliveries === 3 ? 1 : 0);
+    const tx = dock % 2 ? 88 : 272;
+    d.glow(tx, 284, 44, '#ffc77644');
     d.ring(tx, 284, 23, gold, 3);
     d.star(tx, 284, 10, cream, 4);
     if (this.steady)
@@ -158,12 +181,24 @@ class Ferry extends Node2D {
     d.box(18, 17, 200, 36, '#163744b8', 12);
     d.text(this.w.title, 118, 35, 18, cream, 190);
     d.text(this.deliveries + ' / 3', 287, 35, 20, cream, 90);
-    d.box(12, 370, 336, 43, '#173b49d9', 13);
-    d.text(this.active ? this.w.brake : this.w.begin, 180, 391, 12, cream, 320);
-    d.box(14, 427, 112, 38, this.side < 0 ? gold : '#38636b', 13);
-    d.text('←', 70, 447, 25, cream, 90);
-    d.box(136, 427, 112, 38, this.side > 0 ? gold : '#38636b', 13);
-    d.text('→', 192, 447, 25, cream, 90);
+    if (this.active) {
+      for (let i = 0; i < 3; i++) {
+        const x = 138 + i * 42, done = i < this.deliveries;
+        d.box(x - 13, 379, 26, 26, done ? '#d9975a' : '#173b49', 6);
+        d.box(x - 10, 382, 20, 20, done ? gold : '#38636b', 5);
+        if (done) d.line([x - 6, 392, x - 1, 397, x + 6, 387], ink, 2.5);
+      }
+    } else d.text(this.w.begin, 180, 391, 13, cream, 320);
+    if (this.game.over) return;
+    if (this.waitingForPlayer) {
+      d.box(14, 425, 234, 44, gold, 14);
+      d.text(this.w.next, 131, 447, 16, ink, 206);
+    } else {
+      d.box(14, 425, 112, 44, this.side < 0 ? gold : '#38636b', 13);
+      d.text('←', 70, 447, 25, this.side < 0 ? ink : cream, 90);
+      d.box(136, 425, 112, 44, this.side > 0 ? gold : '#38636b', 13);
+      d.text('→', 192, 447, 25, this.side > 0 ? ink : cream, 90);
+    }
     d.box(268, 427, 78, 38, '#714f4a', 13);
     d.text(this.w.end, 307, 447, 13, cream, 70);
     if (this.active) d.text(Math.max(0, 75 - Math.floor(this.clock)) + 's', 180, 351, 14, cream, 80);

@@ -50,6 +50,12 @@ class GardenRound {
     this.started = true;
     this.target = { x: clamp(x, 35, 325), y: clamp(y, 104, 350) };
   }
+  advance() {
+    if (this.phase !== 'cleared' || this.transition < 0.32) return false;
+    this.gate++;
+    this.open();
+    return true;
+  }
   stop() { this.target = { ...this.lantern }; }
   moths() {
     return this.spec.moths.map(([x, y, radius, speed, phase]) => ({
@@ -63,7 +69,6 @@ class GardenRound {
     if (this.phase === 'finished' || this.phase === 'failed') return;
     if (this.phase === 'cleared') {
       this.transition += delta;
-      if (this.transition >= 1.4) { this.gate++; this.open(); }
       return;
     }
     if (!this.started) return;

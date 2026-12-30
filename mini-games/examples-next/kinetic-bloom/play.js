@@ -145,6 +145,7 @@ class Bloom extends Node2D {
     this.sweep = 0.24;
     if (gained) this.game.tone?.(720);
   }
+  scoreSheet() { return { line: '✿  ' + this.duel.score / 100 + '     ·     ♥  ' + this.duel.hearts }; }
   finish() {
     if (this.leaving) return;
     this.leaving = true; this.holds.clear(); this.keys.clear(); this.anim.stop();
@@ -168,7 +169,10 @@ class Bloom extends Node2D {
   _draw() {
     const d = this.game.d, time = this.duel.time;
     d.box(0, 0, 360, 480, d.gradient(0, 0, 0, 480, '#18384a', '#24564e'));
-    d.ball(284, 89, 45, '#d9d6a7'); d.ball(268, 77, 42, '#193b4b');
+    const phase = time < 12 ? 0 : time < 27 ? 1 : 2;
+    d.glow(284, 98, 72, '#fff6ce32');
+    d.ball(284, 98, 40, '#d9d6a7');
+    if (phase < 2) d.ball(270 - phase * 21, 88, 38, '#193b4b');
     for (let i = 0; i < 23; i++) d.ball((i * 83 + 17) % 360, 30 + (i * 53) % 190, i % 3 ? 1 : 1.7, '#bdd5c3');
     for (let i = 0; i < 9; i++) {
       const x = i * 57 - 50, y = 248 + Math.sin(i * 2) * 24;
@@ -193,7 +197,13 @@ class Bloom extends Node2D {
         d.ball(x + Math.cos(a) * 13, y + Math.sin(a) * 13, 9, enemy.hit ? cream : enemy.armor > 1 ? '#bd9abd' : '#e4ac76');
       }
       d.ball(x, y, 12, ink); d.ball(x - 4, y - 1, 2.5, mint); d.ball(x + 4, y - 1, 2.5, mint);
-      if (enemy.armor > 1) d.ring(x, y, 23, '#d6a6cc', 2);
+      if (enemy.armor > 1 || enemy.hit > 0) {
+        const split = enemy.armor === 1;
+        for (let i = 0; i < 5; i++) {
+          const a = i * Math.PI * 0.4;
+          d.ring(x, y, split ? 27 : 23, split ? '#fff8e2' : '#d6a6cc', split ? 1 : 3, a + 0.07, a + (split ? 0.68 : 1.13));
+        }
+      }
     }
     for (const effect of this.duel.effects) for (let i = 0; i < 7; i++) {
       const a = i * Math.PI * 2 / 7, r = 12 + effect.age * 67;
@@ -207,8 +217,9 @@ class Bloom extends Node2D {
     d.text(this.words.title, 26, 30, 19, cream, 244, 'left');
     d.text(String(Math.ceil(45 - time)), 332, 30, 19, '#ffffff', 48, 'right');
     for (let i = 0; i < 3; i++) d.ball(31 + i * 18, 61, 5.5, i < this.duel.hearts ? coral : '#43686a');
-    d.text(this.words.phase[time < 12 ? 0 : time < 27 ? 1 : 2], 180, 90, 13, '#c5d5b9', 220);
-    d.text(this.duel.started ? this.words.combo : this.words.hint, 180, 139, 14, cream, 320);
+    d.text(this.words.phase[phase], 108, 108, 16, '#c5d5b9', 148);
+    d.text('✿  ' + this.duel.score / 100, 108, 139, 20, cream, 148);
+    if (this.game.over) return;
     for (const { x, glyph } of [{ x: 57, glyph: '←' }, { x: 151, glyph: '→' }]) {
       d.box(x - 37, 390, 74, 62, '#102f39', 21); d.box(x - 35, 387, 70, 60, '#2d6864', 19);
       d.text(glyph, x, 416, 27, cream);

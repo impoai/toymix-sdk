@@ -30,10 +30,6 @@ class Garden extends Node2D {
     this.game.finish = (won = false) => {
       if (this.submitted) return;
       this.submitted = true; this.save();
-      this.pool.dispose(); this.world.dispose(); this.lighting.dispose();
-      this.world.draw_source = null;
-      this.world._draw = () => art.world(this.ctx, this.round, this.reduced_motion);
-      this.lighting.hide();
       this._original_finish.call(this.game, won);
     };
     this.world = this.add_child(new MaterialCanvas2D(wx, { width: 360, height: 480, max_pixels: 360 * 480 }));
@@ -91,6 +87,7 @@ class Garden extends Node2D {
     });
     this.pool.update(dt, this.reduced_motion);
     this.sync();
+    if (phase === 'cleared') return;
     this.save_clock += dt;
     if (this.save_clock >= 1 || gate !== this.round.gate || phase !== this.round.phase) { this.save_clock = 0; this.save(); }
     if (this.round.phase === 'finished' || this.round.phase === 'failed') {
@@ -101,8 +98,20 @@ class Garden extends Node2D {
     this.effect = (this.effect + 1) % effects.length;
     this.world.material = new CanvasMaterial2D(effects[this.effect], { amount: this.effect === 1 || this.effect === 2 ? 0.32 : 0.55, radius: 3, color: '#ffe5a4' });
   }
+  get waitingForPlayer() { return this.round.phase === 'cleared'; }
+  scoreSheet() { return { line: this.words.gate + '  ' + this.round.clears.length + ' / 6' }; }
   _unhandled_input(event) {
     if (this.submitted) return;
+    if (this.waitingForPlayer) {
+      const p = event.position;
+      if ((event instanceof InputEventKey && event.is_pressed() && !event.echo && event.keycode === 'Enter') ||
+          (event instanceof InputEventScreenTouch && event.pressed && !event.canceled &&
+           p.x >= 52 && p.x <= 308 && p.y >= 395 && p.y <= 443)) {
+        event.accept();
+        if (this.round.advance()) { this.pointer = null; this.sync(); this.save(); }
+      }
+      return;
+    }
     if (event instanceof InputEventKey && event.is_pressed() && !event.echo) {
       if (event.keycode === 'KeyE' || event.keycode === 'e') this.change_effect();
       const steps = { ArrowLeft: [-28, 0], ArrowRight: [28, 0], ArrowUp: [0, -28], ArrowDown: [0, 28] };

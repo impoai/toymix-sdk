@@ -23,9 +23,10 @@ function resize() {
   const safe = info.safeArea || { left: 0, top: 0, right: w, bottom: h };
   const width = Math.max(1, safe.right - safe.left),
     height = Math.max(1, safe.bottom - safe.top);
-  const wide = width / height > 1.18,
-    units = wide ? 760 : 384;
-  const z = Math.min(width / units, height / (wide ? 420 : 704));
+  const wide = width / height > 1.18;
+  const z = wide ? Math.min(width / 760, height / 420) : Math.min(width / 384, height / 704);
+  const span = wide ? 760 : Math.max(384, Math.min(512, width / z));
+  const units = wide || scene.fluidWidth || game.fluidWidth ? span : 384;
   const ratio = Math.min(2, info.pixelRatio || 1, 1920 / Math.max(w, h));
   const v = wide ? 420 : Math.min(795, height / z);
   viewport = {
@@ -35,6 +36,7 @@ function resize() {
     w,
     h,
     width: units,
+    margin: (span - units) / 2,
     height: v,
     x: safe.left + (width - units * z) / 2,
     y: safe.top + (height - v * z) / 2,

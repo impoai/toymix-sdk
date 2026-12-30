@@ -96,6 +96,52 @@ reward.launch(new Vector2(100, 200), new Vector2(180, 40), {count: 5});
 
 `CameraShake` applies deterministic sine offsets. It removes its prior contribution before adding the next, preserves external offset changes and restores the camera on reset/dispose. It never draws from gameplay RNG. Use one shake controller per camera. `HitFeedback2D` draws bounded expanding rings and rays; reduced motion retains a stationary marker. `RewardFly2D` animates bounded original quadratic arcs; reduced motion displays a stationary target marker. Neither changes score or calls a delayed gameplay callback. Award points immediately in rules. Nodes advance themselves when attached to a tree; unattached nodes may be manually advanced. Do not do both. Tree exit clears markers and resets linked hit stop/shake; explicit `dispose` or `free` also cleans unattached nodes.
 
+## Optional haptics
+
+Any toy can request a short pulse after a confirmed action. This is a Runtime
+API. It requires no camera, motion input, extra permission or SDK class.
+Draw the visible cue first and keep the outcome independent of the device.
+
+```js
+function caught(wx, enabled) {
+  if (!enabled) return;
+  try {
+    if (wx.canIUse?.('vibrateShort')) wx.vibrateShort({ type: 'medium', complete() {} });
+  } catch {}
+}
+```
+
+Choose `light`, `medium` (default) or `heavy`. For a rare longer signal, use
+`wx.canIUse?.('vibrateLong')` and `wx.vibrateLong({ complete() {} })` instead.
+The existing callback and Promise forms remain available. In a Godot project,
+the host bridge offers `JavaScriptBridge.get_interface("toymix").vibrate("light")`.
+It accepts the three short strengths and, on updated hosts, `"long"`.
+
+Send once on the transition into a confirmed hit. Re-arm on release or a new
+target. Never send on every frame of a held input. Respect the toy's feedback
+switch and skip requests while paused or hidden. The host may drop requests
+within 100 ms of a short pulse, within 600 ms of a long one, or beyond six in
+two seconds. A successful call only means the interface accepted the request.
+Hardware, settings and browser support vary. Do not queue missed pulses.
+
+### Optional camera border for first-party face actions
+
+For an already authorized `wx.createFaceMotion` session only, call
+`handle?.hit?.()` with no arguments when a fresh camera action matches its
+target and the toy applies the action. The border and the haptic request
+are independent. Touch, invalid input, missed targets and a held posture
+must never mark a camera hit. Disarm on tracking loss, a stale sample or
+a session change. Keep visual feedback if either method is missing.
+
+The host owns all imagery. The player can move the square to either upper
+corner. Reserve both corners while capture is active. In logical safe-area
+units, the square has side `min(88, 0.22 * width, 0.18 * height)`, side inset
+8 and top inset `min(56, 0.16 * height)`. Leave 4 more units for its border.
+Keep controls aligned with the same transform used to draw the scene.
+The first-party arcade adapter applies this layout for face action packs
+that include `parts/face-feedback.js` and set `game.facePreview` for a live
+handle with a `hit` method. Clear the flag and destroy the handle on exit.
+
 ## Pulse Orchard
 
 The `mini-games/examples-next/pulse-orchard/` arcade example targets SDK 1.4/runtime 5. It uses original procedural WAV samples and two looping 2.5-second music chunks. Pear and plum hits pan left/right. Its music and fruit buses demonstrate filtering, compression and a short rhythmic delay. `scripts/mini-games/sdk-next/orchard-assets.py` is the original asset recipe; it is an author-only file and is not shipped in a game pack.

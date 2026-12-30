@@ -37,7 +37,7 @@ let g,
   last = 0,
   acc = 0,
   pointer = null;
-let dx, dy, z, ratio, w, h, wide, infoX, infoY, buttonX, buttonY, lines, hintSize;
+let compact, dx, dy, z, ratio, w, h, wide, infoX, infoY, buttonX, buttonY, lines, hintSize;
 const light = '#fbf7ec';
 function reset() {
   audio.reset();
@@ -70,19 +70,22 @@ function resize() {
   const top = safe.top,
     height = Math.max(200, safe.bottom - top),
     width = Math.max(200, safe.right - safe.left);
-  z = wide ? Math.min(width / 608, height / 480) : Math.min(width / 360, height / 698);
-  dx = safe.left + (width - z * (wide ? 608 : 360)) / 2;
-  dy = top + (height - 480 * z) / 2;
-  infoX = wide ? 484 : 180;
-  infoY = wide ? 260 : 516;
+  compact = !wide && game.compactHud && height < width * 698 / 360;
+  infoX = wide ? 484 : compact ? 123 : 180;
+  infoY = wide ? 260 : compact ? 514 : 516;
   buttonX = wide ? 400 : 29;
-  buttonY = wide ? 44 : -40;
-  const limit = wide ? 206 : 328;
-  hintSize = 16;
+  buttonY = wide ? 44 : compact ? -24 : -40;
+  const limit = wide ? 206 : compact ? 232 : 328;
+  hintSize = compact ? 13 : 16;
   lines = wrap(config.hint, hintSize, limit);
   while (lines.length > (wide ? 6 : 2) && hintSize > 12) {
     lines = wrap(config.hint, --hintSize, limit);
   }
+  const overrun = compact ? Math.max(0, lines.length - 2) * (hintSize + 4) : 0;
+  if (compact) infoY += overrun / 2;
+  z = wide ? Math.min(width / 608, height / 480) : Math.min(width / 360, height / (compact ? 578 + overrun : 698));
+  dx = safe.left + (width - z * (wide ? 608 : 360)) / 2;
+  dy = top + (height - (480 + overrun) * z) / 2;
   for (helpSize = 16; helpSize >= 12; helpSize--) {
     helpRows = (g.words?.rules || []).map((line) => wrap(line, helpSize, 263));
     if (helpRows.reduce((n, rows) => n + rows.length * (helpSize + 5) + 13, 0) <= 300) break;
@@ -93,7 +96,7 @@ function resize() {
 }
 function hud() {
   const x = wide ? 389 : 62,
-    y = wide ? 145 : -40;
+    y = wide ? 145 : buttonY;
   const fg = game.night ? cream : ink;
   text(g.score, x, y, 30 + g.bump * 36, fg, 89, 'left');
   if (game.lives)
@@ -126,7 +129,8 @@ function hud() {
     text('?', hx, buttonY, 23, light);
   }
 
-  text(config.title, wide ? 484 : 180, wide ? 98 : -83, 19, fg, wide ? 205 : 228);
+  if (compact) text(config.title, infoX, 490, 15, fg, 232);
+  else text(config.title, wide ? 484 : 180, wide ? 98 : -83, 19, fg, wide ? 205 : 228);
   lines.forEach((label, i) =>
     text(
       label.trim(),
@@ -134,12 +138,15 @@ function hud() {
       infoY + (i - (lines.length - 1) * 0.5) * (hintSize + 4),
       hintSize,
       fg,
-      wide ? 210 : 338,
+      wide ? 210 : compact ? 232 : 338,
       'center',
       600,
     ),
   );
-  if (phase === 'ready') {
+  if (phase === 'ready' && compact) {
+    box(248, 484, 106, 42, game.night ? cream : ink, 19);
+    text(words[9], 301, 505, 16, game.night ? ink : cream, 96);
+  } else if (phase === 'ready') {
     const y = wide ? 393 : 563;
     box(infoX - 85, y - 19, 170, 38, game.night ? cream : ink, 19);
     text(words[9], infoX, y, 16, game.night ? ink : cream, 148);
@@ -316,7 +323,9 @@ function tapControl(x, y) {
     pause();
     return true;
   }
-  if (phase === 'ready' && Math.abs(x - infoX) < 92 && Math.abs(y - (wide ? 393 : 563)) < 26) {
+  if (phase === 'ready' && (compact
+    ? Math.abs(x - 301) <= 53 && Math.abs(y - 505) <= 21
+    : Math.abs(x - infoX) < 92 && Math.abs(y - (wide ? 393 : 563)) < 26)) {
     play();
     return true;
   }

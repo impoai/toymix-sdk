@@ -1,7 +1,7 @@
 import type { buildSDKPreview, MusicProfile } from '../../../mini-games/build.mjs';
 export interface SDKProject {
   id: string;
-  sdk: '1.3' | '1.4' | '1.5' | '2.0';
+  sdk: '1.3' | '1.4' | '1.5' | '2.0' | '2.3';
   minRuntime: number;
   layout?: 'arcade' | 'table';
   copy: Record<string, [string, string]>;

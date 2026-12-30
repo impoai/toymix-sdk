@@ -23,6 +23,10 @@ const player = metadata ? require('./player')({
   finish,
   invalidate() { dirty = true; },
 }) : null;
+const arcade = metadata?.layout?.hud === 'arcade';
+const framed = !!player && (game.playerLayout || arcade);
+const accent = metadata?.layout?.accent || '#ffd58a';
+let startButton = null;
 let best = 0,
   beforePause = 'ready',
   returnTo,
@@ -89,45 +93,147 @@ function resize() {
   z = wide ? Math.min(width / 608, height / 480) : Math.min(width / 360, height / 698);
   dx = safe.left + (width - z * (wide ? 608 : 360)) / 2;
   dy = top + (height - 480 * z) / 2;
-  if (player && game.playerLayout) {
+  if (framed) {
     const content = wide
       ? { x: safe.left + 60, y: top, width: width - 120, height }
       : player.bounds.content;
-    z = Math.min(content.width / 360, content.height / 480);
+    const start = arcade && metadata.layout.start;
+    const rail = Math.min(102, Math.max(60, width * 0.177));
+    const inline = !wide && start && width >= 300 && content.height - content.width * 480 / 360 < 60;
+    const footer = !wide && start && !inline && content.height >= 390 ? 60 : 0;
+    z = Math.min((wide ? width - rail * 2 : content.width) / 360, (content.height - footer) / 480);
     dx = content.x + (content.width - 360 * z) / 2;
-    dy = content.y + (content.height - 480 * z) / 2;
+    dy = content.y + (content.height - footer - 480 * z) / 2;
+    startButton = null;
+    if (start && wide) {
+      const space = safe.right - dx - 360 * z;
+      startButton = { x: safe.right - space / 2, y: top + height * 0.64, width: Math.min(198, space - 14) };
+    } else if (inline) {
+      startButton = { x: safe.right - 84, y: top + 30, width: 48, inline: true };
+    } else if (footer) {
+      startButton = { x: dx + 180 * z, y: dy + 480 * z + Math.min(42, (safe.bottom - dy - 480 * z) / 2), width: 180 };
+    }
   }
   infoX = wide ? 484 : 180;
   infoY = wide ? 260 : 516;
   buttonX = wide ? 400 : 29;
   buttonY = wide ? 44 : -40;
-  const limit = wide ? 206 : 328;
-  hintSize = 16;
-  lines = wrap(config.hint, hintSize, limit);
-  while (lines.length > (wide ? 6 : 2) && hintSize > 12) {
-    lines = wrap(config.hint, --hintSize, limit);
-  }
-  for (helpSize = 16; helpSize >= 12; helpSize--) {
-    helpRows = (g.words?.rules || []).map((line) => wrap(line, helpSize, 263));
-    if (helpRows.reduce((n, rows) => n + rows.length * (helpSize + 5) + 13, 0) <= 300) break;
+  if (!framed) {
+    const limit = wide ? 206 : 328;
+    hintSize = 16;
+    lines = wrap(config.hint, hintSize, limit);
+    while (lines.length > (wide ? 6 : 2) && hintSize > 12) {
+      lines = wrap(config.hint, --hintSize, limit);
+    }
+    for (helpSize = 16; helpSize >= 12; helpSize--) {
+      helpRows = (g.words?.rules || []).map((line) => wrap(line, helpSize, 263));
+      if (helpRows.reduce((n, rows) => n + rows.length * (helpSize + 5) + 13, 0) <= 300) break;
+    }
   }
   if (pointer !== null) g.scene.cancel?.();
   pointer = null;
   dirty = true;
 }
-function hud() {
-  if (player && game.playerLayout) {
-    const b = player.bounds.menu, safe = player.bounds.safe;
-    const x = wide ? safe.left + (dx - safe.left) / 2 : w / 2;
-    const y = wide ? safe.top + 88 : b.y + 12;
-    const width = wide ? Math.max(80, dx - safe.left - 20) : Math.max(80, w - 130);
-    ctx.save();
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    text(config.title, x, y, 15, cream, width);
-    text(g.score, x, y + 22, 18, gold, width);
-    ctx.restore();
-    return;
+function scoreLine(x, y, width) {
+  const hasLives = arcade && game.lives > 0;
+  const hasClock = arcade && game.time > 0;
+  const note = arcade && g.bar ? String(g.bar) : '';
+  const stats = Number(hasLives) + Number(hasClock) + Number(!!note);
+  const gap = Math.min(18, width * 0.05);
+  const scale = Math.min(1, width / (84 + stats * (62 + gap)));
+  const value = String(g.score);
+  const sw = Math.min(112, Math.max(24, value.length * 12));
+  const heartCount = hasLives && game.lives <= 4 ? game.lives : 0;
+  const hearts = hasLives ? (heartCount ? heartCount * 16 : 39) : 0;
+  const left = hasClock ? 49 : 0;
+  const label = note ? Math.min(84, Math.max(44, note.length * 10)) : 0;
+  const span = 20 + sw + hearts + left + label + stats * gap;
+  const zoom = Math.min(scale, width / span);
+  d.at(x, y, zoom, 0, () => {
+    let at = -span / 2;
+    star(at + 8, 0, 8.5, accent);
+    star(at + 7, -1.5, 3.6, '#fff9de', 4);
+    text(value, at + 20 + sw / 2, 0, 20, '#fffaf0', sw, 'center', 800);
+    at += 20 + sw + gap;
+    if (hasLives) {
+      for (let i = 0; i < (heartCount || 1); i++) {
+        const cx = at + i * 16 + 8;
+        const c = i < g.lives ? '#ff807c' : '#596475';
+        ball(cx - 2.8, -1.7, 3.65, c);
+        ball(cx + 2.8, -1.7, 3.65, c);
+        poly([cx - 6.3, -0.4, cx + 6.3, -0.4, cx, 6.1], c);
+        if (i < g.lives) ball(cx - 3, -3, 1.2, '#ffcebb');
+      }
+      if (!heartCount) text(g.lives, at + 28, 0, 15, cream, 20);
+      at += hearts + gap;
+    }
+    if (hasClock) {
+      const secs = Math.max(0, Math.ceil(g.remaining));
+      const c = secs <= 5 ? '#ff9483' : accent;
+      ring(at + 8, 0, 7.5, '#596475', 2);
+      if (g.remaining > 0) ring(at + 8, 0, 7.5, c, 2.5, -Math.PI / 2, Math.PI * 2 * Math.min(1, g.remaining / game.time) - Math.PI / 2);
+      text(secs, at + 33, 0, 17, c, 30);
+      at += left + gap;
+    }
+    if (note) text(note, at + label / 2, 0, 16, accent, label);
+  });
+}
+function stageHud() {
+  const { safe } = player.bounds;
+  const side = dx - safe.left;
+  const reserve = phase === 'ready' && startButton?.inline ? 56 : 0;
+  const width = Math.max(48, wide ? Math.min(196, side - 12) : Math.min(430, safe.right - safe.left - 120) - reserve);
+  const cx = wide ? safe.left + side / 2 : (safe.left + safe.right - reserve) / 2;
+  const cy = wide ? safe.top + 94 : safe.top + 30;
+  const narrow = wide && width < 122;
+  const stats = arcade ? Number(!!game.lives) + Number(!!game.time) + Number(!!g.bar) : 0;
+  const height = narrow ? 68 + stats * 21 : 48;
+  const x = cx - width / 2, y = narrow ? safe.top + 59 : cy - height / 2;
+  ctx.save();
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  box(x, y + 2, width, height, '#080e1d50', 20);
+  box(x, y, width, height, d.gradient(x, y, x, y + height, '#303c54', '#182236'), 20);
+  line([x + 20, y + 1, x + width - 20, y + 1], '#ffffff40', 1);
+  if (narrow) {
+    const rows = wrap(config.title, 13, width - 11);
+    const two = rows.length > 1;
+    text(rows[0].trim(), cx, y + (two ? 14 : 21), 13, '#fff8e9', width - 9);
+    if (two) text(rows.slice(1).join('').trim(), cx, y + 29, 13, '#fff8e9', width - 9);
+    text(g.score, cx, y + 50, 19, accent, width - 8);
+    let row = y + 72;
+    if (arcade && game.lives) {
+      ball(cx - 9, row - 2, 3.6, '#ff807c');
+      ball(cx - 4, row - 2, 3.6, '#ff807c');
+      poly([cx - 12, row - 1, cx, row - 1, cx - 6, row + 5], '#ff807c');
+      text(g.lives, cx + 8, row, 14, cream, 16);
+      row += 21;
+    }
+    if (arcade && game.time) {
+      const secs = Math.max(0, Math.ceil(g.remaining));
+      ring(cx - 13, row, 6, accent, 2);
+      text(secs, cx + 8, row, 14, secs <= 5 ? '#ff9483' : cream, width - 25);
+      row += 21;
+    }
+    if (arcade && g.bar) text(g.bar, cx, row, 13, cream, width - 9);
+  } else {
+    text(config.title, cx, cy - 10, 14, '#e2ebfa', width - 24, 'center', 600);
+    scoreLine(cx, cy + 10, width - 20);
   }
+  if (startButton && phase === 'ready') {
+    const { x, y, width: span } = startButton;
+    box(x - span / 2, y - 20, span, 44, '#10192d66', 22);
+    box(x - span / 2, y - 22, span, 44, '#202b3f', 22);
+    if (span >= 120) {
+      poly([x - span / 2 + 20, y - 7, x - span / 2 + 31, y, x - span / 2 + 20, y + 7], accent);
+      text(words[9], x + 10, y, 16, cream, span - 54);
+    } else {
+      poly([x - 5, y - 9, x + 9, y, x - 5, y + 9], accent);
+    }
+  }
+  ctx.restore();
+}
+function hud() {
+  if (framed) return stageHud();
   const x = wide ? 389 : 62,
     y = wide ? 145 : -40;
   const fg = game.night ? cream : ink;
@@ -232,6 +338,10 @@ function overlay() {
 function draw() {
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   box(0, 0, w, h, game.bg);
+  if (framed) {
+    box(0, 0, w, h, d.gradient(0, 0, 0, h, '#101a3215', '#101a3200', '#101a322d'));
+    box(dx - 1.5, dy - 1.5, 360 * z + 3, 480 * z + 5, '#111b3638', 2);
+  }
   ctx.translate(dx, dy);
   ctx.scale(z, z);
   ctx.save();
@@ -282,6 +392,7 @@ function advance(ms) {
 function finish() {
   if (phase === 'done') return;
   phase = 'done';
+  if (arcade && g.top > g.score) g.score = g.top;
   g.finish(g.win);
   g.discard?.(g.win);
   g.scene.cancel?.();
@@ -312,7 +423,13 @@ function pause() {
 }
 function tapControl(x, y) {
   if (phase === 'done') return true;
-  if (player) return false;
+  if (player) {
+    if (phase === 'ready' && startButton && Math.abs(x * z + dx - startButton.x) <= startButton.width / 2 && Math.abs(y * z + dy - startButton.y) <= 22) {
+      play();
+      return true;
+    }
+    return false;
+  }
   if (phase === 'help') {
     if (Math.abs(x - 180) < 117 && Math.abs(y - 420) < 27) phase = returnTo;
     return true;
@@ -384,7 +501,16 @@ function touch(kind, e) {
   }
 }
 function keyboard(kind, e) {
-  if (!game.keys || e.repeat) return;
+  if (e.repeat || player?.blocked) return;
+  if (framed && kind === 'down') {
+    if (phase === 'ready' && startButton && (e.key === 'Enter' || e.key === ' ')) { play(); return; }
+    if (phase === 'play' && (e.key === 'Enter' || e.key === 'Backspace')) {
+      g.scene.key?.(e.key, true, false);
+      dirty = true;
+      return;
+    }
+  }
+  if (!game.keys) return;
   if (kind === 'down' && phase !== 'ready' && phase !== 'play') return;
   const key = e.key.toLowerCase();
   const index = game.keys.indexOf(key);

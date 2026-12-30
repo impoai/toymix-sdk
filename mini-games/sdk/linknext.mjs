@@ -88,7 +88,8 @@ export function linkSDKNext(files, { sdk, minRuntime, layout, id }) {
   assert(!unknown.size, 'Unknown SDK ' + sdk + ' exports: ' + [...unknown].join(', '));
   const manifest = { ...JSON.parse(files['game.json']), requiresSDK: sdk, sdkModules: [...sources.keys()].sort(), assets: assetManifest(files) };
   const score = routeScore(files, layout, id);
-  const host = adaptInput(score.entry, layout);
+  const frameForFace = !!manifest.faceMotion && !!files['face-feedback.js'];
+  const host = adaptInput(score.entry, layout, frameForFace);
   bindings.push('module.exports = { ' + [...names].join(', ') + ' };');
   for (const [name, source] of sources) files['toyNext/' + name + '.js'] = Buffer.from(source);
   if (sources.has('random')) files['licenses/pcg.json'] = Buffer.from(JSON.stringify({

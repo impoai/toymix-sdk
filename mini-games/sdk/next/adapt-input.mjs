@@ -146,7 +146,27 @@ const sdkWarning = sdkBackground === null || typeof game.night === 'boolean' || 
 const sdkScore = sdkBackground === null || sdkContrast(gold) >= 4.5 ? gold : sdkForeground;
 `;
 
-export function adaptInput(source, layout) {
+function withFaceFrame(source) {
+  source = replaceOnce(source, 'function resize() {', `
+const { previewFrame } = require('./face-feedback');
+let normalFrame, cameraFrame;
+function resize() {`);
+  source = replaceOnce(source, '  infoX = wide ? 484 : 180;', `  normalFrame = { dx, dy, z };
+  cameraFrame = previewFrame(player.bounds.safe, wide, normalFrame);
+  infoX = wide ? 484 : 180;`);
+  source = replaceOnce(source, 'function draw() {', `function draw() {
+  ({ dx, dy, z } = g.facePreview ? cameraFrame : normalFrame);`);
+  source = replaceOnce(source, '  const side = dx - safe.left;', `  const side = dx - safe.left;
+  const frame = g.facePreview ? cameraFrame : null;`);
+  source = replaceOnce(source, 'Math.min(430, safe.right - safe.left - 120)',
+    'Math.min(frame?.hudWidth ?? 430, 430, safe.right - safe.left - 120)');
+  source = replaceOnce(source, 'const cy = wide ? safe.top + 94 : safe.top + 30;',
+    'const cy = frame ? frame.hudTop + 24 : wide ? safe.top + 94 : safe.top + 30;');
+  return replaceOnce(source, 'y = narrow ? safe.top + 59 : cy - height / 2;',
+    'y = frame ? frame.hudTop : narrow ? safe.top + 59 : cy - height / 2;');
+}
+
+export function adaptInput(source, layout, frameForFace = false) {
   if (typeof source !== 'string' || !['arcade', 'table'].includes(layout))
     throw TypeError('Expected an arcade or local table host source');
   const inputBlock = layout === 'table' ? 'function touch(kind, event) {' : 'function input(kind, id, x, y) {';
@@ -211,6 +231,7 @@ wx.onKeyDown?.(event => sdkKey(event, true));
 wx.onKeyUp?.(event => sdkKey(event, false));
 `;
   } else {
+    if (frameForFace) source = withFaceFrame(source);
     source = replaceOnce(source, '  resume() {', '  resume() {');
     source = replaceOnce(source, 'let metadata;', lifecycle(layout) + '\nlet metadata;');
     source = replaceOnce(source, `  resume() {
@@ -311,6 +332,11 @@ function keyboard(kind, event) {
   last = 0;
 });`, 'wx.onShow(sdkShow);');
     source = replaceOnce(source, "const light = '#fbf7ec';", "const light = '#fbf7ec';\n" + contrast);
+    source = replaceOnce(source, '    const { x, y, width: span } = startButton;', `    const { x, y, width: span } = startButton;
+    sdkStartRect = {
+      left: (x - span / 2 - dx) / z, top: (y - 22 - dy) / z,
+      right: (x + span / 2 - dx) / z, bottom: (y + 22 - dy) / z, scene: g.scene,
+    };`);
     source = replaceOnce(source, 'function hud() {', 'function hud() {\n  sdkStartRect = null;');
     source = replaceOnce(source, `  if (phase === 'ready') {
     const y = wide ? 393 : 563;
@@ -328,8 +354,6 @@ function keyboard(kind, event) {
       ["170, 38, game.night ? cream : ink, 19)", "170, 38, sdkForeground, 19)"],
       ['16, game.night ? ink : cream, 148)', '16, sdkNight ? ink : cream, 148)'],
       ['22, secs <= 5 ? red : fg)', '22, secs <= 5 ? sdkWarning : fg)'],
-      ['text(config.title, x, y, 15, cream, width);', 'text(config.title, x, y, 15, sdkTitle, width);'],
-      ['text(g.score, x, y + 22, 18, gold, width);', 'text(g.score, x, y + 22, 18, sdkScore, width);'],
     ]) source = replaceOnce(source, before, after);
   }
   return source;

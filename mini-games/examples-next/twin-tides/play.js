@@ -159,11 +159,12 @@ class TwinTides extends Node2D {
       this.game.finish(this.model.outcome === 'saved');
     }
   }
+  scoreSheet() { return { line: this.words.lanterns + '  ' + this.model.rescued + ' / 9   ·   ♥ ' + this.model.hull }; }
   _sync() {
     this.hud.counter.text = this.words.lanterns + ' ' + this.model.rescued + '/9';
     this.hud.clock.text = Math.ceil(this.model.remaining) + ' ' + this.words.seconds;
     this.hud.hull.text = '♥'.repeat(this.model.hull) + '♡'.repeat(3 - this.model.hull);
-    this.hud.mode.text = this.manual_aim ? this.words.manual : this.words.auto;
+    this.hud.mode.text = this.manual_aim ? this.words.manual : this.words.heading;
   }
   _draw() {
     const ctx = this.ctx, size = this.get_tree().size, safe = this.get_tree().get_safe_rect();
@@ -172,8 +173,14 @@ class TwinTides extends Node2D {
     ctx.font = '600 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = paint.colors.gold;
     ctx.fillText(this.words.phases[this.model.phase], safe.get_center().x, safe.position.y + 53, safe.size.x - 36);
-    ctx.font = '11px sans-serif'; ctx.fillStyle = '#b4d6d0';
-    ctx.fillText(this.words.guide, safe.get_center().x, this.view.y + 220 * this.view.scale + 22, safe.size.x - 36);
+    const y0 = this.view.y + 220 * this.view.scale + 20;
+    for (let i = 0; i < 9; i++) {
+      const x0 = safe.get_center().x + (i - 4) * 17 + (Math.floor(i / 3) - 1) * 6;
+      const lit = i < this.model.rescued;
+      this.game.d.box(x0 - 3, y0 - 7, 6, 14, lit ? '#b17c52' : '#355264', 1);
+      this.game.d.box(x0 - 5, y0 - 5, 10, 10, lit ? paint.colors.gold : '#486271', 4);
+      if (lit) this.game.d.ball(x0 - 1, y0 - 1, 2, '#fff2cc');
+    }
     if (this.waypoint) {
       const x = this.view.x + this.waypoint.x * this.view.scale;
       const y = this.view.y + this.waypoint.y * this.view.scale;

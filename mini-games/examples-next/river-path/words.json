@@ -1,44 +1,38 @@
 {
   "en": {
+    "rules": ["Tap a bridge to open it. Only one bridge can be open at a time.", "The six mice leave one at a time and walk on open paths. A log blocks a crossing while it is there.", "Each mouse that reaches home earns 100 points.", "The round ends when all six arrive or 48 seconds pass."],
     "title": "River Path",
     "begin": "Tap either bridge to guide six river mice home.",
-    "calm": "Clear water. Choose the shorter crossing.",
-    "log": "A floating log blocks a bridge. Switch crossings!",
     "end": "End"
   },
   "zh-Hans": {
+    "rules": ["点桥开闸，同一时间只能打开一座桥。", "六只河鼠依次出发，沿通路自动行走。浮木经过桥面时会阻断通行。", "每只到家的河鼠得 100 分。", "六只都到家或经过 48 秒后结束。"],
     "title": "河岸归途",
     "begin": "点一座桥，带六只河鼠回家。",
-    "calm": "水面平静，选择较短的路线。",
-    "log": "浮木挡住一座桥，换一条路线！",
     "end": "结束"
   },
   "zh-Hant": {
+    "rules": ["點橋開閘，同一時間只能打開一座橋。", "六隻河鼠依次出發，沿通路自動行走。浮木經過橋面時會阻斷通行。", "每隻到家的河鼠得 100 分。", "六隻都到家或經過 48 秒後結束。"],
     "title": "河岸歸途",
     "begin": "點一座橋，帶六隻河鼠回家。",
-    "calm": "水面平靜，選擇較短的路線。",
-    "log": "浮木擋住一座橋，換一條路線！",
     "end": "結束"
   },
   "ja": {
+    "rules": ["橋をタップして開きます。同時に開ける橋は1本です。", "6匹のネズミが順番に出発し、通れる道を歩きます。流木がある橋は通れません。", "1匹帰るごとに100点。", "6匹が帰るか48秒経つと終了です。"],
     "title": "川辺の帰り道",
     "begin": "橋をタップして6匹のネズミを家へ。",
-    "calm": "川は穏やか。近い橋を選ぼう。",
-    "log": "流木が橋をふさいだ。別の橋へ！",
     "end": "終了"
   },
   "ko": {
+    "rules": ["다리를 누르면 열립니다. 한 번에 하나만 열립니다.", "쥐 여섯 마리가 차례로 출발해 열린 길을 걷습니다. 통나무가 있는 다리는 건널 수 없습니다.", "집에 도착한 쥐 한 마리당 100점입니다.", "여섯 마리가 도착하거나 48초가 지나면 끝납니다."],
     "title": "강가의 귀갓길",
     "begin": "다리를 눌러 강쥐 여섯 마리를 집으로 이끌어요.",
-    "calm": "물결이 잔잔해요. 짧은 길을 골라요.",
-    "log": "떠내려온 통나무가 다리를 막아요. 길을 바꿔요!",
     "end": "종료"
   },
   "es": {
+    "rules": ["Toca un puente para abrirlo. Solo puede haber uno abierto.", "Los seis ratones salen por turnos y siguen los caminos abiertos. Un tronco bloquea el paso mientras está en el puente.", "Cada ratón que llega a casa vale 100 puntos.", "Termina al llegar los seis o al pasar 48 segundos."],
     "title": "Camino del río",
     "begin": "Toca un puente y guía seis ratones a casa.",
-    "calm": "Agua tranquila. Elige el cruce más corto.",
-    "log": "Un tronco bloquea un puente. ¡Cambia de cruce!",
     "end": "Terminar"
   }
 }

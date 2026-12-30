@@ -5,15 +5,14 @@ const sin = Math.sin,
   cos = Math.cos;
 function field(v) {
   const { d, art, b, clock: t, slow } = v,
-    { c, block, line, oval, poly, box, halo, text, gem, star, ink } = d;
+    { c, block, line, oval, poly, box, halo, text, gem, star } = d;
   const ls = v.layout,
     ratio = ls.map.w / 384 / (ls.map.h / 512),
     aspect = Math.sqrt(ratio);
   const nx = 1 / aspect,
     ny = aspect;
   const image = art.sheets[b.map.image];
-  const gold = '#fff6a3',
-    road = '#f5ce78';
+  const gold = '#fff6a3';
   c.save();
   c.translate(ls.map.x, ls.map.y);
   c.scale(ls.map.w / 384, ls.map.h / 512);
@@ -86,26 +85,6 @@ function field(v) {
       c.globalAlpha = 1;
     }
   }
-  const planning = b.phase === 'plan';
-  if (planning) {
-    for (let roadId = 0; roadId < b.paths.length; roadId++) {
-      const { curve, length } = b.paths[roadId];
-      const dist = slow ? 132 : (t * 61 + 120) % length;
-      for (let j = 0; j < 3; j++) {
-        const delta = dist - j * 11;
-        if (delta < 20 || delta > length - 34) continue;
-        const p = curve.sample_baked(delta),
-          q = curve.sample_baked(delta + 3);
-        c.save();
-        c.translate(p.x, p.y);
-        c.rotate(Math.atan2(q.y - p.y, q.x - p.x));
-        c.globalAlpha = 0.65 - 0.16 * j;
-        poly([-3, -5, 2, 0, -3, 5, 0, 5, 5, 0, 0, -5], '#fff6c2', '#a04d2c', 1);
-        c.restore();
-      }
-      c.globalAlpha = 1;
-    }
-  }
   const selected = v.selection,
     hover = v.drag?.i ?? -1,
     choosing = v.chosen >= 0 && v.chosen < 3;
@@ -120,34 +99,6 @@ function field(v) {
     c.arc(sel.x, sel.y, r, 0, tau);
     c.fillStyle = '#12222e42';
     c.fill('evenodd');
-    const reach = sel.unit ? heroes[kind].range[sel.unit.rank + 1] : null;
-    const trace = (radius, color, width) => {
-      c.save();
-      c.beginPath();
-      c.arc(sel.x, sel.y, radius, 0, tau);
-      c.clip();
-      c.beginPath();
-      for (const path of b.paths) {
-        const points = path.trace;
-        c.moveTo(points[0].x, points[0].y);
-        for (const p of points) c.lineTo(p.x, p.y);
-      }
-      c.lineWidth = width + 2;
-      c.strokeStyle = '#37262382';
-      c.stroke();
-      c.lineWidth = width;
-      c.strokeStyle = color;
-      c.stroke();
-      c.restore();
-    };
-    if (reach) {
-      c.save();
-      c.setLineDash([5, 4]);
-      oval(sel.x, sel.y, reach, reach, null, '#ffd551', 1.8);
-      c.restore();
-      trace(reach, '#ffbc32', 6.5);
-    }
-    trace(r, '#e9ffbc', 5);
     oval(sel.x, sel.y, r, r, '#f4ffff29', '#214d46af', 2.8);
     oval(sel.x, sel.y, r, r, null, '#fffbd3', 1.5);
     c.setLineDash([2, 7]);
@@ -156,36 +107,20 @@ function field(v) {
     c.restore();
   }
   const focus = v.chosen === 3;
-  if (focus) {
-    block(0, 0, 384, 512, '#2517334d');
-    for (const path of b.paths) {
-      const points = path.trace;
-      c.save();
-      c.setLineDash([6, 5]);
-      c.lineDashOffset = -t * 31;
-      c.beginPath();
-      for (const p of points) c.lineTo(p.x, p.y);
-      c.lineWidth = 2;
-      c.strokeStyle = '#ffeca8';
-      c.stroke();
-      c.restore();
-    }
-  }
   for (const pad of b.pads) {
     if (pad.unit) continue;
     const { x, y, i } = pad,
       here = i === selectedId;
-    const a = (1 + sin(4 * t + i * 0.9)) * 0.5;
-    if (here || choosing) {
-      oval(x, y + 1, 24 * nx, 17 * ny, '#efff8f86', here ? '#ffffff' : '#fff78f', 1.75);
-      halo(x, y, 31, here ? '#fff282da' : '#faffc545');
+    if (here) {
+      oval(x, y + 1, 24 * nx, 17 * ny, '#efff8f86', '#ffffff', 1.75);
+      halo(x, y, 31, '#fff282da');
     }
     oval(x, y + 5, 21 * nx, 11 * ny, '#31332165');
     art.icon(c, 7, x, y + 1, 47 * nx, 31 * ny);
-    const r = here ? 10 : 8 + a;
+    const r = here ? 10 : 8;
     c.save();
-    c.translate(x, y - 1 - (choosing ? 2 * a : 0));
-    const col = here ? '#ffe764' : choosing ? '#ffffb5' : '#fff2b3';
+    c.translate(x, y - 1);
+    const col = here ? '#ffe764' : '#fff2b3';
     poly(
       [-2, -r, 2, -r, 2, -2, r, -2, r, 2, 2, 2, 2, r, -2, r, -2, 2, -r, 2, -r, -2, -2, -2],
       col,
@@ -196,22 +131,10 @@ function field(v) {
   }
   for (const fire of b.fires) flames(fire);
   const actors = [];
-  if (planning) {
-    for (let i = 0; i < b.paths.length; i++) {
-      const path = b.paths[i],
-        queue = v.orders[i];
-      for (let j = 0; j < queue.length; j++) {
-        const kind = queue[j],
-          p = path.curve.sample_baked(17 + 30 * j, true),
-          dir = path.curve.sample_baked(17 + 30 * j + 9).x < p.x ? -1 : 1;
-        actors.push({ y: p.y, draw: () => enemy({ x: p.x, y: p.y, kind, dir, moves: 0, id: -1 }, true) });
-      }
-    }
-  }
   for (const p of b.pads)
     if (p.unit) actors.push({ y: p.y, draw: () => tower(p, p.unit.type, p.unit.rank, false) });
   if (sel && !sel.unit && choosing) actors.push({ y: sel.y, draw: () => tower(sel, v.chosen, 0, true) });
-  for (const m of b.targets) if (m.hp > 0) actors.push({ y: m.y, draw: () => enemy(m, false) });
+  for (const m of b.targets) if (m.hp > 0) actors.push({ y: m.y, draw: () => enemy(m) });
   actors.sort((a, b) => a.y - b.y);
   for (const actor of actors) actor.draw();
   for (const shot of b.shots) flight(shot);
@@ -295,11 +218,11 @@ function field(v) {
     }
     c.restore();
   }
-  function enemy(m, preview) {
+  function enemy(m) {
     const boss = m.kind === 3,
       def = invaders[m.kind],
       w = def.size;
-    const frame = preview ? 1 : Math.floor(m.moves / (boss ? 5 : 6)) % 4;
+    const frame = Math.floor(m.moves / (boss ? 5 : 6)) % 4;
     const hit = m.flashing / 6 || 0;
     const x = m.x,
       y = m.y;
@@ -311,7 +234,7 @@ function field(v) {
     if (m.chill > 0 || m.stun > 0)
       oval(0, 0, w * 0.55, w * 0.23, m.stun ? '#ffd45ad4' : '#b7faffbb', '#eaffff', 1.15);
     if (boss && m.marked) halo(0, -22, 39, '#ff382ce7');
-    const rise = preview ? sin(t * 3 + y) * 1.4 : Math.abs(sin(m.moves * 0.28)) * 1.55;
+    const rise = Math.abs(sin(m.moves * 0.28)) * 1.55;
     const yy = -w * 0.417 - rise;
     art.monster(c, m.kind, frame, -hit * 1.5 * m.dir, yy, w, w * 1.02, m.dir < 0, -hit * 0.126);
     if (m.chill > 0) {
@@ -326,7 +249,7 @@ function field(v) {
       poly([s, -15, s + 5, -15, s + 1, -10, s + 4, -10, s - 2, -4, s, -9, s - 3, -9], '#ffed60', '#9e3018', 0.8);
     }
     if (hit > 0.42) star(w * 0.23, yy - 3, 7 * hit, '#fffab9');
-    if (!preview && (m.hp < m.max || boss || b.aim === m.id)) {
+    if (m.hp < m.max || boss || b.aim === m.id) {
       const xx = boss ? 42 : 23,
         cy = yy - w * 0.5 - 3;
       box(-xx / 2 - 1, cy - 1, xx + 2, 4.7, 2, '#36182a');

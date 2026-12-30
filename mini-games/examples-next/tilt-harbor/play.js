@@ -3,7 +3,7 @@ const {
   Node2D, Node3D, Vector2, Vector3, Stage3D, Camera3D, MeshInstance3D,
   StandardMaterial3D, BoxMesh, SphereMesh, CylinderMesh,
   PhysicsWorld3D, StaticBody3D, RigidBody3D, Area3D, CollisionShape3D,
-  SphereShape3D, BoxShape3D, InputEventScreenTouch, InputEventScreenDrag, scene,
+  SphereShape3D, BoxShape3D, InputEventScreenTouch, InputEventScreenDrag, InputEventKey, scene,
 } = require('../../sdk/2.0/godot');
 const words = require('./words.json');
 const { courses, readProgress, settled } = require('./course');
@@ -59,7 +59,7 @@ class TiltHarbor extends Node2D {
   buildCourse() {
     this.world.clear(); this.board?.free(); this.ball?.free();
     this.pointer = null; this.tilt = new Vector2(); this.targetTilt = new Vector2();
-    this.failed = false; this.dwell = 0; this.clearing = 0; this.goal = 0;
+    this.failed = false; this.dwell = 0; this.clearing = false; this.delay = 0; this.goal = 0;
     this.game.stage = this.level + 1;
     const course = courses[this.level];
     this.board = this.stage.add_child(new Node3D());
@@ -107,13 +107,26 @@ class TiltHarbor extends Node2D {
     if (this.ended || this.game.over) return;
     this.ended = true; this.release(); this.game.finish(this.completed.length === courses.length);
   }
+  get waitingForPlayer() { return !this.ended && (this.failed || this.clearing); }
+  waitStep(dt) { this.delay = Math.max(0, this.delay - dt); }
+  scoreSheet() { return { line: this.completed.length + ' / ' + courses.length }; }
   _unhandled_input(event) {
     if (this.ended || this.pausedForMenu || this.game.over) return;
+    if (this.waitingForPlayer) {
+      const p = event.position;
+      if (!this.delay && ((event instanceof InputEventScreenTouch && event.is_pressed() && !event.canceled &&
+          p.y > 370 && p.y < 447 && p.x > 72 && p.x < 288) ||
+          (event instanceof InputEventKey && event.is_pressed() && !event.echo && event.keycode === 'Enter'))) {
+        event.accept();
+        if (this.clearing) this.level++;
+        this.buildCourse();
+      }
+      return;
+    }
     if (event instanceof InputEventScreenTouch) {
       if (!event.is_pressed()) { if (event.index === this.pointer) this.release(); return; }
       const p = event.position;
-      if (this.failed && p.y > 370 && p.y < 447 && p.x > 72 && p.x < 288) { this.buildCourse(); return; }
-      if (this.failed || this.clearing || this.pointer !== null || p.y < 344 || p.y > 455 || p.x < 40 || p.x > 320) return;
+      if (this.pointer !== null || p.y < 344 || p.y > 455 || p.x < 40 || p.x > 320) return;
       this.pointer = event.index; this.origin = p.clone();
     } else if (event instanceof InputEventScreenDrag && event.index === this.pointer) {
       const delta = event.position.sub(this.origin).div(65);
@@ -122,30 +135,23 @@ class TiltHarbor extends Node2D {
   }
   _physics_process(dt) {
     if (!this.world || this.pausedForMenu || this.ended || this.game.over) return;
+    if (this.waitingForPlayer) { this.waitStep(dt); return; }
     this.age += dt;
-    if (this.failed) return;
-    if (this.clearing) {
-      this.clearing += dt;
-      if (this.clearing > 1) {
-        if (this.completed.length === courses.length) { this.save(); this.finish(); }
-        else { this.level++; this.buildCourse(); }
-      }
-      return;
-    }
     this.tilt = this.tilt.lerp(this.targetTilt, Math.min(1, dt * 7));
     const previous = this.board.rotation.clone();
     this.board.rotation = V(this.tilt.y * 0.16, 0, -this.tilt.x * 0.16);
     const angular = this.board.rotation.sub(previous).div(dt);
     for (const body of this.world.bodies) if (body instanceof StaticBody3D) body.constant_angular_velocity = angular;
     this.world.step(dt);
-    if (this.ball.global_position.y < -2.4) { this.failed = true; this.release(); return; }
+    if (this.ball.global_position.y < -2.4) { this.failed = true; this.delay = 0.32; this.release(); return; }
     const dock = this.docks[this.goal], local = this.board.to_local(this.ball.global_position);
     const inDock = dock.area.overlaps_body(this.ball) && Math.hypot(local.x - dock.area.position.x, local.z - dock.area.position.z) < 0.4;
     this.dwell = settled(inDock, this.ball.linear_velocity.length(), dt, this.dwell);
     if (this.dwell >= 0.5) {
       this.goal++; this.dwell = 0;
       if (this.goal === this.docks.length) {
-        this.completed.push(true); this.save(); this.game.gain(300, 180, 100, '#ffe3a1'); this.clearing = 0.001; this.release();
+        this.completed.push(true); this.save(); this.game.gain(300, 180, 100, '#ffe3a1'); this.clearing = true; this.delay = 0.32; this.release();
+        if (this.completed.length === courses.length) this.finish();
       }
     }
     for (let i = 0; i < this.docks.length; i++) {
@@ -157,21 +163,31 @@ class TiltHarbor extends Node2D {
   drawHUD() {
     const d = this.game.d, w = this.words;
     d.text(w.stages[this.level], 180, 72, 20, '#fff1d2', 300);
-    d.text(this.clearing ? w.clear : w.objective, 180, 101, 13, '#d6eee6', 310);
-    for (let i = 0; i < this.docks.length; i++) d.ball(167 + (i - (this.docks.length - 1) / 2) * 26, 124, 5, i < this.goal ? '#ffdd8d' : '#537f88');
+    d.text(this.failed ? w.fell : this.clearing ? w.clear : w.objective, 180, 101, 13, '#d6eee6', 310);
+    for (let i = 0; i < this.docks.length; i++) {
+      const x = 180 + (i - (this.docks.length - 1) / 2) * 26;
+      d.ring(x, 125, 7, i < this.goal ? '#ffdd8d' : '#73a4ac', 1.5);
+      if (i < this.goal) d.ball(x, 125, 4.5, '#ffdd8d');
+    }
+    if (this.ended || this.waitingForPlayer) {
+      if (this.clearing) d.text('+300', 180, this.ended ? 404 : 351, 21, '#ffde95', 180);
+      if (!this.ended) {
+        d.box(72, 378, 216, 66, '#143444', 18);
+        d.box(72, 374, 216, 66, '#ebc58c', 18);
+        d.text(this.failed ? w.retry : w.next, 180, 408, 17, '#284a54', 196);
+      }
+      return;
+    }
     d.box(43, 352, 274, 96, '#123445dd', 22);
+    d.ball(180, 397, 39, '#112d3e');
+    d.ring(180, 397, 37, '#c99f65', 2);
+    d.ring(180, 397, 35, '#ffdf98', 1.5, -2.9, -1.2);
     d.ring(180, 397, 30, '#79afac', 1.5);
     d.line([130, 397, 230, 397], '#4b7d87', 1);
     d.line([180, 368, 180, 426], '#4b7d87', 1);
     d.ball(180 + this.tilt.x * 25, 397 + this.tilt.y * 25, 10, '#f2c777');
     d.text(w.drag, 180, 466, 12, '#d5e5d8', 310);
-    if (this.failed) {
-      d.box(54, 165, 252, 110, '#153646ee', 18);
-      d.text(w.fell, 180, 196, 20, '#ffe2a0', 230);
-      d.text(w.brake, 180, 231, 13, '#e4e8d8', 226);
-      d.box(72, 374, 216, 66, '#ebc58c', 18);
-      d.text(w.retry, 180, 408, 17, '#284a54', 196);
-    } else if (this.dwell > 0) {
+    if (this.dwell > 0) {
       d.box(140, 139, 80, 4, '#527f88', 2); d.box(140, 139, 80 * this.dwell / 0.5, 4, '#ffdc83', 2);
     }
   }

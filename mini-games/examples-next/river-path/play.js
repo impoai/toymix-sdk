@@ -17,6 +17,7 @@ const V = (x, y) => new Vector2(x, y),
   cream = '#fff2cf',
   ink = '#184953';
 exports.bg = ink;
+exports.words = words;
 exports.fps = 60;
 exports.cover = (d) =>
   d.tile('#78bba4', '#245569', () => {
@@ -26,7 +27,8 @@ exports.cover = (d) =>
     d.ball(79, 27, 11, cream);
     d.ball(18, 62, 2, ink);
     d.ball(77, 24, 2, ink);
-    d.line([28, 62, 37, 44, 64, 42, 74, 34], '#f9e68c', 3);
+    d.ball(13, 57, 5, '#e7ae90'); d.ball(27, 57, 5, '#e7ae90');
+    d.ball(79, 29, 3, '#ef9767');
   });
 class RiverMouse extends Node2D {
   number = 0;
@@ -78,6 +80,7 @@ class River extends Node2D {
     this.drawAbove = this.add_child(new Node2D());
     this.drawAbove._draw = () => this.markers();
   }
+  scoreSheet() { return { line: this.delivered + ' / 6' }; }
   _exit_tree() {
     this.disconnectMap?.();
   }
@@ -160,9 +163,19 @@ class River extends Node2D {
     d.text(this.w.title, 180, 34, 23, ink, 324);
     d.text(this.w.begin, 180, 67, 12, ink, 330);
     d.box(17, 391, 326, 29, '#e2e5b6', 10);
-    d.text(this.hazard < 0 ? this.w.calm : this.w.log, 180, 406, 12, ink, 310);
+    for (let i = 0; i < 6; i++) {
+      const x = 75 + i * 42, home = i < this.delivered;
+      d.ball(x - 6, 400, 4, home ? '#de9366' : '#94af7c');
+      d.ball(x + 6, 400, 4, home ? '#de9366' : '#94af7c');
+      d.oval(x, 406, 9, 8, home ? cream : '#b7c98e');
+      if (home) {
+        d.ball(x - 4, 405, 1.35, ink); d.ball(x + 4, 405, 1.35, ink);
+        d.oval(x, 409, 2, 1.5, '#c96a56');
+      }
+    }
     d.text(this.delivered + ' / 6', 72, 449, 20, cream, 100);
     d.text(Math.max(0, 48 - Math.floor(this.clock)) + 's', 185, 449, 17, cream, 80);
+    if (this.game.over) return;
     d.box(264, 430, 80, 36, '#35636b', 12);
     d.text(this.w.end, 304, 449, 13, cream, 74);
   }
@@ -178,7 +191,10 @@ class River extends Node2D {
       for (let i = 0; i < 4; i++) d.line([x + i * 9, y + 6, x + i * 9, y + 28], '#956f4b', 1.4);
       if (!open) d.line([x + 4, y + 5, x + 29, y + 28, x + 29, y + 5, x + 4, y + 28], '#ef9867', 3);
       if (blocked) {
+        d.oval(x + 18, y + 22, 31, 5, '#18495355');
         d.box(x - 10, y + 10, 55, 12, '#725848', 6);
+        d.oval(x + 40, y + 16, 5, 6, '#deb174');
+        d.oval(x + 40, y + 16, 2.5, 3.5, '#925f42');
         d.line([x - 5, y + 13, x + 39, y + 16], '#bd9f6a', 2);
       }
       return;

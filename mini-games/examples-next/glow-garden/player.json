@@ -14,6 +14,9 @@
       360,
       480
     ],
+    "hud": "arcade",
+    "accent": "#ffe6a5",
+    "start": true,
     "controls": "Hold or drag on the garden floor to guide the lantern around stone. Arrow keys guide it in steps. Tap the bottom effect control, or E, to compare visual effects. The shared player menu handles pause and End."
   }
 }

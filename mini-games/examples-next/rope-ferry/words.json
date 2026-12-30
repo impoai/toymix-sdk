@@ -1,38 +1,44 @@
 {
   "en": {
+    "rules": ["Hold left or right on the screen or use the arrow keys to move the ferry.", "A delivery counts when the deck and crate settle in the gold dock for 0.65 seconds. Each delivery earns 100 points.", "The round ends after three deliveries, a lost crate or 75 seconds.", "Time stops between trips."],
+    "next": "Next delivery",
     "title": "Rope Ferry",
     "begin": "Hold left or right to move the cargo.",
-    "brake": "Release early. Settle inside the glowing dock.",
     "end": "End"
   },
   "zh-Hans": {
+    "rules": ["按住屏幕左侧或右侧，或用左右方向键移动货船。", "货箱留在甲板上，在金色码头停稳 0.65 秒即送达，每趟得 100 分。", "送完三趟、货箱落水或经过 75 秒后结束。", "两趟之间暂停计时。"],
+    "next": "下一趟",
     "title": "绳桥摆渡",
     "begin": "按住左侧或右侧，移动货船。",
-    "brake": "提前松手，在发光码头内停稳。",
     "end": "结束"
   },
   "zh-Hant": {
+    "rules": ["按住螢幕左側或右側，或用左右方向鍵移動貨船。", "貨箱留在甲板上，在金色碼頭停穩 0.65 秒即送達，每趟得 100 分。", "送完三趟、貨箱落水或經過 75 秒後結束。", "兩趟之間暫停計時。"],
+    "next": "下一趟",
     "title": "繩橋擺渡",
     "begin": "按住左側或右側，移動貨船。",
-    "brake": "提前鬆手，在發光碼頭內停穩。",
     "end": "結束"
   },
   "ja": {
+    "rules": ["画面の左右を長押しするか、左右キーで船を動かします。", "荷物を載せた船が金の桟橋で0.65秒安定すると、1便につき100点です。", "3便を運ぶか、荷物を落とすか、75秒経つと終了。", "便の間は時間が止まります。"],
+    "next": "次の便へ",
     "title": "ロープの渡し舟",
     "begin": "左右を長押しして荷物を運ぼう。",
-    "brake": "早めに離し、光る船着場で止めよう。",
     "end": "終了"
   },
   "ko": {
+    "rules": ["화면 왼쪽이나 오른쪽을 누르거나 좌우 방향키로 배를 움직입니다.", "화물을 실은 배가 금색 부두에서 0.65초 동안 안정되면 100점을 얻습니다.", "세 번 운송하거나 화물을 떨어뜨리거나 75초가 지나면 끝납니다.", "운송 사이에는 시간이 멈춥니다."],
+    "next": "다음 운송",
     "title": "밧줄 나룻배",
     "begin": "왼쪽 또는 오른쪽을 눌러 짐을 옮겨요.",
-    "brake": "미리 손을 떼고 빛나는 부두에서 멈춰요.",
     "end": "종료"
   },
   "es": {
+    "rules": ["Mantén pulsado un lado de la pantalla o usa las flechas para mover el barco.", "Mantén la caja a bordo y el barco estable en el muelle dorado durante 0,65 s. Cada entrega vale 100 puntos.", "Termina al completar tres entregas, perder la caja o pasar 75 s.", "El reloj se detiene entre viajes."],
+    "next": "Siguiente envío",
     "title": "Ferry de cuerdas",
     "begin": "Mantén izquierda o derecha para mover la carga.",
-    "brake": "Suelta pronto. Detente en el muelle brillante.",
     "end": "Terminar"
   }
 }

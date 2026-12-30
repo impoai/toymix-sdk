@@ -4,7 +4,7 @@
   "result": "score",
   "rules": "words.json",
   "round": {
-    "natural": "Clear all three passes in order. Submit kill, wave and surviving heart points once after the last bell.",
+    "natural": "Hold the battlefield on defeat and after each pass. Players open results, return to the field and choose when to finish.",
     "finish": "End in the player menu, on defeat or after a clear for the current score, including zero.",
     "retry": "Restore the current pass with its original money, sentry and enemy script. A finished campaign restarts at the first gate.",
     "resume": "Keep the paused wave, shot times and defenders. A new session resumes at the first unfinished pass if host storage is available."

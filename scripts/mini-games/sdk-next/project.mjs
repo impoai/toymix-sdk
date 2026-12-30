@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { TextDecoder } from 'node:util';
-import { buildSDKPreview, validateCopy, locales, unpack, userLimits, projectJSONLimit, gameId } from '../../../mini-games/build.mjs';
+import { buildSDKPreview, creatorProfiles, inspectGodot, packLimit, validateCopy, locales, unpack, userLimits, projectJSONLimit, gameId } from '../../../mini-games/build.mjs';
 import { decodeAssets, assetPath, assetLimits, validateAsset } from './resources.mjs';
 import { resolveSDK } from './resolve.mjs';
 import { decodePoster, folderPoster, posterFile, posterLimits, posterNames } from './poster.mjs';
@@ -50,6 +50,16 @@ export function collect(folder) {
   }
   visit(''); return { files, assets };
 }
+const exported = 'game.pck', carried = 'assets/game.bin';
+export const isGodotProject = (project) => project?.sdk === '2.3';
+function collectGodot(folder) {
+  const path = join(folder, exported);
+  let stat;
+  try { stat = lstatSync(path); }
+  catch { throw Error('Export the Godot project to ' + exported + ' next to toymix.json. See GODOT.md'); }
+  assert(stat.isFile() && stat.size <= packLimit, exported + ' must be a regular file of at most 8 MiB');
+  return { files: {}, assets: { [carried]: readFileSync(path).toString('base64') } };
+}
 export function openWork(path) {
   const stat = lstatSync(path);
   assert(!stat.isSymbolicLink(), 'Project links are forbidden');
@@ -59,12 +69,22 @@ export function openWork(path) {
   }
   const meta = readJSON(join(path, 'toymix.json'), 16384);
   assert(!Object.hasOwn(meta, 'files') && !Object.hasOwn(meta, 'assets'), 'Folder metadata must use adjacent sources and assets');
-  return { project: { ...meta, ...collect(path) }, poster: folderPoster(path) };
+  return { project: { ...meta, ...(isGodotProject(meta) ? collectGodot(path) : collect(path)) }, poster: folderPoster(path) };
 }
 export const openProject = (path) => openWork(path).project;
 export function compile(input) {
   assert(input && typeof input === 'object' && !Array.isArray(input) && Object.keys(input).every((key) => allowed.has(key)), 'Unsupported project field');
   assert(gameId.test(input.id), 'Invalid project id');
+  if (isGodotProject(input)) {
+    assert(input.minRuntime === creatorProfiles['2.3'], 'A Godot toy needs "minRuntime": 10');
+    validateCopy(input.copy);
+    const game = buildSDKPreview(input), { files } = unpack(game.data), engine = inspectGodot(files[carried]);
+    return { game, files, manifest: JSON.parse(files['game.json']), summary: {
+      id: game.id, sdk: game.sdk, minRuntime: game.minRuntime, godot: engine.engine,
+      locales: locales.filter((lang) => Object.hasOwn(input.copy, lang)),
+      project: { files: engine.files, bytes: files[carried].length }, bytes: game.data.length, remainingBytes: packLimit - game.data.length, sha256: game.sha256,
+    } };
+  }
   const profile = resolveSDK(input.sdk);
   assert(profile.minRuntime === input.minRuntime, 'SDK/runtime mismatch');
   assert(!Object.hasOwn(input.files ?? {}, 'toymix.json'), 'Reserved project file');
@@ -98,6 +118,7 @@ export function exportProject(input, poster) {
   return poster ? JSON.stringify({ ...input, poster: poster.bytes.toString('base64') }, null, 2) + '\n' : output;
 }
 export function writeProject(input, target, poster) {
+  assert(!isGodotProject(input), 'Copy a Godot toy by copying its folder');
   const { summary } = compile(input), assets = decodeAssets(input.assets), { files, assets: ignored, ...meta } = input;
   const metadata = JSON.stringify(meta, null, 2) + '\n';
   assert(Buffer.byteLength(metadata) <= 16384, 'Project metadata exceeds folder import budget');

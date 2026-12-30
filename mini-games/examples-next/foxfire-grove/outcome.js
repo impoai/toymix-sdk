@@ -1,7 +1,7 @@
 'use strict';
 module.exports = function outcome(v) {
   const { d, layout: l, words: w, b, art, clock: t } = v;
-  const { c, halo, block, grad, rim, bevel, box, gem, line, text, gold, cream, pattern, button } = d;
+  const { c, halo, block, grad, rim, bevel, gem, line, text, gold, cream, pattern, button } = d;
   const cx = l.w / 2,
     cy = l.h / 2;
   const lost = b.phase === 'lost',
@@ -40,7 +40,7 @@ module.exports = function outcome(v) {
     }
   } else if (lost) {
     text(w.creeps[b.lastLeak] + ' ' + w.out, 0, -44, 15, '#ffa594', 244, 1.8);
-    text(w.tips[b.lastLeak], 0, -21, 13.5, cream, 262, 1);
+    text(w.wave + '  ' + (b.wave + 1) + ' / ' + b.map.waves.length, 0, -21, 14, cream, 262, 1);
   } else {
     text(
       w.stages[b.index] + '   ·   ' + w.wave + ' ' + (b.wave + 1) + ' / ' + b.map.waves.length,
@@ -63,24 +63,27 @@ module.exports = function outcome(v) {
       }
     }
     c.globalAlpha = 1;
-    box(-94, 112, 188, 4, 2, '#19111f');
-    box(-94, 112, 188 * Math.min(1, v.outTime / 3.2), 4, 2, gold);
   } else {
     button(
       -118,
       35,
       236,
       49,
-      v.hold ? w.resume : lost ? w.retry : w.nextLevel,
+      v.hold ? w.resume : lost ? w.retry : w.nextLevel.replace('{n}', b.index + 2),
       lost ? 'red' : 'jade',
       v.press?.key === 'resume',
       18,
     );
+  }
+  if (v.hold) {
     text(w.finish, 0, 112, 15, cream, 140, 1.7);
     for (const side of [-1, 1]) {
       line(side * 52, 112, side * 94, 112, '#ae8646');
       gem(side * 52, 112, 2.9, gold);
     }
+  } else {
+    button(-125, 93, 119, 43, w.field, 'blue', v.press?.key === 'field', 15);
+    button(6, 93, 119, 43, w.finish, last ? 'jade' : 'brown', v.press?.key === 'end', 15);
   }
   c.restore();
 };

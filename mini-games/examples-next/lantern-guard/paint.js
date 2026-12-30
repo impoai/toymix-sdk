@@ -188,12 +188,11 @@ function drawActors(c, v) {
       c.globalAlpha = Math.min(1, 0.35 + enemy.age * 0.5);
     }
     if (mode === 'warn') {
-      const length = kind === 1 ? 120 : 300, end = { x: x + enemy.aim.x * length, y: y + enemy.aim.y * length };
-      path(c, [[x, y], [end.x, end.y]], '#f5a17575', kind === 1 ? 24 : 3);
-      path(c, [[x, y], [end.x, end.y]], '#ffd7a2', 1.3);
-      if (kind === 3) {
-        c.beginPath(); c.arc(x, y, 48, 0, tau); c.strokeStyle = '#fbb683'; c.lineWidth = 2; c.stroke();
-      }
+      const charge = 1 - enemy.clock / (kind === 3 ? 1.2 : 0.85);
+      const radius = r + 4 + (v.reduced_motion ? 2 : 5 * charge);
+      glow(c, x, y, r * 1.85, '#f8a56384');
+      c.strokeStyle = '#ffd19b'; c.lineWidth = 2;
+      c.beginPath(); c.arc(x, y, radius, 0, tau); c.stroke();
     }
     oval(c, x + 2, y + r * 0.75, r * 1.15, r * 0.38, '#071d29a6');
     c.save(); c.translate(x, y); mask(c, kind, r); c.restore();
@@ -239,8 +238,35 @@ function drawOverlay(c, v) {
     text(c, cooldown > 0 ? Math.ceil(cooldown) + 's' : w.ready, middle, a.y + a.height - 38, 12, '#b7d6c4', 95);
   } else {
     const lost = v.screen === 'lost', complete = v.screen === 'complete';
+    if (v.screen === 'results') {
+      const width = Math.min(a.width - 24, 360), x = middle - width / 2;
+      const height = Math.min(422, a.height - 125), y = a.y + 38 + (a.height - height - 125) / 2;
+      c.fillStyle = '#071926d4'; c.fillRect(a.x, a.y + 32, a.width, a.height - 32);
+      c.fillStyle = '#102b37'; c.fillRect(x, y, width, height);
+      path(c, [[x, y], [x + width, y]], '#e6c17b', 2);
+      text(c, w.complete, middle, y + height * 0.1, 20, '#ffe2a4', width - 24, 750);
+      for (const [i, row] of v.progress.wins.entries()) {
+        const py = y + height * (0.23 + i * 0.105);
+        lantern(c, x + 24, py, Math.min(0.57, height / 510), true);
+        text(c, w.waves[i], x + width * 0.43, py, 14, '#e0e4cb', width * 0.54);
+        text(c, row.score, x + width * 0.84, py, 15, '#fadd99', width * 0.22, 700);
+      }
+      path(c, [[x + 18, y + height * 0.83], [x + width - 18, y + height * 0.83]], '#76928a');
+      text(c, w.total + '   ' + v.game.score, middle, y + height * 0.91, 18, '#ffdf9b', width - 28, 750);
+      c.restore();
+      return;
+    }
+    if (lost || complete || v.screen === 'cleared') {
+      const py = a.y + a.height - 112;
+      const title = lost ? w.lost : complete ? w.complete : w.clear;
+      text(c, title, middle, py, 18, lost ? '#ffbfad' : '#ffdf9b', a.width - 56, 750);
+      text(c, w.waves[b.stage] + '   ·   ' + b.score, middle, py + 23, 14, '#c1e4cd', a.width - 32);
+      for (const side of [-1, 1]) lantern(c, middle + side * (a.width / 2 - 24), py, 0.54, !lost);
+      c.restore();
+      return;
+    }
     const x = a.x + 6, y = a.y + a.height * 0.2, width = a.width - 12, height = a.height * 0.57;
-    const accent = lost ? '#c08e74' : complete ? '#e4c586' : '#a69b72';
+    const accent = '#a69b72';
     c.fillStyle = '#07192666'; c.fillRect(a.x, a.y + 34, a.width, a.height - 34);
     polygon(c, [[x, y + 14], [x + 14, y], [x + width - 14, y], [x + width, y + 14],
       [x + width, y + height - 14], [x + width - 14, y + height], [x + 14, y + height], [x, y + height - 14]], '#0d2230');
@@ -248,33 +274,30 @@ function drawOverlay(c, v) {
     path(c, [[x + 1, y + height - 16], [x + 16, y + height - 1], [x + width - 16, y + height - 1], [x + width - 1, y + height - 16]], accent, 1.5);
     const crestY = a.y + a.height * 0.225, crestScale = Math.min(0.82, a.height / 950);
     c.save(); c.translate(middle, crestY); c.scale(crestScale, crestScale);
-    disc(c, 0, 0, 23, lost ? '#2e333d' : '#344f54');
-    disc(c, -5, -4, 16, lost ? '#8c8775' : '#dfd5a0');
-    disc(c, 2, -8, 15, lost ? '#2e333d' : '#344f54');
+    disc(c, 0, 0, 23, '#344f54');
+    disc(c, -5, -4, 16, '#dfd5a0');
+    disc(c, 2, -8, 15, '#344f54');
     roof(c, 0, 12, 57);
     c.restore();
     for (const side of [-1, 1]) {
       const lx = middle + side * Math.min(116, width * 0.35), ly = crestY;
-      glow(c, lx, ly, 36, lost ? '#b07c4e18' : '#edbd6629');
-      lantern(c, lx, ly, crestScale * 0.8, !lost);
+      glow(c, lx, ly, 36, '#edbd6629');
+      lantern(c, lx, ly, crestScale * 0.8, true);
       path(c, [[lx + side * 14, ly + 2], [lx + side * 30, ly + 7]], accent);
     }
-    const title = lost ? w.lost : v.screen === 'upgrade' ? w.clear : complete ? w.complete : w.title;
-    text(c, title, middle, a.y + a.height * 0.28, 24, lost ? '#ffddbd' : '#ffe2a4', a.width - 36, 750);
-    text(c, w.waves[b.stage], middle, a.y + a.height * 0.35, 16, '#b3d6c5', a.width - 36);
+    const title = v.screen === 'upgrade' ? w.clear : w.title;
+    text(c, title, middle, a.y + a.height * 0.28, 24, '#ffe2a4', a.width - 36, 750);
+    const watch = v.screen === 'upgrade' ? Math.max(0, v.progress.wins.length - 1) : b.stage;
+    text(c, w.waves[watch], middle, a.y + a.height * 0.35, 16, '#b3d6c5', a.width - 36);
     for (let i = 0; i < 6; i++) {
       const px = middle + (i - 2.5) * 16, py = a.y + a.height * 0.385;
-      polygon(c, [[px, py - 3], [px + 3, py], [px, py + 3], [px - 3, py]], i <= b.stage ? accent : '#35505a');
+      polygon(c, [[px, py - 3], [px + 3, py], [px, py + 3], [px - 3, py]], i <= watch ? accent : '#35505a');
     }
     if (v.screen === 'ready') {
       text(c, w.touch, middle, a.y + a.height * 0.43, 13, '#f1e0bf', a.width - 36);
       text(c, w.keyboard, middle, a.y + a.height * 0.49, 12, '#b9d4cc', a.width - 36);
-      text(c, w.hints[b.stage], middle, a.y + a.height * 0.56, 13, '#f1e0bf', a.width - 36);
-    } else if (lost) text(c, w.retryHint, middle, a.y + a.height * 0.46, 14, '#f1e0bf', a.width - 36);
-    else if (v.screen === 'upgrade') text(c, w.choose, middle, a.y + a.height * 0.41, 14, '#f1e0bf', a.width - 36);
-    else text(c, w.final, middle, a.y + a.height * 0.48, 15, '#f1e0bf', a.width - 36);
-    if (v.screen === 'ready') keeper(c, middle, a.y + a.height * 0.605, Math.min(1, a.height / 750));
-    else if (lost || complete) keeper(c, middle, a.y + a.height * (lost ? 0.555 : 0.62), Math.min(1.8, a.height / 440), !lost);
+      keeper(c, middle, a.y + a.height * 0.582, Math.min(1, a.height / 750));
+    } else text(c, w.choose, middle, a.y + a.height * 0.427, 14, '#f1e0bf', a.width - 36);
     for (const side of [-1, 1]) {
       const bx = middle + side * (width / 2 - 26), by = y + height - 21;
       path(c, [[bx, by - 12], [bx, by + 3], [bx - side * 13, by + 3]], accent);

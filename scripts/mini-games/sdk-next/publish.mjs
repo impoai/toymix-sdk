@@ -5,7 +5,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSyn
 import { homedir } from 'node:os';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { compile, exportProject, openWork, writeProject } from './project.mjs';
+import { compile, exportProject, isGodotProject, openWork, writeProject } from './project.mjs';
 import { decodePoster, posterFile, readPoster } from './poster.mjs';
 import { defaultPoster } from './poster-art.mjs';
 
@@ -56,7 +56,7 @@ const explanations = {
   previous_upload_exists: 'The last upload already created a work, and that work changed afterwards. Nothing new was uploaded. Run toys to find it, then pull <u-ID> <new-directory>, or publish with --toy <u-ID>.',
   publication_changed: 'The work, who can play it or its Remix setting changed after this command read it, for example on the phone. Nothing was uploaded. Run status, tell the person what is current, then publish again.',
   project_needs_the_app: 'This toy was made in the earlier in-app format. Change it in the Toymix app on the phone.',
-  mini_game_source_missing: 'The server has only the playable package of this version. Publish the original project again with publish <project> --toy <u-ID>.',
+  mini_game_source_missing: 'The server has only the playable package of this version. Publish the original project again with publish <project> --toy <u-ID>. A Godot toy never has its source on the server: change the Godot project on your computer.',
   poster_required: 'The server needs a poster. Add an upright picture as poster.jpg to the project and run publish again.',
   poster_invalid: 'The server could not use the poster. Save poster.jpg again as an ordinary upright JPEG, 720 x 1280, and run publish again.',
   mini_game_rejected: 'The server refused the files. Run check, and remove any key or token before you allow Remix. A work that its author closed cannot allow Remix.',
@@ -69,12 +69,12 @@ export class CreatorError extends Error {
   }
 }
 
-const nextSteps = (result) => ({
+const nextSteps = (result, godot = false) => ({
   ...(result.posterGenerated === true && { poster: 'The lists show a default poster. For a better one, save an upright picture of the toy as poster.jpg in the project, 720 x 1280, and run publish again.' }),
   ...(result.posterGenerated === false && { poster: 'The lists show the author\'s own poster. To change it, replace poster.jpg in the project and run publish again.' }),
-  phone: 'Open the Toymix app with the same account. Open the work in My toys, called My games in an older app. Type what to change in the box under the toy. Share on the same screen sends its link.',
-  computer: 'After a change on the phone, run pull ' + result.game.id + ' <new-directory> before you edit here again.',
-  audience: result.visibility === 'public' ? 'Anyone can play it at ' + result.playURL + '. Give the person this link. Remix is ' + (result.remix ? 'on: others can make their own copy from the source, with credit.' : 'off: nobody else can use the source. The author can turn it on in the app or with --allow-remix.')
+  phone: godot ? 'Open the play link in the Toymix app. An app without Godot asks for an update. A Godot toy cannot be changed on the phone.' : 'Open the Toymix app with the same account. Open the work in My toys, called My games in an older app. Type what to change in the box under the toy. Share on the same screen sends its link.',
+  computer: godot ? 'Keep your Godot project. Toymix stores only the exported pack. To update, export game.pck again and run publish.' : 'After a change on the phone, run pull ' + result.game.id + ' <new-directory> before you edit here again.',
+  audience: result.visibility === 'public' ? 'Anyone can play it at ' + result.playURL + '. Give the person this link. ' + (godot ? 'A Godot toy has no Remix.' : 'Remix is ' + (result.remix ? 'on: others can make their own copy from the source, with credit.' : 'off: nobody else can use the source. The author can turn it on in the app or with --allow-remix.'))
     : 'Its author closed this work, and an update keeps it closed. Only the author can open it to everyone, at https://toymix.app/drafts.',
 });
 
@@ -87,7 +87,7 @@ export function creatorClient({ origin = 'https://api.impo.ai', fetcher = fetch,
       try {
         response = await fetcher(origin + (guest ? '/api/v1/mini-games' : '/api/v1/toymix-sdk') + path, {
           method, redirect: 'error', credentials: 'omit', cache: 'no-store',
-          headers: { Accept: 'application/json', ...(guest ? { 'X-Toymix-SDK': host, 'X-Toymix-Publications': '1' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(poster ? { 'X-Toymix-Poster': '1' } : {}),
+          headers: { Accept: 'application/json', ...(guest ? { 'X-Toymix-SDK': typeof guest === 'string' ? guest : host, 'X-Toymix-Publications': '1' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(poster ? { 'X-Toymix-Poster': '1' } : {}),
             ...(form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : body ? { 'Content-Type': 'application/json' } : {}) },
           body: form ? new URLSearchParams({ client_id: client, ...form }).toString() : body ? JSON.stringify(body) : undefined,
           signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(90_000)]),
@@ -252,13 +252,15 @@ export async function publishProject(path, api, state, { toy, ...options } = {})
     const local = relative(base, realpathSync(state.directory));
     assert(local === '..' || local.startsWith('..' + sep) || local.startsWith(sep), 'Toymix credentials must be outside the toy project');
   }
-  const { project, poster } = openWork(path), built = compile(project);
+  const { project, poster } = openWork(path), built = compile(project), godot = isGodotProject(project);
+  assert(!godot || !options.remix, 'A Godot toy cannot allow Remix');
   const credential = /tmx_[ar]_[A-Za-z0-9_-]{43}/;
   assert(!Object.values(project.files).some(text => credential.test(text)) &&
     !Object.values(project.assets).some(text => credential.test(Buffer.from(text, 'base64').toString('utf8'))), 'A toy project must not contain OAuth credentials');
   assert(built.summary.bytes <= 8 * 1024 * 1024, 'Creator publication supports packs up to 8 MiB; local previews support 64 MiB');
   const metadata = await api.request('/oauth/metadata');
   assert(metadata.sdk === '2.0' && metadata.revision >= 8 && metadata.publicationDefault === 'public', 'The server does not yet support this SDK release');
+  assert(!godot || metadata.godot === '4.6', 'The server does not accept Godot toys yet');
   const covers = metadata.poster === 1;
   const account = { account: await signedAccount(api, state, options) };
   const source = exportProject(project), key = bindingKey(account.account, path);
@@ -321,7 +323,7 @@ export async function publishProject(path, api, state, { toy, ...options } = {})
   const listing = await authorized(api, state, '/games', {}, login);
   assert(listing.games?.some(row => row.id === result.game.id && row.version === result.game.version && row.sha256 === result.game.sha256 &&
     row.visibility === result.visibility), 'Uploaded toy is missing from the personal library or has changed. Check status before retrying.');
-  const guest = await api.request('/swipe?ids=' + result.game.id, { guest: true, signal: options.signal });
+  const guest = await api.request('/swipe?ids=' + result.game.id, { guest: godot ? project.sdk : true, signal: options.signal });
   const shared = result.visibility === 'public';
   const gameRow = guest.games?.find(row => row.id === result.game.id);
   assert(Array.isArray(guest.games) && guest.packs && (shared
@@ -329,5 +331,5 @@ export async function publishProject(path, api, state, { toy, ...options } = {})
       gameRow.sha256 === result.game.sha256 && typeof guest.packs[result.game.id] === 'string'
     : !gameRow && !guest.packs[result.game.id]), 'Guest access does not match the published version');
   const picture = '/api/v1/mini-games/posters/' + result.game.id + '/' + result.game.version;
-  return { ...result, guestAccess: shared, ...(result.game.poster === picture && { posterURL: api.origin + picture }), next: nextSteps(result) };
+  return { ...result, guestAccess: shared, ...(result.game.poster === picture && { posterURL: api.origin + picture }), next: nextSteps(result, godot) };
 }

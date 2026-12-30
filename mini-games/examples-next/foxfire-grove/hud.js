@@ -46,7 +46,6 @@ function drawHUD(v) {
     block,
     grad,
     box,
-    oval,
     bevel,
     gem,
     star,
@@ -59,14 +58,12 @@ function drawHUD(v) {
     button,
     cream,
     gold,
-    ink,
   } = d;
   const pressed = (id) => v.press?.key === id;
   const fighting = b.phase === 'fight',
     plan = b.phase === 'plan',
     boss = b.boss;
-  const first = b.index === 0 && !b.wave;
-  const count = v.counts;
+  const count = plan ? [] : v.counts;
   const active = v.selected;
   const price = (n, x, y, size = 13, width = 44, col = '#ffe292') => {
     art.icon(c, 1, x - width * 0.33, y - 1, size + 2, size + 2);
@@ -192,6 +189,16 @@ function drawHUD(v) {
     c.restore();
   }
   function waveIcons(x, y, width) {
+    if (plan) {
+      const total = b.map.waves.length;
+      const step = Math.min(18, (width - 14) / total);
+      line(x - (total - 1) * step / 2, y, x + (total - 1) * step / 2, y, '#9f7555', 1.5);
+      for (let i = 0; i < total; i++) {
+        const px = x + (i - (total - 1) / 2) * step;
+        gem(px, y, i === b.wave ? 6.5 : 4.5, i < b.wave ? gold : i === b.wave ? cream : '#766078', wood);
+      }
+      return;
+    }
     const list = count.map((n, i) => ({ n, i })).filter((row) => row.n);
     const n = list.length;
     const step = Math.min(width / n, wide ? 64 : 50);
@@ -244,7 +251,7 @@ function drawHUD(v) {
   function report() {
     if (v.msg && v.msg.left > 0) return v.msg.text;
     if (v.chosen === 3) return w.aim;
-    if (v.chosen >= 0) return w.names[v.chosen] + '  ·  ' + w.roles[v.chosen] + '   ' + w.place;
+    if (v.chosen >= 0) return w.names[v.chosen] + '  ·  ' + w.roles[v.chosen];
     if (active) {
       const { rank: r, type: i } = active.unit;
       const stats = heroes[i];
@@ -255,17 +262,41 @@ function drawHUD(v) {
       return name + range + '   ·   ' + power;
     }
     if (v.selection >= 0) return w.choose;
-    if (plan)
-      return first
-        ? w.tip
-        : (b.wave === b.map.waves.length - 1 ? w.final : w.phase) +
-            '   ·   ' +
-            (b.index === 2 && b.wave === 4 ? w.creeps[3] : w.help);
+    if (plan) return (b.wave === b.map.waves.length - 1 ? w.final : w.phase) + '   ·   ' + w.help;
     if (b.aim) {
       const m = b.targets.find((o) => o.id === b.aim);
       if (m) return w.focus + '   ·   ' + w.creeps[m.kind] + '   ' + m.hp + ' / ' + m.max;
     }
-    return w.focusTip;
+    return w.go;
+  }
+  if (b.done) {
+    const r = l.results;
+    const x = r.x + r.w / 2;
+    const y = wide ? 201 : Y + 47;
+    const size = wide ? R - 24 : W - 32;
+    const lost = b.phase === 'lost';
+    if (wide) {
+      block(0, 0, L, H, grad(0, H, ['#372538', '#141a2b']));
+      block(W - R, 0, R, H, grad(0, H, ['#372538', '#141a2b']));
+      art.icon(c, 8, L / 2, 138, 70, 68);
+      sign(w.stages[b.index], L / 2, 204, L - 15, 30, 14);
+      stat(0, b.life, L / 2, 253, L - 38);
+      stat(1, b.gold, L / 2, 294, L - 38);
+      if (lost) art.monster(c, b.lastLeak, 1, x, y - 83, 78, 78);
+      else for (let i = 0; i < b.stars; i++) art.icon(c, 6, x + (i - (b.stars - 1) / 2) * 31, y - 77, 30, 31);
+    } else {
+      block(0, -2, W, 61, grad(-2, 60, ['#342635', '#172437']));
+      beam(55, W);
+      sign(w.stages[b.index], W / 2, 26, 134, 28, 15);
+      stat(0, b.life, W - 49, 26, 68);
+      block(0, Y, W, H - Y + 1, grad(Y, H - Y, ['#372538', '#141a2b']));
+      pattern(0, Y, W, H - Y, '#fff2bc10');
+      beam(Y, W);
+    }
+    text(lost ? w.stop : b.phase === 'final' ? w.victory : w.won, x, y, wide ? 18 : 21, lost ? '#ffaf99' : cream, size, 2.5);
+    text(w.score + '  ' + v.game.score, x, y + (wide ? 39 : 28), 17, gold, size, 1.6);
+    button(r.x, r.y, r.w, r.h, w.scoreboard, 'jade', pressed('results'), 17);
+    return;
   }
   if (wide) {
     for (const [x, width] of [
@@ -343,7 +374,7 @@ function drawHUD(v) {
     text(report(), W / 2, Y + 14 + (H - Y - 161) * 0.075, 13, '#fff1c7', W - 42, 1.9);
     const cy = l.action.y + l.action.h / 2;
     waveIcons(W * 0.25, cy + 5, W * 0.48);
-    const wt = plan ? w.before : w.live;
+    const wt = plan ? w.phase : w.live;
     text(wt, W * 0.25, cy - 15, 10.5, '#ffdb90', 90, 1);
   }
   if (active) selectedPanel();

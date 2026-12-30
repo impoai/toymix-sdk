@@ -79,12 +79,27 @@ function hud(ctx, round, words, preset) {
   ctx.fillStyle = '#122e36'; ctx.fillRect(0, 0, 360, 90); ctx.fillRect(0, 374, 360, 106);
   label(ctx, words.gate + ' ' + (round.gate + 1) + ' / 6', 72, 22, 14);
   label(ctx, Math.ceil(round.remaining) + ' s', 297, 22, 16, round.remaining < 10 ? '#ffaf94' : '#ffe6a5');
-  label(ctx, words.hints[round.gate], 180, 53, 14, '#cadbd3', 324);
-  label(ctx, round.flowers.filter((f) => f.bloomed).length + ' / ' + round.flowers.length + '  ✿', 180, 78, 13, '#86d5bf');
-  ctx.fillStyle = '#355559'; ctx.fillRect(28, 395, 202, 46); ctx.fillRect(238, 395, 94, 46);
-  label(ctx, words.effects[preset], 129, 418, 15, '#ffe6ad', 180);
-  label(ctx, words.switch, 285, 418, 13, '#d5e6de', 86);
-  let text = round.phase === 'cleared' ? words.clear : round.notice_time > 0 ? words[round.notice] : words.drag;
-  label(ctx, text, 180, 460, 13, '#b8d4c9');
+  round.flowers.forEach((flower, i) => {
+    const x = 180 + 43 * (i - (round.flowers.length - 1) / 2);
+    for (let j = 0; j < 6; j++) {
+      const a = j * tau / 6;
+      disk(ctx, x + Math.cos(a) * 8, 52 + Math.sin(a) * 8, 4.5, flower.bloomed ? '#ffe4ad' : '#426769');
+    }
+    disk(ctx, x, 52, 5, flower.bloomed ? '#e39c53' : '#254950');
+  });
+  const done = round.phase !== 'playing';
+  const notice = done ? (round.phase === 'failed' ? words.empty : words.clear) : round.notice_time > 0 ? words[round.notice] : '';
+  if (notice) label(ctx, notice, 180, 78, 14, '#afe1c9');
+  if (round.phase === 'cleared') {
+    ctx.fillStyle = '#ffe6a5';
+    ctx.beginPath(); ctx.roundRect(52, 395, 256, 48, 16); ctx.fill();
+    label(ctx, words.next, 180, 419, 17, '#153840', 234);
+  } else if (!done) {
+    ctx.fillStyle = '#355559';
+    ctx.beginPath(); ctx.roundRect(28, 395, 304, 46, 15); ctx.fill();
+    label(ctx, words.effects[preset], 129, 418, 15, '#ffe6ad', 180);
+    label(ctx, words.switch, 285, 418, 13, '#d5e6de', 86);
+  }
+  if (done) label(ctx, '+' + round.score, 180, round.phase === 'cleared' ? 461 : 425, 17, '#ffe6ad');
 }
 module.exports = { ground, world, hud, disk };
