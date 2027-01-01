@@ -4,7 +4,7 @@
   "sdk": "2.0",
   "host": "2.2",
   "hostRevision": 9,
-  "sourceCommit": "e419520f84d0c20af6dc973953b1672d9c1b9ddf",
+  "sourceCommit": "3166d79fdfec8fea24ee8112a3fed7dc39ee6ba3",
   "minRuntime": 7,
   "typescript": "5.9.3",
   "files": [
@@ -1880,8 +1880,8 @@
     },
     {
       "path": "scripts/mini-games/sdk-next/check.mjs",
-      "bytes": 3707,
-      "sha256": "07e8dd018fca9fb4e3f058aa293b8a02791b88ab67ac794fca258c522620a683"
+      "bytes": 3705,
+      "sha256": "f8a509c891cef13c2a87463cba784347b3fb24b9aa7976d75822aba9fd7cb78b"
     },
     {
       "path": "scripts/mini-games/sdk-next/cli.mjs",

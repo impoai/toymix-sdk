@@ -35,7 +35,7 @@ export async function checkProject(input, { uses = [], root = sourceRoot, compil
   files.set(join(base, 'package.json'), '{"type":"commonjs"}');
   files.set(declarationPath, catalog.declarations);
   const globals = join(base, 'host.d.ts');
-  files.set(globals, "declare const wx: import('./sdk/" + input.sdk + "/godot').ToymixHost;\n");
+  files.set(globals, "declare var wx: import('./sdk/" + input.sdk + "/godot').ToymixHost;\n");
   const folders = new Set([base, lib]);
   for (const file of files.keys()) for (let d = dirname(file); d.startsWith(base); d = dirname(d)) folders.add(d);
   function read(file) {
