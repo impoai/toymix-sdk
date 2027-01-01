@@ -13,7 +13,11 @@ function grid(x, y, left, top, size, w, h = w) {
     b = Math.floor((y - top) / size);
   return a < 0 || b < 0 || a >= w || b >= h ? -1 : b * w + a;
 }
+// What the host cannot see (progress-reports.md). An older host has no such call.
+const say = (note) => { if (typeof wx !== 'undefined') wx.experimental?.progress?.(note); };
 function round(game, d, actions) {
+  let stage = 1;
+  const stages = Number.isInteger(game.stages) ? { of: game.stages } : {};
   const g = {
     language: actions.language || 'en',
     words: game.words?.[actions.language] || game.words?.en,
@@ -38,7 +42,16 @@ function round(game, d, actions) {
     score: 0,
     over: false,
     win: false,
-    stage: 1,
+    get stage() { return stage; },
+    // `exports.stages` of a toy says that this number is its level. One more during play means that the last one is cleared.
+    set stage(next) {
+      if (next === stage) return;
+      const from = stage;
+      stage = next;
+      if (!game.stages) return;
+      if (next === from + 1 && g.t > 0) say({ stage: from, won: true });
+      say({ stage: next, ...stages, ...(g.t === 0 && next > 1 && { resumed: true }) });
+    },
     particles: [],
     bump: 0,
     flash: 0,
@@ -67,6 +80,8 @@ function round(game, d, actions) {
       if (this.lives > 0 && --this.lives === 0) this.finish();
     },
     finish(win = false) {
+      // `exports.goal` of a toy says that `win` is true exactly when the player reached its goal.
+      if (game.goal) say({ result: win ? 'won' : 'lost' });
       this.over = true;
       this.win = win;
     },
@@ -92,6 +107,7 @@ function round(game, d, actions) {
       this.scene.tick?.(dt);
     },
   };
+  if (game.stages) say({ stage: 1, ...stages });
   g.scene = game.create(g);
   return g;
 }

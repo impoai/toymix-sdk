@@ -10,6 +10,9 @@ const { drawGarden, drawActors, drawOverlay } = require('./paint');
 const labels = require('./words.json');
 const api = { Vector2, Signal, HealthComponent, Cooldown, Targeting2D, WaveSpawner, StatusEffect, StatusStack, Projectile2D };
 const saveKey = 'lantern-guard-v1';
+/** @type {any} */
+const root = globalThis;
+const say = (note) => root.wx?.experimental?.progress?.(note);
 exports.bg = '#101f2c';
 exports.night = true;
 exports.tuning = { cooldown: 400 };
@@ -86,6 +89,8 @@ class LanternGuard extends Node2D {
     this.refreshUI();
   }
   makeBattle() {
+    const resumed = !this.battle && this.progress.wins.length > 0;
+    say({ stage: this.progress.stage + 1, of: waves.length, resumed });
     this.battle?.dispose();
     this.battle = new LanternBattle(api, this.progress.stage, this.upgrades, tune);
     this.battle.events.connect((kind, at) => {
@@ -99,7 +104,10 @@ class LanternGuard extends Node2D {
         this.feedback.trigger(new Vector2(p.x, p.y), { color: kind === 'hurt' ? '#fb967e' : '#ffe3a2', strength: 0.5 });
       }
       if (kind === 'clear') this.clearStage();
-      if (kind === 'lost') this.show('lost');
+      if (kind === 'lost') {
+        say({ stage: this.battle.stage + 1, won: false });
+        this.show('lost');
+      }
     });
     this.healthBar.bind(this.battle.health);
     this.pulseButton.bind(this.battle.pulse);
@@ -113,6 +121,7 @@ class LanternGuard extends Node2D {
   }
   clearStage() {
     this.progress.clear(this.battle.stage, this.battle.score);
+    say({ stage: this.battle.stage + 1, won: true, result: this.progress.complete ? 'won' : undefined });
     this.save();
     this.game.score = this.progress.score;
     this.show(this.progress.complete ? 'complete' : 'cleared');
@@ -236,6 +245,7 @@ class LanternGuard extends Node2D {
   finish() {
     if (this.result.finished) return;
     this.completed = this.progress.complete;
+    say({ result: this.completed ? 'won' : 'quit' });
     this.result.set(this.progress.score + (this.screen === 'fight' || this.screen === 'lost' ? this.battle.score : 0));
     this.keys.clear(); this.castRequested = false; this.get_tree().cancel();
     this.game.audio?.pause();

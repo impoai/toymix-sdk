@@ -23,7 +23,7 @@ const {
   FixedStepClock,
 } = require('../../sdk/1.4/godot');
 const { Defense, readRoute } = require('./defense');
-const { heroes, invaders } = require('./campaign');
+const { stages, heroes, invaders } = require('./campaign');
 const { layout, hit, closest, target } = require('./layout');
 const { backdrop, drawHUD } = require('./hud');
 const field = require('./field'),
@@ -34,6 +34,7 @@ const field = require('./field'),
 const labels = require('./words.json');
 const api = { Vector2, Curve2D, SpriteLibrary2D, HealthComponent, Cooldown, Targeting2D, WaveSpawner, StatusEffect, StatusStack };
 const key = 'foxfire-grove-v1';
+const tellHost = (note) => globalThis.wx?.experimental?.progress?.(note);
 exports.bg = '#10243a';
 exports.night = true;
 exports.tuning = { cooldown: 14, fireRadius: 56, strength: 1 };
@@ -60,6 +61,7 @@ function session(game, host) {
   try {
     wins = readRoute(host.getStorageSync(key));
   } catch {}
+  if (wins.length) tellHost({ resumed: true });
   const art = artwork(api, host);
   return {
     wins,
@@ -144,6 +146,7 @@ class Watch extends Node2D {
     this.base = this.wins.slice(0, index).reduce((n, row) => n + row.score, 0);
     this.game.score = this.base;
     this.game.stage = index + 1;
+    tellHost({ stage: index + 1, of: stages.length });
     this.b = new Defense(index, api, (kind, src, amt) => this.event(kind, src, amt), tune);
     this.counts = this.b.counts;
   }
@@ -271,6 +274,7 @@ class Watch extends Node2D {
         this.banner = null;
         this.session.audio.pause();
         const won = kind !== 'lost';
+        tellHost({ stage: b.index + 1, won, stars: won ? b.stars : undefined });
         if (won) {
           this.wins[b.index] = { pass: b.index + 1, stars: b.stars, score: b.points };
           this.session.save();
@@ -309,6 +313,7 @@ class Watch extends Node2D {
     this.cancelPress();
     this.hold = false;
     this.leaving = true;
+    tellHost({ result: this.b.phase === 'final' ? 'won' : 'quit' });
     this.game.score = this.base + this.b.points;
     this.session.audio.pause();
     this.sfx.pause();

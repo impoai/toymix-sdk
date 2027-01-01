@@ -10,6 +10,7 @@ const { courses, readProgress, settled } = require('./course');
 const V = (x, y, z) => new Vector3(x, y, z);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const saveKey = 'tilt-harbor-v1';
+const progress = (note) => globalThis.wx?.experimental?.progress?.(note);
 exports.bg = '#173d51';
 exports.night = true;
 exports.words = words;
@@ -48,6 +49,7 @@ class TiltHarbor extends Node2D {
     this.game.score = this.completed.length * 300;
     this.hud = this.add_child(new Node2D()); this.hud._draw = () => this.drawHUD();
     this.buildCourse();
+    progress({ stage: this.level + 1, of: courses.length, resumed: this.level > 0 });
   }
   save() { try { wx.setStorageSync(saveKey, this.completed); } catch {} }
   solid(parent, size, position, color) {
@@ -84,7 +86,7 @@ class TiltHarbor extends Node2D {
       area.add_child(new CollisionShape3D(new SphereShape3D(0.48)));
       this.world.add_body(area);
       const disc = cylinder(area, 0.49, 0.04, '#317d88', V(0, -0.18, 0));
-      cylinder(area, 0.36, 0.048, '#d9caaa', V(0, -0.175, 0));
+      cylinder(area, 0.27, 0.048, '#d9caaa', V(0, -0.175, 0));
       const beacon = cylinder(area, 0.045, 0.75, '#f5d478', V(0.47, 0.12, -0.3));
       cylinder(beacon, 0.1, 0.14, '#fff0b8', V(0, 0.43, 0));
       return { area, disc, beacon };
@@ -105,6 +107,7 @@ class TiltHarbor extends Node2D {
   release() { this.pointer = null; this.targetTilt = new Vector2(); }
   finish() {
     if (this.ended || this.game.over) return;
+    progress({ result: this.completed.length === courses.length ? 'won' : 'quit' });
     this.ended = true; this.release(); this.game.finish(this.completed.length === courses.length);
   }
   get waitingForPlayer() { return !this.ended && (this.failed || this.clearing); }
@@ -120,6 +123,7 @@ class TiltHarbor extends Node2D {
         event.accept();
         if (this.clearing) this.level++;
         this.buildCourse();
+        progress({ stage: this.level + 1, of: courses.length });
       }
       return;
     }
@@ -127,7 +131,7 @@ class TiltHarbor extends Node2D {
       if (!event.is_pressed()) { if (event.index === this.pointer) this.release(); return; }
       const p = event.position;
       if (this.pointer !== null || p.y < 344 || p.y > 455 || p.x < 40 || p.x > 320) return;
-      this.pointer = event.index; this.origin = p.clone();
+      this.pointer = event.index; this.origin = p.clone(); this.learned = true;
     } else if (event instanceof InputEventScreenDrag && event.index === this.pointer) {
       const delta = event.position.sub(this.origin).div(65);
       this.targetTilt = new Vector2(clamp(delta.x, -1, 1), clamp(delta.y, -1, 1));
@@ -143,14 +147,14 @@ class TiltHarbor extends Node2D {
     const angular = this.board.rotation.sub(previous).div(dt);
     for (const body of this.world.bodies) if (body instanceof StaticBody3D) body.constant_angular_velocity = angular;
     this.world.step(dt);
-    if (this.ball.global_position.y < -2.4) { this.failed = true; this.delay = 0.32; this.release(); return; }
+    if (this.ball.global_position.y < -2.4) { this.failed = true; progress({ stage: this.level + 1, won: false }); this.delay = 0.32; this.release(); return; }
     const dock = this.docks[this.goal], local = this.board.to_local(this.ball.global_position);
     const inDock = dock.area.overlaps_body(this.ball) && Math.hypot(local.x - dock.area.position.x, local.z - dock.area.position.z) < 0.4;
     this.dwell = settled(inDock, this.ball.linear_velocity.length(), dt, this.dwell);
     if (this.dwell >= 0.5) {
       this.goal++; this.dwell = 0;
       if (this.goal === this.docks.length) {
-        this.completed.push(true); this.save(); this.game.gain(300, 180, 100, '#ffe3a1'); this.clearing = true; this.delay = 0.32; this.release();
+        this.completed.push(true); progress({ stage: this.level + 1, won: true }); this.save(); this.game.gain(300, 180, 100, '#ffe3a1'); this.clearing = true; this.delay = 0.32; this.release();
         if (this.completed.length === courses.length) this.finish();
       }
     }
@@ -163,7 +167,7 @@ class TiltHarbor extends Node2D {
   drawHUD() {
     const d = this.game.d, w = this.words;
     d.text(w.stages[this.level], 180, 72, 20, '#fff1d2', 300);
-    d.text(this.failed ? w.fell : this.clearing ? w.clear : w.objective, 180, 101, 13, '#d6eee6', 310);
+    d.text(this.failed ? w.fell : this.clearing ? w.clear : this.dwell > 0 ? w.hold : w.objective, 180, 101, 14, '#d6eee6', 310);
     for (let i = 0; i < this.docks.length; i++) {
       const x = 180 + (i - (this.docks.length - 1) / 2) * 26;
       d.ring(x, 125, 7, i < this.goal ? '#ffdd8d' : '#73a4ac', 1.5);
@@ -186,6 +190,13 @@ class TiltHarbor extends Node2D {
     d.line([130, 397, 230, 397], '#4b7d87', 1);
     d.line([180, 368, 180, 426], '#4b7d87', 1);
     d.ball(180 + this.tilt.x * 25, 397 + this.tilt.y * 25, 10, '#f2c777');
+    // Until the first touch, a ring shows the drag that sends the ball to the bright circle.
+    if (!this.learned) {
+      const t = Math.min(1, (this.age % 2) / 1.2), y = 397 - 26 * t;
+      d.line([180, 397, 180, 372], '#fff1d2', 3);
+      d.poly([180, 361, 171, 374, 189, 374], '#fff1d2');
+      d.ball(180, y, 11, '#fff8dccc'); d.ring(180, y, 14, '#ff8a5c', 4);
+    }
     d.text(w.drag, 180, 466, 12, '#d5e5d8', 310);
     if (this.dwell > 0) {
       d.box(140, 139, 80, 4, '#527f88', 2); d.box(140, 139, 80 * this.dwell / 0.5, 4, '#ffdc83', 2);

@@ -287,6 +287,25 @@ export function validateDesign(id, profile, stages) {
   );
 }
 
+/** What a toy tells its host about its stages and its result (progress-reports.md). A toy that says nothing has to say so here. */
+export function validateReport(id, report, files) {
+  const where = id + ' needs an entry in reports.json, see progress-reports.md';
+  assert(report && typeof report === 'object' && Object.keys(report).sort().join() === 'result,stages', where);
+  const { result, stages } = report;
+  assert(['goal', 'none'].includes(result), where + ': result');
+  assert(stages === 'endless' || (Number.isInteger(stages) && stages >= 0 && stages <= 9999), where + ': stages');
+  if (!files || (result === 'none' && stages === 0)) return;
+  const kit = ['game.js', 'player.js', 'round.js', 'base-round.js'];
+  const code = Object.entries(files).filter(([name]) => name.endsWith('.js') && !kit.includes(name)).map(([, data]) => data.toString()).join('\n');
+  const own = files['play.js'] ? '' : (files['game.js'] ?? '').toString();
+  // Most toys take only the save slot from checkpoint.js. Only its campaign says something.
+  const speaks = Object.entries(files).filter(([name, data]) => name.endsWith('.js') && !kit.includes(name) && /experimental\??\.progress/.test(data)
+    && (name !== 'checkpoint.js' || /\bcampaign\b/.test(code.replace(data.toString(), '')))).map(([, data]) => data.toString()).join('\n')
+    + (/experimental\??\.progress/.test(own) ? own : '');
+  assert(result === 'none' || /\bresult\b/.test(speaks) || /\bgoal\s*[:=]\s*true\b/.test(code), id + ' never says won or lost');
+  assert(stages === 0 || /\bstage\b/.test(speaks) || /\bstages\s*[:=]/.test(code), id + ' never says a cleared stage');
+}
+
 export const phoneFiles = ['credits.js', 'lobby.js', 'lobby.json', 'table-client.js', 'round-recap.js', 'round-recap.json', 'round-recap-view.js'];
 export const serverFiles = ['banter.js', 'banter.json', 'table-core.js'];
 
@@ -318,6 +337,8 @@ function linkParts(files, id) {
   for (const file of names) {
     if (file === 'vision.js') names.add('licenses/vision.json');
     else if (/^vision-[a-z-]+\.json$/.test(file)) names.add('assets/' + file.replace(/json$/, 'bin'));
+    else if (file === 'piano.js')
+      for (const note of readdirSync(join(root, 'parts/assets')).filter((name) => /^piano-\d+\.mp3$/.test(name)).sort()) names.add('assets/' + note);
     assert(!Object.hasOwn(files, file), 'Duplicate shared part ' + file + ' in ' + id);
     files[file] = readFileSync(join(root, 'parts', file));
   }
@@ -464,6 +485,7 @@ export function buildCatalog() {
   const catalog = JSON.parse(readFileSync(join(root, 'catalog.json')));
   const kit = shelves();
   const progression = JSON.parse(readFileSync(join(root, 'progression.json')));
+  const reports = JSON.parse(readFileSync(join(root, 'reports.json')));
   const scores = JSON.parse(kit.shared['scores.json']);
   const { themes } = JSON.parse(kit.shared['songbook.json']);
   const instruments = JSON.parse(readFileSync(join(root, 'instruments.json')));
@@ -520,13 +542,14 @@ export function buildCatalog() {
       const labels = JSON.parse(readFileSync(join(root, 'arcade/round-labels.json')));
       files['round-labels.json'] = Buffer.from(JSON.stringify({ ...labels, accent: holdScore }));
     }
+    if (!rooms.has(id)) validateReport(id, reports[id], godot ? undefined : files);
     const packRuntime = godot ? godotRuntime : sdk === undefined ? 1 : sdk === '1.1' ? 2 : sdk === '1.2' ? 3 : nextRuntime(sdk);
     assert(packRuntime && minRuntime >= toymixBaseline && supportsAnyHost({ minRuntime, packRuntime }), 'Invalid runtime for ' + id);
     if (phoneTilt !== undefined || minRuntime === tiltRuntime) assert(phoneTilt === true && minRuntime === tiltRuntime &&
       sdk === '2.0' && !camera && !faceMotion && !agent && !rooms.has(id) && !example && !godot && layout === 'arcade', 'Invalid tilt toy ' + id);
     if (faceMotion !== undefined || minRuntime === motionRuntime || minRuntime === faceRuntime)
       assert(['tilt', 'jaw'].includes(faceMotion) && sdk === '2.0' && [motionRuntime, faceRuntime].includes(minRuntime) &&
-        !camera && !phoneTilt && !agent && !rooms.has(id) && !example && !godot && layout === 'arcade', 'Invalid motion toy ' + id);
+        !camera && !phoneTilt && !agent && !rooms.has(id) && !example && !godot && ['arcade', 'table'].includes(layout), 'Invalid motion toy ' + id);
     if (tracking !== undefined || minRuntime === trackingRuntime) assert(['body', 'hand'].includes(tracking) && minRuntime === trackingRuntime &&
       camera === true, 'Invalid tracking toy ' + id);
     if (camera !== undefined) assert(camera === true && sdk === '2.0' && [cameraRuntime, trackingRuntime].includes(minRuntime) && !agent && !rooms.has(id) && !example, 'Invalid camera game ' + id);

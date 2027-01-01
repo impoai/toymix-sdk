@@ -393,7 +393,11 @@ function finish() {
   if (phase === 'done') return;
   phase = 'done';
   if (arcade && g.top > g.score) g.score = g.top;
+  // An open end card closes with the result that its own button gives.
+  if (!g.over) g.leave?.();
+  const early = !g.over && !g.ended;
   g.finish(g.win);
+  if (early) wx.experimental?.progress?.({ result: 'quit' });
   g.discard?.(g.win);
   g.scene.cancel?.();
   pointer = null;
@@ -449,6 +453,7 @@ function tapControl(x, y) {
       else if (g.words?.rules && Math.abs(y - 347) < 24) {
         returnTo = 'pause';
         phase = 'help';
+        wx.experimental?.progress?.({ help: true });
       }
     }
     if (Math.abs(y - 413) < 27) {
@@ -469,6 +474,7 @@ function tapControl(x, y) {
     pause();
     returnTo = beforePause === 'ready' ? 'ready' : 'pause';
     phase = 'help';
+    wx.experimental?.progress?.({ help: true });
     return true;
   }
   if (Math.hypot(x - buttonX, y - buttonY) < 28) {

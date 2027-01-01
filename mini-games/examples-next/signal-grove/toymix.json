@@ -13,27 +13,27 @@
   "copy": {
     "en": [
       "Signal Grove",
-      "Drag to turn the grove. Tap the amber lanterns."
+      "Turn the little forest and tap every yellow lantern that you find."
     ],
     "zh-Hans": [
       "信灯林地",
-      "拖动旋转林地，点亮琥珀灯。"
+      "转动小林子，找到黄灯就点它。"
     ],
     "zh-Hant": [
       "信燈林地",
-      "拖動旋轉林地，點亮琥珀燈。"
+      "轉動小林子，找到黃燈就點它。"
     ],
     "ja": [
       "灯りの森",
-      "ドラッグで森を回し、琥珀の灯りをタップ。"
+      "小さな森を回して、黄色いランタンを見つけよう。"
     ],
     "ko": [
       "신호의 숲",
-      "드래그로 숲을 돌리고 호박빛 등을 누르세요."
+      "작은 숲을 돌려 노란 등을 찾아 눌러요."
     ],
     "es": [
       "Arboleda de señales",
-      "Gira el bosque y toca los faroles ámbar."
+      "Gira el pequeño bosque y toca cada farol amarillo que encuentres."
     ]
   }
 }

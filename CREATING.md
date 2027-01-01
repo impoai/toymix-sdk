@@ -22,6 +22,25 @@ This is the one guide for every agent that makes a Toymix toy: a coding agent wi
 - Make a small complete toy first. Add to it in later versions.
 - For a change, read the current source first. Change only what the person asked for and keep everything else.
 
+## The first rule: the player knows how to play
+
+This comes before every idea about design. A person who has never seen the toy looks at one still picture of it, at any moment, and can answer four questions:
+
+1. **What must I do?** The task stays on the screen in one short sentence. A message about a mistake stands beside the task and never replaces it.
+2. **What do I touch?** The thing to move is marked, or already picked up.
+3. **Where does it go?** The target and the allowed places are visible before the player acts.
+4. **What just went wrong?** One short reason. "Try again" alone is not a reason.
+
+Three things make people leave, even when every sentence is correct:
+
+- **Reading before playing.** Nobody reads instructions and then plays. The first round has to work for a person who read nothing: one thing to touch, one place to go, one visible effect. Add the second rule only when the player has used the first one. The rules page is for looking something up later. If the toy cannot be started without it, the toy is wrong, not the player.
+- **Correct words that nobody understands.** Write what the hand does and what happens then: "Drag the boat to the light." Do not describe the system: "Allocate capacity across routes." One action in a sentence, everyday words, no invented terms, at most about 12 Chinese characters or 8 English words. When a sentence needs a second sentence to explain it, change the screen.
+- **Arithmetic in the head.** Do not make the player add, compare or plan with numbers to know what to do. Let the toy calculate and show the result as a picture before the player lets go: a bar that fills, a scale that tips, an outline that fits or does not. Only a toy whose fun is numbers, such as Sudoku, may ask for them, and it starts with one small sum.
+
+Use one kind of action in the whole toy. Show each new thing once on the real screen, with a dotted line or a moving finger from the thing to its target, and then let the player do it. Text alone does not teach. In a puzzle, show the task and the action, and leave the answer to the player. A toy for free play has no task: it shows what to touch and answers the first touch at once.
+
+Look at every kind of level at its start, after a mistake, after a hint and half finished. When one of the four answers is missing, change the screen. Do not publish before that. Playing the right answers by script proves that a level can be finished. It does not prove that a person understands it.
+
 ## The project
 
 | Part | What it is |
@@ -71,6 +90,31 @@ exports.create = scene(class extends Node2D {
 - Submit the result once, through the framework. The app owns the result, replay and sharing screens. Do not draw a substitute.
 - A toy for free play can open directly into touch, with no score, timer, goal or ending. Give it continuous feedback, a reset the person can find and saved creations or preferences where they help.
 - A campaign starts at the next earned stage. Only clearing a stage unlocks the next one. Add no level picker, skip or jump button.
+
+## Levels and wins
+
+Toymix counts the time and the touches of every toy itself. It cannot see the levels, or whether the player won. A toy that has them says so, and then Toymix can count how far players get. Nothing changes on the screen.
+
+| The toy has | Write in `play.js` |
+| --- | --- |
+| A goal, and `finish(true)` always means that the player reached it | `exports.goal = true;` |
+| Levels in `this.game.stage`, which grows by one only when a level is cleared | `exports.stages = 12;`, or `true` when there is no last level |
+| A goal or levels that the toy keeps in its own way | The call below, once for each change |
+| Only a score, or free play | Nothing |
+
+```js
+wx.experimental?.progress?.({ stage: 3, of: 12 });                 // the player enters level 3. Add resumed: true when it comes from a save
+wx.experimental?.progress?.({ stage: 3, of: 12, won: false });     // one failed try
+wx.experimental?.progress?.({ stage: 3, of: 12, won: true, stars: 2 }); // cleared
+wx.experimental?.progress?.({ result: 'won' });                    // the round ends, before finish. Or 'lost'
+```
+
+- Say what the rules of the toy decided, at the moment when they decide it. Never in `_physics_process`, `_draw` or a loop.
+- Give `of`, the number of levels, in every note. Leave it out only when there is no last level. Clearing the last level is how Toymix knows that the whole toy is done.
+- For the levels, use either the export or the call. Both together count a cleared level twice.
+- Practice, a demonstration and a level that plays by itself say nothing.
+- Finish in the shared pause menu and the rules page are counted already. A toy with its own button for them says `{ result: 'quit' }` or `{ help: true }`.
+- Numbers are whole: `stage` and `of` from 1 to 9999, `stars` from 0 to 99. Names and texts are ignored. Keep both `?.`, because an older app does not have the call.
 
 ## Saves
 

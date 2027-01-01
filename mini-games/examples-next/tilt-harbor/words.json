@@ -7,18 +7,19 @@
       "The Long Turn",
       "Cargo Channel"
     ],
-    "objective": "Hold the cargo still in each glowing dock.",
-    "drag": "Drag to tilt · release to level",
-    "fell": "Cargo overboard",
+    "objective": "Roll the ball into the bright circle and stop there.",
+    "drag": "Drag the round pad. The pier tilts that way.",
+    "fell": "The ball fell into the water.",
     "retry": "Retry this pier",
-    "clear": "Delivery secured",
+    "clear": "Well done!",
     "rules": [
-      "Tilt the wooden pier with the brass control below it. Drag right or left and up or down. Release to level the pier; the cargo keeps rolling.",
-      "Roll the cargo to the gold dock, then hold it still until the bar fills. Visit the glowing docks in order. Teal docks wait their turn.",
-      "Complete each of the three piers to earn 300 points. A fall keeps you on the same pier. Retry restores its cargo and docks without adding points.",
-      "The third pier has a ramp. End the trip from the menu to submit the current score, including zero.",
-      "Choose when to start each new pier. A local save resumes at the first unfinished pier. A completed trip restarts at pier one."
-    ]
+      "Drag the round pad, and the pier tilts the same way. Let go, and it gets level.",
+      "Roll the ball into the bright circle. Keep it still until the bar is full.",
+      "With more circles, the next one gets bright. Go to them one after another.",
+      "When the ball falls into the water, only this pier starts again.",
+      "There are three piers. Finished piers are kept until you have done all three."
+    ],
+    "hold": "Good. Hold it still!"
   },
   "zh-Hans": {
     "next": "下一座码头",
@@ -28,18 +29,19 @@
       "长弯航道",
       "货运水道"
     ],
-    "objective": "让货物依次停稳在发光泊位。",
-    "drag": "拖动倾斜 · 松手回平",
-    "fell": "货物落水了",
+    "objective": "把球滚进发亮的圆圈，停在里面。",
+    "drag": "拖动圆盘，码头就往那边斜。",
+    "fell": "球掉进水里了。",
     "retry": "重试当前码头",
-    "clear": "运送完成",
+    "clear": "做到了！",
     "rules": [
-      "拖动下方黄铜操控盘，让木码头左右或前后倾斜。松手后码头回平，货物仍会继续滚动。",
-      "将货物滚到金色泊位，停稳至进度条填满。按顺序到达发光泊位，青色泊位暂时等待。",
-      "共有三个码头，每完成一个得300分。落水后留在当前码头。重试会重置货物和泊位，不会加分。",
-      "第三座码头有斜坡。从菜单结束本局会提交当前得分，零分也可提交。",
-      "送达后点按钮前往下一座码头。有本地存档时从首个未完成的码头继续。全部送达后，新局从第一座开始。"
-    ]
+      "拖动下面的圆盘，码头就往那边斜。松手，码头就放平。",
+      "把球滚进发亮的圆圈，停住，直到小条变满。",
+      "有好几个圆圈时，按亮起来的顺序一个一个去。",
+      "球掉进水里，只重来这一座码头。",
+      "一共三座码头。走过的会记住，三座都完成后从头开始。"
+    ],
+    "hold": "好，稳住别动！"
   },
   "zh-Hant": {
     "next": "下一座碼頭",
@@ -49,18 +51,19 @@
       "長彎航道",
       "貨運水道"
     ],
-    "objective": "讓貨物依序停穩在發光泊位。",
-    "drag": "拖動傾斜 · 放手回平",
-    "fell": "貨物落水了",
+    "objective": "把球滾進發亮的圓圈，停在裡面。",
+    "drag": "拖動圓盤，碼頭就往那邊斜。",
+    "fell": "球掉進水裡了。",
     "retry": "重試目前碼頭",
-    "clear": "運送完成",
+    "clear": "做到了！",
     "rules": [
-      "拖動下方黃銅操控盤，讓木碼頭左右或前後傾斜。放手後碼頭回平，貨物仍會繼續滾動。",
-      "將貨物滾到金色泊位，停穩至進度條填滿。依序到達發光泊位，青色泊位暫時等待。",
-      "共有三個碼頭，每完成一個得300分。落水後留在目前碼頭。重試會重設貨物和泊位，不會加分。",
-      "第三座碼頭有斜坡。從選單結束本局會提交目前分數，零分也可提交。",
-      "送達後點按鈕前往下一座碼頭。有本機存檔時從首個未完成的碼頭繼續。全部送達後，新局從第一座開始。"
-    ]
+      "拖動下面的圓盤，碼頭就往那邊斜。放手，碼頭就放平。",
+      "把球滾進發亮的圓圈，停住，直到小條變滿。",
+      "有好幾個圓圈時，按亮起來的順序一個一個去。",
+      "球掉進水裡，只重來這一座碼頭。",
+      "一共三座碼頭。走過的會記住，三座都完成後從頭開始。"
+    ],
+    "hold": "好，穩住別動！"
   },
   "ja": {
     "next": "次の桟橋",
@@ -70,18 +73,19 @@
       "大きな曲がり角",
       "貨物の水路"
     ],
-    "objective": "光る停泊所で順に荷物を止めよう。",
-    "drag": "ドラッグで傾ける・離すと水平に",
-    "fell": "荷物が海に落ちた",
+    "objective": "ボールを光る円へ転がして、止めよう。",
+    "drag": "丸いパッドをドラッグすると、桟橋がかたむく。",
+    "fell": "ボールが水に落ちた。",
     "retry": "この桟橋をやり直す",
-    "clear": "配達完了",
+    "clear": "できた！",
     "rules": [
-      "下の真ちゅうのパッドを上下左右にドラッグすると、木の桟橋が傾きます。離すと水平に戻りますが、荷物は転がり続けます。",
-      "金色の停泊所に荷物を運び、バーが満ちるまで静止させます。光る順に進んでください。青緑の停泊所はまだ待機中です。",
-      "桟橋は3つ。1つクリアするたびに300点です。落ちても同じ桟橋をやり直せます。やり直しでは荷物と停泊所が戻り、点数は増えません。",
-      "3つ目の桟橋には坂があります。メニューから終了すると0点でも現在の得点が記録されます。",
-      "配送後にボタンで次の桟橋へ進みます。保存時は未達成の桟橋から再開し、全達成後は最初に戻ります。"
-    ]
+      "丸いパッドをドラッグすると、桟橋が同じ向きにかたむく。はなすと平らになる。",
+      "ボールを光る円に入れ、バーがいっぱいになるまで止めよう。",
+      "円がいくつもあるときは、光った順に進もう。",
+      "水に落ちたら、その桟橋だけやり直す。",
+      "桟橋は3つ。終えた桟橋は、3つ全部終えるまで残る。"
+    ],
+    "hold": "いいね。そのまま動かさないで！"
   },
   "ko": {
     "next": "다음 부두",
@@ -91,18 +95,19 @@
       "긴 굽이",
       "화물 수로"
     ],
-    "objective": "빛나는 정박지마다 화물을 멈추세요.",
-    "drag": "드래그해 기울이기 · 놓으면 수평",
-    "fell": "화물이 물에 빠졌어요",
+    "objective": "공을 빛나는 원으로 굴려서 멈춰요.",
+    "drag": "둥근 판을 끌면 부두가 그쪽으로 기울어요.",
+    "fell": "공이 물에 빠졌어요.",
     "retry": "이 부두 다시 도전",
-    "clear": "배달 완료",
+    "clear": "해냈어요!",
     "rules": [
-      "아래 황동 패드를 상하좌우로 드래그하면 나무 부두가 기울어요. 놓으면 수평으로 돌아오지만 화물은 계속 굴러요.",
-      "금빛 정박지로 화물을 옮기고 막대가 찰 때까지 멈추세요. 빛나는 순서대로 방문하세요. 청록색 정박지는 대기 중이에요.",
-      "부두는 세 곳이며 한 곳을 마칠 때마다 300점이에요. 빠져도 같은 부두에 남아요. 다시 도전하면 화물과 정박지가 초기화되며 점수는 늘지 않아요.",
-      "세 번째 부두에는 경사로가 있습니다. 메뉴에서 종료하면 0점도 기록됩니다.",
-      "배송 후 버튼으로 다음 부두로 이동합니다. 저장된 게임은 첫 미완료 부두부터, 모두 완료한 후에는 첫 부두부터 시작합니다."
-    ]
+      "둥근 판을 끌면 부두가 같은 쪽으로 기울어요. 놓으면 평평해져요.",
+      "공을 빛나는 원에 넣고, 막대가 찰 때까지 멈춰요.",
+      "원이 여러 개면 빛나는 순서대로 가요.",
+      "공이 물에 빠지면 이 부두만 다시 해요.",
+      "부두는 세 곳이에요. 끝낸 부두는 모두 끝낼 때까지 남아요."
+    ],
+    "hold": "좋아요. 그대로 멈춰요!"
   },
   "es": {
     "next": "Siguiente muelle",
@@ -112,17 +117,18 @@
       "El gran giro",
       "Canal de carga"
     ],
-    "objective": "Detén la carga en cada atraque iluminado.",
-    "drag": "Arrastra para inclinar · suelta para nivelar",
-    "fell": "Carga al agua",
+    "objective": "Lleva la bola al círculo brillante y párala allí.",
+    "drag": "Arrastra el mando redondo y el muelle se inclina.",
+    "fell": "La bola cayó al agua.",
     "retry": "Reintentar este muelle",
-    "clear": "Entrega completada",
+    "clear": "¡Conseguido!",
     "rules": [
-      "Arrastra el mando de latón de abajo en cualquier dirección para inclinar el muelle. Al soltarlo, el muelle se nivela, pero la carga sigue rodando.",
-      "Lleva la carga al atraque dorado y mantenla quieta hasta llenar la barra. Visita los atraques iluminados en orden. Los de color verde azulado esperan su turno.",
-      "Completa tres muelles. Cada uno da 300 puntos. Si caes, sigues en el mismo muelle. Reintentar restaura la carga y los atraques sin sumar puntos.",
-      "El tercer muelle tiene una rampa. Al terminar desde el menú se registra la puntuación actual, incluso cero.",
-      "Pulsa el botón para pasar al siguiente muelle. La partida guardada se reanuda en el primero pendiente. Al completar todos, vuelves al inicio."
-    ]
+      "Arrastra el mando redondo y el muelle se inclina hacia ese lado. Suelta y queda plano.",
+      "Mete la bola en el círculo brillante y no la muevas hasta que se llene la barra.",
+      "Si hay más círculos, ve a ellos en el orden en que brillan.",
+      "Si la bola cae al agua, solo se repite este muelle.",
+      "Hay tres muelles. Los hechos se guardan hasta terminar los tres."
+    ],
+    "hold": "Bien. ¡No la muevas!"
   }
 }

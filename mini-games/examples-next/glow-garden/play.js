@@ -10,6 +10,7 @@ const words = require('./words.json');
 const key = 'glow-garden-v1';
 /** @type {CanvasMaterial2D['preset'][]} */
 const effects = ['none', 'ripple', 'fire', 'ice', 'flash', 'outline', 'glow'];
+const tellHost = (note) => globalThis.wx?.experimental?.progress?.(note);
 exports.bg = '#122e36';
 exports.night = true;
 exports.words = words;
@@ -23,6 +24,7 @@ class Garden extends Node2D {
     let saved = null;
     try { saved = wx.getStorageSync?.(key); } catch {}
     this.round = new GardenRound(saved);
+    tellHost({ stage: this.round.gate + 1, of: 6, resumed: this.round.gate > 0 });
     this.words = words[this.game.language] || words.en;
     this.save_clock = 0; this.effect = 0; this.pointer = null; this.submitted = false;
     this.pool = new ParticlePool2D(128, 51);
@@ -88,9 +90,11 @@ class Garden extends Node2D {
     this.pool.update(dt, this.reduced_motion);
     this.sync();
     if (phase === 'cleared') return;
+    if (phase !== this.round.phase) tellHost({ stage: gate + 1, won: this.round.phase !== 'failed' });
     this.save_clock += dt;
     if (this.save_clock >= 1 || gate !== this.round.gate || phase !== this.round.phase) { this.save_clock = 0; this.save(); }
     if (this.round.phase === 'finished' || this.round.phase === 'failed') {
+      tellHost({ result: this.round.phase === 'finished' ? 'won' : 'lost' });
       this.game.finish(this.round.phase === 'finished');
     }
   }
@@ -108,7 +112,7 @@ class Garden extends Node2D {
           (event instanceof InputEventScreenTouch && event.pressed && !event.canceled &&
            p.x >= 52 && p.x <= 308 && p.y >= 395 && p.y <= 443)) {
         event.accept();
-        if (this.round.advance()) { this.pointer = null; this.sync(); this.save(); }
+        if (this.round.advance()) { tellHost({ stage: this.round.gate + 1 }); this.pointer = null; this.sync(); this.save(); }
       }
       return;
     }

@@ -4,6 +4,7 @@ const { RiverRun, readTuning, ROUND_SECONDS } = require('./model');
 const words = require('./words.json');
 exports.tuning = { acceleration: 800, drag: 5, current: 63 };
 exports.words = words;
+exports.goal = true;
 exports.bg = '#1d3639';
 exports.cover = (d) => d.tile('#1d3639', '#10282c', () => {
   d.poly([50, 15, 66, 72, 50, 88, 34, 72], '#e9d9b0');

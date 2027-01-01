@@ -12,6 +12,7 @@ exports.night = true;
 exports.fps = 60;
 exports.playerLayout = true;
 exports.words = words;
+exports.goal = true;
 exports.cover = d => d.tile('#286f77', '#102b41', () => paint.cover(d.ctx));
 
 const V = (x, y) => new Vector2(x, y);

@@ -6,27 +6,27 @@
   "copy": {
     "en": [
       "Tilt Harbor",
-      "Drag the brass control to tilt the pier."
+      "Tilt the pier, roll the ball into the bright circle and stop it there."
     ],
     "zh-Hans": [
       "摇摆港湾",
-      "拖动黄铜操控盘，倾斜码头。"
+      "倾斜码头，把球滚进发亮的圆圈，停在里面。"
     ],
     "zh-Hant": [
       "搖擺港灣",
-      "拖動黃銅操控盤，傾斜碼頭。"
+      "傾斜碼頭，把球滾進發亮的圓圈，停在裡面。"
     ],
     "ja": [
       "ゆらゆら港",
-      "真ちゅうのパッドをドラッグして桟橋を傾けよう。"
+      "桟橋をかたむけて、ボールを光る円へ転がし、そこで止めよう。"
     ],
     "ko": [
       "흔들리는 항구",
-      "황동 패드를 드래그해 부두를 기울이세요."
+      "부두를 기울여 공을 빛나는 원으로 굴리고 멈춰요."
     ],
     "es": [
       "Puerto Inclinado",
-      "Arrastra el mando de latón para inclinar el muelle."
+      "Inclina el muelle, lleva la bola al círculo brillante y párala allí."
     ]
   }
 }

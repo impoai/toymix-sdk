@@ -12,12 +12,14 @@ const {
   scene,
 } = require('../../sdk/1.5/godot');
 const words = require('./words.json');
+const progress = (note) => globalThis.wx?.experimental?.progress?.(note);
 const V = (x, y) => new Vector2(x, y),
   I = (x, y) => new Vector2i(x, y),
   cream = '#fff2cf',
   ink = '#184953';
 exports.bg = ink;
 exports.words = words;
+exports.goal = true;
 exports.fps = 60;
 exports.cover = (d) =>
   d.tile('#78bba4', '#245569', () => {
@@ -89,6 +91,7 @@ class River extends Node2D {
     const p = e.world_position;
     if (p.y > 427 && p.x > 258) {
       this.game.finish(false);
+      progress({ result: 'quit' });
       return;
     }
     if (p.x < 140 || p.x > 220 || p.y < 145 || p.y > 337) return;

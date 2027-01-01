@@ -5,6 +5,7 @@ const {
   BoxMesh, CylinderMesh, SphereMesh, DirectionalLight3D, Gesture2D, GLTFDocument, ResourceLoader, scene,
 } = require('../../sdk/2.0/godot');
 const words = require('./words.json');
+const progress = (note) => globalThis.wx?.experimental?.progress?.(note);
 const V = (x,y,z) => new Vector3(x,y,z);
 const compareButtons = [
   {mode:'auto',x:24,y:362,width:154,height:44,key:'webgl'},
@@ -15,6 +16,7 @@ const palette = { ink:'#163c40', moss:'#458970', jade:'#75b789', amber:'#ffbe4c'
 exports.bg = '#142e3a';
 exports.time = 75;
 exports.words = words;
+exports.goal = true;
 exports.fps = 60;
 exports.cover = d => d.tile('#142e3a','#367968',() => {
   d.oval(50,73,39,16,'#376b63'); d.box(45,41,10,29,'#b0744e',3);
@@ -79,7 +81,11 @@ class SignalGrove extends Node2D {
     this.targets=[];
     this.spawn();
     this.touch=new Gesture2D({threshold:6});
-    this.touch.dragged.connect((p,delta) => { if(!this.game.over && !this.waitingForPlayer) this.grove.rotation.y+=delta.x*.012; });
+    this.touch.dragged.connect((p,delta) => {
+      if(this.game.over || this.waitingForPlayer) return;
+      this.grove.rotation.y+=delta.x*.012; this.turned=(this.turned || 0)+Math.abs(delta.x);
+    });
+    this.clock=0;
     this.touch.tapped.connect(p=>this.collect(p));
     this.touch.double_tapped.connect(p=>this.collect(p));
     const overlay=this.add_child(new Node2D()); overlay._draw=()=>this.overlay();
@@ -156,6 +162,7 @@ class SignalGrove extends Node2D {
       this.targets.push(target);
     }
     this.game.stage=this.wave+1;
+    progress({stage:this.wave+1,of:3});
   }
   collect(point) {
     if(this.game.over || this.closed || this.waitingForPlayer) return;
@@ -164,6 +171,7 @@ class SignalGrove extends Node2D {
     node.taken=true; node.hide(); this.taken++;
     this.game.gain(100,point.x,point.y,palette.amber);
     if(this.targets.every(t=>t.taken)) {
+      progress({stage:this.wave+1,won:true});
       if(this.wave===2) { this.game.finish(true); return; }
       this.delay=.32; this.waitingForPlayer=true;
     }
@@ -177,7 +185,7 @@ class SignalGrove extends Node2D {
   _unhandled_input(event) {
     if(this.compare && this.compare_input(event)) return;
     if(event.position && event.pressed && event.position.y>408 && event.position.y<456 && event.position.x>236) {
-      event.accept(); if(!this.game.over) this.game.finish(false); return;
+      event.accept(); if(!this.game.over) { this.game.finish(false); progress({result:'quit'}); } return;
     }
     if(this.waitingForPlayer) {
       if((event instanceof InputEventKey && event.is_pressed() && !event.echo && event.keycode==='Enter') ||
@@ -191,6 +199,7 @@ class SignalGrove extends Node2D {
   }
   _process(delta) {
     if(this.waitingForPlayer) { this.delay=Math.max(0,this.delay-delta); return; }
+    this.clock+=delta;
     for(const target of this.targets) if(target.model && !this.reduced_motion) target.model.update(delta);
   }
   _exit_tree() {
@@ -200,7 +209,8 @@ class SignalGrove extends Node2D {
   overlay() {
     const d=this.game.d;
     d.box(20,63,320,55,'#12353ae8',16);
-    d.text(this.words.find,180,81,15,palette.cream,292);
+    const left=this.targets.filter(target=>!target.taken).length;
+    d.text(!(this.turned>60) && !this.taken?this.words.first:left===1?this.words.one:this.words.more.replace('{n}',left),180,81,15,palette.cream,292);
     d.text(this.words.wave+' '+(this.wave+1)+' / 3',91,103,13,'#b8d8ce',116);
     for(let i=0;i<9;i++) {
       const x=173+i*15+Math.floor(i/3)*8, lit=i<this.taken;
@@ -211,6 +221,13 @@ class SignalGrove extends Node2D {
     }
     if(this.game.over) return;
     if(this.compare) this.draw_compare();
+    // A dot goes left and right until the player has turned the grove.
+    if(!(this.turned>60) && !this.waitingForPlayer) {
+      const y=this.compare?326:366, x=180+62*Math.sin((this.clock || 0)*2.2);
+      d.line([104,y,256,y],'#fff2d177',4);
+      for(const s of [-1,1]) d.poly([180+s*92,y,180+s*76,y-9,180+s*76,y+9],palette.cream);
+      d.ball(x,y,13,palette.amber); d.ring(x,y,16,palette.cream,3);
+    }
     d.box(238,412,102,46,'#234e53',14); d.text(this.words.end,289,435,13,palette.cream,90);
     if(this.waitingForPlayer) {
       d.box(20,416,204,46,'#513922',15);

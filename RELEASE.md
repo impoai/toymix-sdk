@@ -1,25 +1,22 @@
-# Toymix SDK 2.7.0
+# Toymix SDK 2.8.0
 
-**You can now publish a game made in the Godot editor.** Export the project to one file, `game.pck`, put it next to a small `toymix.json`, and publish it. Toymix has the engine. The game runs on the Web and in the iOS and Android apps.
+**A toy can now say which level the player is in, and whether the player won.** Toymix counts the time and the touches of every toy itself, but only the toy knows its levels and its goal. Most toys need one line in `play.js`:
 
-```sh
-godot --headless --path ./my-project --export-pack Web ./my-toy/game.pck
-node toymix.mjs whoami --no-open
-node toymix.mjs inspect ./my-toy
-node toymix.mjs publish ./my-toy --no-open
+```js
+exports.goal = true;   // finish(true) always means that the player reached the goal
+exports.stages = 12;   // this.game.stage is the level, and grows by one only when a level is cleared
 ```
 
-- **What it needs:** Godot 4.6 with GDScript, the Compatibility renderer, a Web export without threads and extensions, and at most 8 MiB.
-- **Your source stays with you.** Toymix gets only the exported file. So a Godot toy has no Remix, no `pull` and no changes on the phone. Keep your project.
-- **`inspect` explains a wrong export:** another Godot version, encryption, native code or a file that is too big.
-- **Update it** by exporting to the same folder and running `publish` again. The link and the players' saves stay.
+- **A toy that keeps its own levels** makes one call for each change: `wx.experimental?.progress?.({ stage: 3, of: 12, won: true })`. It can also tell a failed try, stars and a result.
+- **A Godot game** sends the same note with `toymix.progress(JSON.stringify({...}))`.
+- **A toy with only a score, or for free play,** needs nothing.
+- **`inspect` shows `progress`:** whether a JavaScript toy says anything about levels or wins.
+- **Nothing changes on the screen.** Names and texts in a note are ignored. An older app ignores the call.
 
-[GODOT.md](https://github.com/impoai/toymix-sdk/blob/v2.7.0/scripts/mini-games/sdk-next/GODOT.md) has the export settings, the calls for progress and score, and a complete `toymix.json`.
+[Levels and wins](https://github.com/impoai/toymix-sdk/blob/v2.8.0/CREATING.md#levels-and-wins) has the fields and the rules. [GODOT.md](https://github.com/impoai/toymix-sdk/blob/v2.8.0/scripts/mini-games/sdk-next/GODOT.md#levels-and-wins) has the GDScript.
 
-**Nothing you have stops working.** JavaScript toys keep SDK profile 2.0, their commands and their Remix choice. SDK 2.6.0 and earlier versions still publish them. A Godot toy needs SDK 2.7.0.
+**Nothing you have stops working.** Toys keep their SDK profile, commands, saves and Remix choice. To add the reports to a published toy, change the source and run `publish` again. The included examples and shared player files are current.
 
-The included examples and shared player files are also current: they have the pause menu, round controls and safe widths that the service already uses.
+Download the archive and `SHA256SUMS`, verify the file and extract it. See the [quick start](https://github.com/impoai/toymix-sdk/blob/v2.8.0/QUICKSTART.md), [agent instructions](https://github.com/impoai/toymix-sdk/blob/v2.8.0/AGENT_GUIDE.md) and [publishing guide](https://github.com/impoai/toymix-sdk/blob/v2.8.0/PUBLISHING.md).
 
-Download the archive and `SHA256SUMS`, verify the file and extract it. See the [quick start](https://github.com/impoai/toymix-sdk/blob/v2.7.0/QUICKSTART.md), [agent instructions](https://github.com/impoai/toymix-sdk/blob/v2.7.0/AGENT_GUIDE.md) and [publishing guide](https://github.com/impoai/toymix-sdk/blob/v2.7.0/PUBLISHING.md).
-
-This is a prerelease. The pack check ran on six real Godot exports. Nobody has published a Godot toy with it yet.
+This is a prerelease. Its code for login and upload is the same as in 2.7.0, which published twelve JavaScript toys and one Godot toy on January 1, 2027. Nobody has published with 2.8.0 itself yet.

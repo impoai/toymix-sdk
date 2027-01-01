@@ -12,12 +12,14 @@ const {
   scene,
 } = require('../../sdk/1.5/godot');
 const words = require('./words.json');
+const progress = (note) => globalThis.wx?.experimental?.progress?.(note);
 const V = (x, y) => new Vector2(x, y),
   cream = '#ffedc1',
   ink = '#183e49',
   gold = '#f7bd66';
 exports.bg = ink;
 exports.words = words;
+exports.goal = true;
 exports.night = true;
 exports.fps = 60;
 exports.cover = (d) =>
@@ -52,6 +54,7 @@ class Ferry extends Node2D {
     this.add_child(new RopeJoint2D(null, this.deck, this.anchorL, this.deck.to_global(V(-48, -4)), 205));
     this.add_child(new RopeJoint2D(null, this.deck, this.anchorR, this.deck.to_global(V(48, -4)), 205));
     this.load();
+    progress({ stage: 1, of: 3 });
     this.deck._draw = () => {
       const d = this.game.d;
       d.box(-54, -5, 108, 19, '#0e343c', 7);
@@ -86,17 +89,19 @@ class Ferry extends Node2D {
     if (this.waitingForPlayer) {
       if (this.delay || !e.pressed || e.canceled || e.echo) return;
       const touch = e instanceof InputEventScreenTouch && e.world_position.y > 421 && e.world_position.y < 471;
-      if (touch && e.world_position.x > 266) { this.game.finish(false); return; }
+      if (touch && e.world_position.x > 266) { this.game.finish(false); progress({ result: 'quit' }); return; }
       if ((touch && e.world_position.x >= 14 && e.world_position.x <= 248) ||
           (e instanceof InputEventKey && e.keycode === 'Enter')) {
         this.waitingForPlayer = false;
         this.load();
+        progress({ stage: this.deliveries + 1, of: 3 });
       }
       return;
     }
     if (e instanceof InputEventScreenTouch) {
       if (e.pressed && e.world_position.y > 421 && e.world_position.x > 266) {
         this.game.finish(false);
+        progress({ result: 'quit' });
         return;
       }
       if (e.pressed && this.hold === null) {
@@ -132,6 +137,7 @@ class Ferry extends Node2D {
     if (this.steady > 0.65) {
       this.steady = 0;
       this.deliveries++;
+      progress({ stage: this.deliveries, won: true });
       this.game.gain(100, this.deck.position.x, this.deck.position.y - 30, cream);
       this.hold = null;
       this.side = 0;
@@ -143,7 +149,10 @@ class Ferry extends Node2D {
       this.delay = 0.32;
       return;
     }
-    if (this.crate.position.y > 437 || this.clock > 75) this.game.finish(false);
+    if (this.crate.position.y > 437 || this.clock > 75) {
+      progress({ stage: this.deliveries + 1, won: false });
+      this.game.finish(false);
+    }
   }
   _draw() {
     const d = this.game.d,

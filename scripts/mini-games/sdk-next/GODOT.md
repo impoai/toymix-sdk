@@ -35,11 +35,31 @@ func _notification(what: int) -> void:
 | --- | --- |
 | `ready()` | Call it when the first scene is drawn. The cover stays until then, for at most 8 seconds |
 | `save(text)`, `saved()` | Keep and read progress. `user://` is empty at every start |
-| `finish(score)` | Send one whole score when a round ends |
+| `finish(score)` | Send one whole score when a round ends. Toymix then closes the game and shows the result with Play again, so do not draw a result screen |
+| `progress(json)` | Tell Toymix about levels and wins, as the next section says |
 | `edge("top")` | The part of the screen, 0 to 1, that the phone covers on that side. Also `bottom`, `left` and `right` |
 | `vibrate("light")` | A short haptic: `light`, `medium`, `heavy` or `long` |
 
 Toymix pauses the whole game when the player leaves. The game hears it as `NOTIFICATION_WM_WINDOW_FOCUS_OUT`.
+
+## Levels and wins
+
+Toymix cannot see the levels of a game, or whether the player won. A game that has them says so, and then Toymix can count how far players get.
+
+```gdscript
+func tell(note: Dictionary) -> void:
+	# An older app does not have the call. Reading it gives null there, and calling it is an error.
+	if toymix and toymix.progress != null:
+		toymix.progress(JSON.stringify(note))
+
+func enter_level(number: int) -> void:
+	tell({ "stage": number, "of": LEVELS })
+
+func level_cleared(number: int) -> void:
+	tell({ "stage": number, "of": LEVELS, "won": true })
+```
+
+Use `"won": false` for a failed try, and `{ "result": "won" }` or `{ "result": "lost" }` before `finish` when the round has a goal. A player who stops early is `{ "result": "quit" }`. Call it once for each change, never in `_process`. A game with only a score says nothing. The fields and the other rules are in [CREATING.md](CREATING.md#levels-and-wins).
 
 ## Export and publish
 

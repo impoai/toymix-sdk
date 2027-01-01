@@ -5,10 +5,10 @@
     "find": "Find three amber lanterns",
     "end": "End round",
     "rules": [
-      "Drag left or right to turn the grove.",
-      "Tap an amber lantern when you can see it.",
-      "Trees and the stone tower block taps. Find nine lanterns in three waves.",
-      "Each lantern earns 100 points. The round ends at 9 lanterns or 75 seconds. Time stops between waves."
+      "Drag left or right to turn the forest.",
+      "Tap a yellow lantern as soon as you see it.",
+      "Trees and the tower can hide a lantern. Turn until you see it.",
+      "Find three lanterns three times before the time runs out."
     ],
     "webgl": "WebGL2 · Auto",
     "canvas": "Canvas",
@@ -18,7 +18,10 @@
     "model_glb": "GLB lanterns",
     "model_loading": "Basic · loading GLB",
     "model_fallback": "Basic fallback",
-    "model_mixed": "GLB + basic"
+    "model_mixed": "GLB + basic",
+    "first": "Drag left or right to turn the forest.",
+    "more": "Find {n} yellow lanterns and tap them.",
+    "one": "One more yellow lantern. Turn and tap it."
   },
   "zh-Hans": {
     "next": "下一轮",
@@ -26,10 +29,10 @@
     "find": "找出三盏琥珀灯",
     "end": "结束本局",
     "rules": [
-      "左右拖动，旋转林地。",
-      "看到琥珀灯时，点一下收集。",
-      "树和石塔会挡住点击。分三轮找出九盏灯。",
-      "每盏灯得 100 分。集齐 9 盏或用完 75 秒结束。轮次之间暂停计时。"
+      "左右拖动，林子就会转。",
+      "看到黄灯就点它。",
+      "树和石塔会挡住灯，转到看得见再点。",
+      "时间用完之前，找三次，每次三盏灯。"
     ],
     "webgl": "WebGL2 · 自动",
     "canvas": "Canvas",
@@ -39,7 +42,10 @@
     "model_glb": "GLB 模型",
     "model_loading": "基础模型 · 载入中",
     "model_fallback": "基础模型（降级）",
-    "model_mixed": "GLB 与基础模型"
+    "model_mixed": "GLB 与基础模型",
+    "first": "左右拖动，把林子转一转。",
+    "more": "找到 {n} 盏黄灯，点亮它们。",
+    "one": "还有一盏黄灯，转一转再点它。"
   },
   "zh-Hant": {
     "next": "下一輪",
@@ -47,10 +53,10 @@
     "find": "找出三盞琥珀燈",
     "end": "結束本局",
     "rules": [
-      "左右拖動，旋轉林地。",
-      "看到琥珀燈時，點一下收集。",
-      "樹和石塔會擋住點擊。分三輪找出九盞燈。",
-      "每盞燈得 100 分。集齊 9 盞或用完 75 秒結束。輪次之間暫停計時。"
+      "左右拖動，林子就會轉。",
+      "看到黃燈就點它。",
+      "樹和石塔會擋住燈，轉到看得見再點。",
+      "時間用完之前，找三次，每次三盞燈。"
     ],
     "webgl": "WebGL2 · 自動",
     "canvas": "Canvas",
@@ -60,7 +66,10 @@
     "model_glb": "GLB 模型",
     "model_loading": "基礎模型 · 載入中",
     "model_fallback": "基礎模型（降級）",
-    "model_mixed": "GLB 與基礎模型"
+    "model_mixed": "GLB 與基礎模型",
+    "first": "左右拖動，把林子轉一轉。",
+    "more": "找到 {n} 盞黃燈，點亮它們。",
+    "one": "還有一盞黃燈，轉一轉再點它。"
   },
   "ja": {
     "next": "次の組へ",
@@ -68,10 +77,10 @@
     "find": "琥珀の灯りを3つ探そう",
     "end": "終了する",
     "rules": [
-      "左右にドラッグして森を回そう。",
-      "見えている琥珀の灯りをタップ。",
-      "木や石の塔はタップを遮ります。3回に分けて9つ探そう。",
-      "灯り1つで100点。9つ集めるか75秒経つと終了。次の回に進むまで時間は止まる。"
+      "左右にドラッグすると、森が回る。",
+      "黄色いランタンが見えたらタップしよう。",
+      "木や塔にかくれたら、見えるまで回そう。",
+      "時間内に、3つのランタンを3回見つけよう。"
     ],
     "webgl": "WebGL2 · 自動",
     "canvas": "Canvas",
@@ -81,7 +90,10 @@
     "model_glb": "GLBモデル",
     "model_loading": "簡易モデル・読込中",
     "model_fallback": "簡易モデル（代替）",
-    "model_mixed": "GLB＋簡易モデル"
+    "model_mixed": "GLB＋簡易モデル",
+    "first": "左右にドラッグして、森を回そう。",
+    "more": "黄色いランタンを{n}つ見つけてタップしよう。",
+    "one": "あと1つ。森を回してタップしよう。"
   },
   "ko": {
     "next": "다음 묶음",
@@ -89,10 +101,10 @@
     "find": "호박빛 등 세 개를 찾으세요",
     "end": "라운드 종료",
     "rules": [
-      "좌우로 드래그해 숲을 돌리세요.",
-      "보이는 호박빛 등을 누르세요.",
-      "나무와 돌탑이 누르기를 가려요. 세 차례에 걸쳐 등 아홉 개를 찾으세요.",
-      "등 하나에 100점이에요. 9개를 모으거나 75초가 지나면 끝나요. 다음 차례로 넘어갈 때까지 시간은 멈춰요."
+      "옆으로 끌면 숲이 돌아가요.",
+      "노란 등이 보이면 눌러요.",
+      "나무와 탑이 등을 가려요. 보일 때까지 돌려요.",
+      "시간 안에 등 3개를 세 번 찾아요."
     ],
     "webgl": "WebGL2 · 자동",
     "canvas": "Canvas",
@@ -102,7 +114,10 @@
     "model_glb": "GLB 모델",
     "model_loading": "기본 모델 · 로딩 중",
     "model_fallback": "기본 모델(대체)",
-    "model_mixed": "GLB + 기본 모델"
+    "model_mixed": "GLB + 기본 모델",
+    "first": "왼쪽이나 오른쪽으로 끌어 숲을 돌려요.",
+    "more": "노란 등 {n}개를 찾아 눌러요.",
+    "one": "노란 등이 1개 남았어요. 돌려서 찾아요."
   },
   "es": {
     "next": "Siguiente ronda",
@@ -110,10 +125,10 @@
     "find": "Busca tres faroles ámbar",
     "end": "Terminar",
     "rules": [
-      "Arrastra para girar el bosque.",
-      "Toca los faroles ámbar que puedas ver.",
-      "Los árboles y la torre bloquean los toques. Busca nueve faroles en tres oleadas.",
-      "Cada farol vale 100 puntos. La ronda termina al reunir 9 o a los 75 segundos. El tiempo se para entre oleadas."
+      "Arrastra a izquierda o derecha para girar el bosque.",
+      "Toca un farol amarillo en cuanto lo veas.",
+      "Los árboles y la torre lo pueden tapar. Gira hasta verlo.",
+      "Encuentra tres faroles, tres veces, antes de que acabe el tiempo."
     ],
     "webgl": "WebGL2 · Auto",
     "canvas": "Canvas",
@@ -123,6 +138,9 @@
     "model_glb": "Faroles GLB",
     "model_loading": "Básico · cargando GLB",
     "model_fallback": "Básico de reserva",
-    "model_mixed": "GLB + básico"
+    "model_mixed": "GLB + básico",
+    "first": "Arrastra a un lado para girar el bosque.",
+    "more": "Busca {n} faroles amarillos y tócalos.",
+    "one": "Queda un farol amarillo. Gira y tócalo."
   }
 }

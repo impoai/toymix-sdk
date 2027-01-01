@@ -5,6 +5,17 @@ export interface ToymixHost {
   getLaunchOptionsSync?(): { envVersion: string };
   readPackAsset(path: string): Promise<ArrayBuffer>;
   readPackJSON(path: string): Promise<unknown>;
+  experimental?: { progress?(note: ToymixProgress): void };
+}
+export interface ToymixProgress {
+  stage?: number;
+  of?: number;
+  tier?: number;
+  stars?: number;
+  won?: boolean;
+  resumed?: boolean;
+  help?: boolean;
+  result?: 'won' | 'lost' | 'quit';
 }
 export interface PackResourceHost {
   readPackAsset(path: string): Promise<ArrayBuffer>;

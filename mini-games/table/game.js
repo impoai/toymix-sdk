@@ -24,7 +24,12 @@ const player = metadata ? require('./player')({
   resume() { frameAt = null; scene.resume?.(); },
   closed: (reason) => scene.playerClosed?.(reason),
   actions: () => scene.playerActions?.() ?? (metadata.mode === 'local' && scene.finishRound
-    ? [{ label: require('./player-labels.json')[config.language]?.finish || require('./player-labels.json').en.finish, run: () => scene.finishRound() }] : []),
+    ? [{ label: require('./player-labels.json')[config.language]?.finish || require('./player-labels.json').en.finish, run() {
+      const early = !g.over;
+      scene.finishRound();
+      // A toy may only open its own question here, or close a round that is already won.
+      if (early && g.over && !g.win && !g.crowned) wx.experimental?.progress?.({ result: 'quit' });
+    } }] : []),
   invalidate() { dirty = true; },
 }) : null;
 g.player = player;

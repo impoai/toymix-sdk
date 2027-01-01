@@ -250,6 +250,7 @@ function advance(ms) {
 function finish() {
   if (phase === 'done') return;
   phase = 'done';
+  if (!g.over) g.discard?.();
   pointer = null;
   audio.dispose();
   if (g.top > g.score) g.score = g.top;

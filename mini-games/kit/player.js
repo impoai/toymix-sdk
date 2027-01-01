@@ -101,7 +101,7 @@ module.exports = function player(options) {
           () => { if (page + 1 < pages) page++; else close(); });
       } else {
         const items = [
-          { label: words.rules, run() { panel = 'rules'; page = 0; } },
+          { label: words.rules, run() { panel = 'rules'; page = 0; wx.experimental?.progress?.({ help: true }); } },
           { label: words.continue, run: close },
           ...actions(),
           ...(audio ? [

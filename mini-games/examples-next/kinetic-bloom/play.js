@@ -11,6 +11,7 @@ const V = (x, y) => new Vector2(x, y);
 const ink = '#142d3b', cream = '#fff0c8', mint = '#79d9bd', coral = '#ff9a8c';
 exports.bg = '#102c39';
 exports.night = true;
+exports.goal = true;
 exports.playerLayout = true;
 exports.words = words;
 exports.cover = (d) => d.tile('#154c54', '#0e253a', () => {
