@@ -4,8 +4,8 @@ These steps make local files. For a toy that the person opens in Toymix, do the 
 
 1. Read the player's request and write one round's controls, scoring and end condition. Select APIs with `find`, then inspect exact signatures with `api`.
 2. Run `version --uses API --uses Class.member` to choose a profile. Check the intended host's runtime ceiling. Initialize a blank project or clone the included original action sample with the shared CLI.
-3. Edit adjacent JS/JSON in the project directory. Keep one static named import at the start of `play.js`. Keep the English metadata and all six player languages together. Keep binary resources in `assets/`.
-4. Run `version project --uses Class.member` and `inspect project`. With a local compiler, run `check project`. Correct unsupported names and declaration errors before trying the toy.
+3. Edit adjacent JS/JSON in the project directory. Keep one static named import at the start of `play.js`. Keep the English metadata and all six player languages together. Write `guide.json` from the finished rules: the real board, one allowed and one forbidden move, the score and the end. Keep binary resources in `assets/`.
+4. Run `version project --uses Class.member` and `inspect project`. Correct every line in `guide.remarks`. With a local compiler, run `check project`. Correct unsupported names and declaration errors before trying the toy.
 5. Generate a standalone HTML with `preview project new.html`. Check the requested interaction, canceled input, pause/resume, round completion, restart and reduced motion on an applicable host. Check native capabilities on devices separately.
 6. Export `project new.toymix.json` for continued editing. Keep the project, HTML, selected SDK/runtime and a concise handoff in the delivery. `pack project new.pack` is available for a verified local runtime; it does not publish anything.
 

@@ -1,10 +1,10 @@
 # From an empty directory to a Toymix toy
 
-Download `toymix-sdk-2.9.0.tar.gz` and `SHA256SUMS` from the official SDK release. Verify the archive before extracting it. The archive contains `toymix-create/`.
+Download `toymix-sdk-2.10.0.tar.gz` and `SHA256SUMS` from the official SDK release. Verify the archive before extracting it. The archive contains `toymix-create/`.
 
 ```sh
 shasum -a 256 -c SHA256SUMS
-tar -xzf toymix-sdk-2.9.0.tar.gz
+tar -xzf toymix-sdk-2.10.0.tar.gz
 sdk="$PWD/toymix-create/toymix.mjs"
 node "$sdk" whoami --no-open
 ```
@@ -23,7 +23,7 @@ Give your coding agent this instruction, replacing the absolute SDK path:
 
 The agent publishes the finished toy and returns its official link. It does not ask again. Say "local files only" when you do not want an upload.
 
-The blank starter is a small playable tap toy. Its `toymix.json` chooses the exact SDK and contains six-language titles and instructions. `play.js` contains the toy. Use `api <name>` to look up a class before using it. Keep the SDK import at the top. Edit inside the project; keep SDK tools and output files outside it.
+The blank starter is a small playable tap toy. Its `toymix.json` chooses the exact SDK and contains six-language titles and instructions. `play.js` contains the toy. `guide.json` contains the illustrated how-to-play pages, which the player opens with the `?` at the top left: see [The pages behind the question mark](CREATING.md#the-pages-behind-the-question-mark). Use `api <name>` to look up a class before using it. Keep the SDK import at the top. Edit inside the project; keep SDK tools and output files outside it.
 
 ```sh
 node "$sdk" api Node2D --sdk 2.0 --inherited

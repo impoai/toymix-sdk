@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "bg": "#122e36",
+  "words": {
+    "empty": {"en":"Time up","zh-Hans":"时间到","zh-Hant":"時間到","ja":"時間切れ","ko":"시간 종료","es":"Fin del tiempo"},
+    "look": {"en":"Pond ripple","zh-Hans":"池水波纹","zh-Hant":"池水波紋","ja":"池の波紋","ko":"연못 물결","es":"Ondas del estanque"},
+    "effect": {"en":"Effect →","zh-Hans":"效果 →","zh-Hant":"效果 →","ja":"効果 →","ko":"효과 →","es":"Efecto →"}
+  },
+  "steps": [
+    {
+      "kind": "goal",
+      "text": {"en":"Carry the lantern to every moonflower and make it bloom. There are six gardens.","zh-Hans":"提着灯笼去照每一朵月光花，让它们全部盛开。一共六座花园。","zh-Hant":"提著燈籠去照每一朵月光花，讓它們全部盛開。一共六座花園。","ja":"ランタンで月の花をすべて照らして咲かせよう。庭は全部で 6 つ。","ko":"랜턴을 모든 달꽃 가까이 가져가 꽃을 피우세요. 정원은 여섯 개예요.","es":"Lleva el farol hasta cada flor de luna para que se abra. Hay seis jardines."},
+      "draw": [
+        {"group":[{"box":[22,94,316,272],"fill":"#365b5b"},{"box":[28,100,304,260],"fill":"#29494a"},{"lines":[79,100,79,360],"color":"#3a5a58","width":1},{"lines":[130,100,130,360],"color":"#3a5a58","width":1},{"lines":[181,100,181,360],"color":"#3a5a58","width":1},{"lines":[232,100,232,360],"color":"#3a5a58","width":1},{"lines":[283,100,283,360],"color":"#3a5a58","width":1},{"lines":[28,152,332,152],"color":"#3a5a58","width":1},{"lines":[28,204,332,204],"color":"#3a5a58","width":1},{"lines":[28,256,332,256],"color":"#3a5a58","width":1},{"lines":[28,308,332,308],"color":"#3a5a58","width":1},{"box":[166,161,36,128],"fill":"#112b32"},{"box":[162,154,36,128],"fill":"#78918a"},{"box":[162,154,36,4],"fill":"#93aa96"},{"lines":[162,176,198,176],"color":"#4e706a","width":2},{"lines":[162,198,198,198],"color":"#4e706a","width":2},{"lines":[162,220,198,220],"color":"#4e706a","width":2},{"lines":[162,242,198,242],"color":"#4e706a","width":2},{"lines":[162,264,198,264],"color":"#4e706a","width":2},{"group":[{"oval":[0,-4.95,3.15,9],"fill":"#4a775e"}],"at":[169,162],"scale":1,"turn":17.19},{"group":[{"oval":[0,-4.95,3.15,9],"fill":"#4a775e"}],"at":[177.67,162],"scale":1,"turn":74.48},{"group":[{"oval":[0,-4.95,3.15,9],"fill":"#4a775e"}],"at":[186.33,162],"scale":1,"turn":131.78}],"at":[37.6,-56.4],"scale":0.68},
+        {"group":[{"ball":[104,200],"r":76,"fill":"#ffe3a726","flat":true},{"ball":[104,200],"r":45.6,"fill":"#ffe3a733","flat":true},{"group":[{"ball":[0,7],"r":14,"fill":"#153533","flat":true},{"group":[{"oval":[0,-6.6,4.2,12],"fill":"#67906c"}],"at":[-4,5],"scale":1,"turn":-45.84},{"group":[{"oval":[0,-6.05,3.85,11],"fill":"#8fa66d"}],"at":[5,6],"scale":1,"turn":45.84},{"ball":[7.85,0],"r":6.38,"fill":"#a1b9b8","flat":true},{"ball":[3.93,6.8],"r":6.38,"fill":"#a1b9b8","flat":true},{"ball":[-3.92,6.8],"r":6.38,"fill":"#a1b9b8","flat":true},{"ball":[-7.85,0],"r":6.38,"fill":"#a1b9b8","flat":true},{"ball":[-3.93,-6.8],"r":6.38,"fill":"#a1b9b8","flat":true},{"ball":[3.93,-6.8],"r":6.38,"fill":"#a1b9b8","flat":true},{"ball":[0,0],"r":4.5,"fill":"#607f85","flat":true},{"ring":[0,0],"r":19,"color":"#83e6cf","width":3,"from":-90,"to":108}],"at":[104,136],"scale":1.3},{"group":[{"ball":[0,7],"r":14,"fill":"#153533","flat":true},{"group":[{"oval":[0,-6.6,4.2,12],"fill":"#67906c"}],"at":[-4,5],"scale":1,"turn":-45.84},{"group":[{"oval":[0,-6.05,3.85,11],"fill":"#8fa66d"}],"at":[5,6],"scale":1,"turn":45.84},{"ball":[11,0],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[5.5,9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-5.5,9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-11,0],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-5.5,-9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[5.5,-9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[0,0],"r":4.5,"fill":"#ffb862","flat":true}],"at":[252,180],"scale":1.4},{"group":[{"oval":[0,11,11,8],"fill":"#132e32"},{"ring":[0,-8],"r":6,"color":"#e9b76e","width":2,"from":180,"to":360},{"box":[-9,-6,18,18],"fill":"#d59a56"},{"box":[-5,-4,10,13],"fill":"#fff1bf"},{"box":[-11,10,22,3],"fill":"#805736"},{"lines":[0,-4,0,9],"color":"#fff0bc","width":1}],"at":[104,200],"scale":1.4}],"at":[37.6,-56.4],"scale":0.68},
+        {"arrow":[[108.32,155.76],[108.32,104.08]],"color":"#ffe6a5","width":4},
+        {"yes":[208.96,98]}
+      ]
+    },
+    {
+      "kind": "do",
+      "text": {"en":"Hold and drag. The lantern goes straight toward your finger and stops at stone, so lead it around the walls.","zh-Hans":"按住并拖动，灯笼会直直地跟着手指走，碰到石墙就停。要带它绕过去。","zh-Hant":"按住並拖動，燈籠會直直地跟著手指走，碰到石牆就停。要帶它繞過去。","ja":"押したまま動かすとランタンが指へまっすぐ進み、石で止まります。壁をよけて導こう。","ko":"누른 채 끌면 랜턴이 손가락 쪽으로 곧장 가다가 돌벽에서 멈춰요. 벽을 돌아가게 이끄세요.","es":"Mantén y arrastra. El farol va recto hacia tu dedo y se detiene en la piedra: rodea los muros."},
+      "draw": [
+        {"group":[{"box":[22,94,316,272],"fill":"#365b5b"},{"box":[28,100,304,260],"fill":"#29494a"},{"lines":[79,100,79,360],"color":"#3a5a58","width":1},{"lines":[130,100,130,360],"color":"#3a5a58","width":1},{"lines":[181,100,181,360],"color":"#3a5a58","width":1},{"lines":[232,100,232,360],"color":"#3a5a58","width":1},{"lines":[283,100,283,360],"color":"#3a5a58","width":1},{"lines":[28,152,332,152],"color":"#3a5a58","width":1},{"lines":[28,204,332,204],"color":"#3a5a58","width":1},{"lines":[28,256,332,256],"color":"#3a5a58","width":1},{"lines":[28,308,332,308],"color":"#3a5a58","width":1},{"box":[166,161,36,128],"fill":"#112b32"},{"box":[162,154,36,128],"fill":"#78918a"},{"box":[162,154,36,4],"fill":"#93aa96"},{"lines":[162,176,198,176],"color":"#4e706a","width":2},{"lines":[162,198,198,198],"color":"#4e706a","width":2},{"lines":[162,220,198,220],"color":"#4e706a","width":2},{"lines":[162,242,198,242],"color":"#4e706a","width":2},{"lines":[162,264,198,264],"color":"#4e706a","width":2},{"group":[{"oval":[0,-4.95,3.15,9],"fill":"#4a775e"}],"at":[169,162],"scale":1,"turn":17.19},{"group":[{"oval":[0,-4.95,3.15,9],"fill":"#4a775e"}],"at":[177.67,162],"scale":1,"turn":74.48},{"group":[{"oval":[0,-4.95,3.15,9],"fill":"#4a775e"}],"at":[186.33,162],"scale":1,"turn":131.78},{"group":[{"ball":[0,7],"r":14,"fill":"#153533","flat":true},{"group":[{"oval":[0,-6.6,4.2,12],"fill":"#67906c"}],"at":[-4,5],"scale":1,"turn":-45.84},{"group":[{"oval":[0,-6.05,3.85,11],"fill":"#8fa66d"}],"at":[5,6],"scale":1,"turn":45.84},{"ball":[4,0],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[2,3.46],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[-2,3.46],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[-4,0],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[-2,-3.46],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[2,-3.46],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[0,0],"r":4.5,"fill":"#607f85","flat":true}],"at":[104,136],"scale":1.3},{"group":[{"ball":[0,7],"r":14,"fill":"#153533","flat":true},{"group":[{"oval":[0,-6.6,4.2,12],"fill":"#67906c"}],"at":[-4,5],"scale":1,"turn":-45.84},{"group":[{"oval":[0,-6.05,3.85,11],"fill":"#8fa66d"}],"at":[5,6],"scale":1,"turn":45.84},{"ball":[4,0],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[2,3.46],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[-2,3.46],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[-4,0],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[-2,-3.46],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[2,-3.46],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[0,0],"r":4.5,"fill":"#607f85","flat":true}],"at":[252,180],"scale":1.3},{"group":[{"oval":[0,11,11,8],"fill":"#132e32"},{"ring":[0,-8],"r":6,"color":"#e9b76e","width":2,"from":180,"to":360},{"box":[-9,-6,18,18],"fill":"#d59a56"},{"box":[-5,-4,10,13],"fill":"#fff1bf"},{"box":[-11,10,22,3],"fill":"#805736"},{"lines":[0,-4,0,9],"color":"#fff0bc","width":1}],"at":[56,336],"scale":1.4}],"at":[37.6,-56.4],"scale":0.68},
+        {"arrow":[[85.2,162.56],[142.32,116.32]],"color":"#ff9a8a","width":3,"dash":true},
+        {"no":[150,104]},
+        {"drag":[[81.12,170.72],[185.84,162.56],[210.32,97.28]],"color":"#f0a020"}
+      ]
+    },
+    {
+      "kind": "yes",
+      "text": {"en":"Stay near a flower for about one second. The ring fills and it blooms. Leave early and the ring goes down again.","zh-Hans":"在花旁边停约一秒，圆环走满就开花。走早了，圆环会退回去。","zh-Hant":"在花旁邊停約一秒，圓環走滿就開花。走早了，圓環會退回去。","ja":"花のそばに約 1 秒いると輪がたまり、花が咲きます。早く離れると輪は減ります。","ko":"꽃 곁에 1초쯤 있으면 고리가 차고 꽃이 피어요. 일찍 떠나면 고리가 다시 줄어요.","es":"Quédate cerca de una flor cerca de un segundo: el aro se llena y se abre. Si te vas antes, el aro baja."},
+      "draw": [
+        {"ball":[80,128],"r":70,"fill":"#ffe3a726","flat":true},
+        {"ball":[80,128],"r":42,"fill":"#ffe3a733","flat":true},
+        {"group":[{"ball":[0,7],"r":14,"fill":"#153533","flat":true},{"group":[{"oval":[0,-6.6,4.2,12],"fill":"#67906c"}],"at":[-4,5],"scale":1,"turn":-45.84},{"group":[{"oval":[0,-6.05,3.85,11],"fill":"#8fa66d"}],"at":[5,6],"scale":1,"turn":45.84},{"ball":[8.2,0],"r":6.5,"fill":"#a1b9b8","flat":true},{"ball":[4.1,7.1],"r":6.5,"fill":"#a1b9b8","flat":true},{"ball":[-4.1,7.1],"r":6.5,"fill":"#a1b9b8","flat":true},{"ball":[-8.2,0],"r":6.5,"fill":"#a1b9b8","flat":true},{"ball":[-4.1,-7.1],"r":6.5,"fill":"#a1b9b8","flat":true},{"ball":[4.1,-7.1],"r":6.5,"fill":"#a1b9b8","flat":true},{"ball":[0,0],"r":4.5,"fill":"#607f85","flat":true},{"ring":[0,0],"r":19,"color":"#83e6cf","width":3,"from":-90,"to":126}],"at":[68,72],"scale":1.6},
+        {"group":[{"oval":[0,11,11,8],"fill":"#132e32"},{"ring":[0,-8],"r":6,"color":"#e9b76e","width":2,"from":180,"to":360},{"box":[-9,-6,18,18],"fill":"#d59a56"},{"box":[-5,-4,10,13],"fill":"#fff1bf"},{"box":[-11,10,22,3],"fill":"#805736"},{"lines":[0,-4,0,9],"color":"#fff0bc","width":1}],"at":[84,134],"scale":1.6},
+        {"ball":[240,128],"r":70,"fill":"#ffe3a726","flat":true},
+        {"ball":[240,128],"r":42,"fill":"#ffe3a733","flat":true},
+        {"group":[{"ball":[0,7],"r":14,"fill":"#153533","flat":true},{"group":[{"oval":[0,-6.6,4.2,12],"fill":"#67906c"}],"at":[-4,5],"scale":1,"turn":-45.84},{"group":[{"oval":[0,-6.05,3.85,11],"fill":"#8fa66d"}],"at":[5,6],"scale":1,"turn":45.84},{"ball":[11,0],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[5.5,9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-5.5,9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-11,0],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-5.5,-9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[5.5,-9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[0,0],"r":4.5,"fill":"#ffb862","flat":true}],"at":[228,72],"scale":1.6},
+        {"group":[{"oval":[0,11,11,8],"fill":"#132e32"},{"ring":[0,-8],"r":6,"color":"#e9b76e","width":2,"from":180,"to":360},{"box":[-9,-6,18,18],"fill":"#d59a56"},{"box":[-5,-4,10,13],"fill":"#fff1bf"},{"box":[-11,10,22,3],"fill":"#805736"},{"lines":[0,-4,0,9],"color":"#fff0bc","width":1}],"at":[244,134],"scale":1.6},
+        {"then":[160,100]},
+        {"yes":[276,46]}
+      ]
+    },
+    {
+      "kind": "no",
+      "text": {"en":"Stone blocks the light. A flower behind a wall stays closed, even when the lantern is near.","zh-Hans":"石墙会挡光。花在墙后面，灯笼再近也不会开。","zh-Hant":"石牆會擋光。花在牆後面，燈籠再近也不會開。","ja":"石は光をさえぎります。壁の向こうの花は、近くても咲きません。","ko":"돌벽은 빛을 막아요. 벽 뒤의 꽃은 랜턴이 가까워도 피지 않아요.","es":"La piedra tapa la luz. Una flor detrás de un muro sigue cerrada aunque el farol esté cerca."},
+      "draw": [
+        {"halves":["no","yes"]},
+        {"ball":[44,110],"r":52,"fill":"#ffe3a726","flat":true},
+        {"ball":[44,110],"r":31.2,"fill":"#ffe3a733","flat":true},
+        {"poly":[74,54,156,24,156,192,74,166],"fill":"#15333a"},
+        {"box":[78,61,26,110],"fill":"#112b32"},
+        {"box":[74,54,26,110],"fill":"#78918a"},
+        {"box":[74,54,26,4],"fill":"#93aa96"},
+        {"lines":[74,76,100,76],"color":"#4e706a","width":2},
+        {"lines":[74,98,100,98],"color":"#4e706a","width":2},
+        {"lines":[74,120,100,120],"color":"#4e706a","width":2},
+        {"lines":[74,142,100,142],"color":"#4e706a","width":2},
+        {"group":[{"oval":[0,-4.95,3.15,9],"fill":"#4a775e"}],"at":[81,62],"scale":1,"turn":17.19},
+        {"group":[{"oval":[0,-4.95,3.15,9],"fill":"#4a775e"}],"at":[86.33,62],"scale":1,"turn":74.48},
+        {"group":[{"oval":[0,-4.95,3.15,9],"fill":"#4a775e"}],"at":[91.67,62],"scale":1,"turn":131.78},
+        {"group":[{"ball":[0,7],"r":14,"fill":"#153533","flat":true},{"group":[{"oval":[0,-6.6,4.2,12],"fill":"#67906c"}],"at":[-4,5],"scale":1,"turn":-45.84},{"group":[{"oval":[0,-6.05,3.85,11],"fill":"#8fa66d"}],"at":[5,6],"scale":1,"turn":45.84},{"ball":[4,0],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[2,3.46],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[-2,3.46],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[-4,0],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[-2,-3.46],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[2,-3.46],"r":5,"fill":"#a1b9b8","flat":true},{"ball":[0,0],"r":4.5,"fill":"#607f85","flat":true}],"at":[128,110],"scale":1.4},
+        {"group":[{"oval":[0,11,11,8],"fill":"#132e32"},{"ring":[0,-8],"r":6,"color":"#e9b76e","width":2,"from":180,"to":360},{"box":[-9,-6,18,18],"fill":"#d59a56"},{"box":[-5,-4,10,13],"fill":"#fff1bf"},{"box":[-11,10,22,3],"fill":"#805736"},{"lines":[0,-4,0,9],"color":"#fff0bc","width":1}],"at":[44,110],"scale":1.4},
+        {"ball":[216,120],"r":58,"fill":"#ffe3a726","flat":true},
+        {"ball":[216,120],"r":34.8,"fill":"#ffe3a733","flat":true},
+        {"group":[{"ball":[0,7],"r":14,"fill":"#153533","flat":true},{"group":[{"oval":[0,-6.6,4.2,12],"fill":"#67906c"}],"at":[-4,5],"scale":1,"turn":-45.84},{"group":[{"oval":[0,-6.05,3.85,11],"fill":"#8fa66d"}],"at":[5,6],"scale":1,"turn":45.84},{"ball":[11,0],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[5.5,9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-5.5,9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-11,0],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-5.5,-9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[5.5,-9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[0,0],"r":4.5,"fill":"#ffb862","flat":true}],"at":[266,94],"scale":1.4},
+        {"group":[{"oval":[0,11,11,8],"fill":"#132e32"},{"ring":[0,-8],"r":6,"color":"#e9b76e","width":2,"from":180,"to":360},{"box":[-9,-6,18,18],"fill":"#d59a56"},{"box":[-5,-4,10,13],"fill":"#fff1bf"},{"box":[-11,10,22,3],"fill":"#805736"},{"lines":[0,-4,0,9],"color":"#fff0bc","width":1}],"at":[214,124],"scale":1.4}
+      ]
+    },
+    {
+      "kind": "lose",
+      "text": {"en":"Each garden has its own clock. Touching a moth costs 3 seconds. At zero the round ends.","zh-Hans":"每座花园各有时限。碰到飞蛾减 3 秒。时间归零，本局结束。","zh-Hant":"每座花園各有時限。碰到飛蛾減 3 秒。時間歸零，本局結束。","ja":"庭ごとに制限時間があります。蛾に触れると 3 秒減り、0 になると終了。","ko":"정원마다 제한 시간이 있어요. 나방에 닿으면 3초가 줄고, 0이 되면 끝나요.","es":"Cada jardín tiene su tiempo. Tocar una polilla quita 3 segundos. A cero, la ronda termina."},
+      "draw": [
+        {"ball":[66,124],"r":58,"fill":"#ffe3a726","flat":true},
+        {"ball":[66,124],"r":34.8,"fill":"#ffe3a733","flat":true},
+        {"group":[{"oval":[0,11,11,8],"fill":"#132e32"},{"ring":[0,-8],"r":6,"color":"#e9b76e","width":2,"from":180,"to":360},{"box":[-9,-6,18,18],"fill":"#d59a56"},{"box":[-5,-4,10,13],"fill":"#fff1bf"},{"box":[-11,10,22,3],"fill":"#805736"},{"lines":[0,-4,0,9],"color":"#fff0bc","width":1}],"at":[66,128],"scale":1.7},
+        {"group":[{"group":[{"oval":[0,-6.05,3.85,11],"fill":"#b385b7"}],"at":[-2,2],"scale":1,"turn":-63.03},{"group":[{"oval":[0,-6.05,3.85,11],"fill":"#d5a3ca"}],"at":[2,2],"scale":1,"turn":63.03},{"ball":[0,0],"r":3.6,"fill":"#49395d","flat":true},{"ball":[-1,-2],"r":1,"fill":"#fff0d5","flat":true}],"at":[98,98],"scale":2},
+        {"text":"−3 s","at":[84,44],"size":32,"color":"#ffb7a0"},
+        {"then":[160,100]},
+        {"clock":0,"at":[240,84],"r":34,"text":"0"},
+        {"say":"@empty","at":[240,150],"fill":"#ffaf94","ink":"#3a1a14"}
+      ]
+    },
+    {
+      "kind": "score",
+      "text": {"en":"Each bloom gives 100 points. When the garden is done, every full second left adds 1 point.","zh-Hans":"每开一朵花得 100 分。整座花园完成后，每剩 1 秒再加 1 分。","zh-Hant":"每開一朵花得 100 分。整座花園完成後，每剩 1 秒再加 1 分。","ja":"花 1 つで 100 点。庭を終えると、残り 1 秒ごとに 1 点もらえます。","ko":"꽃 하나에 100점. 정원을 끝내면 남은 1초마다 1점을 더해요.","es":"Cada flor abierta da 100 puntos. Al completar el jardín, cada segundo entero que quede suma 1."},
+      "draw": [
+        {"group":[{"ball":[0,7],"r":14,"fill":"#153533","flat":true},{"group":[{"oval":[0,-6.6,4.2,12],"fill":"#67906c"}],"at":[-4,5],"scale":1,"turn":-45.84},{"group":[{"oval":[0,-6.05,3.85,11],"fill":"#8fa66d"}],"at":[5,6],"scale":1,"turn":45.84},{"ball":[11,0],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[5.5,9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-5.5,9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-11,0],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-5.5,-9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[5.5,-9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[0,0],"r":4.5,"fill":"#ffb862","flat":true}],"at":[58,66],"scale":1.9},
+        {"text":"100","at":[58,118],"size":24,"color":"#ffffff"},
+        {"text":"+","at":[109,118],"size":24,"color":"#ffffff"},
+        {"group":[{"ball":[0,7],"r":14,"fill":"#153533","flat":true},{"group":[{"oval":[0,-6.6,4.2,12],"fill":"#67906c"}],"at":[-4,5],"scale":1,"turn":-45.84},{"group":[{"oval":[0,-6.05,3.85,11],"fill":"#8fa66d"}],"at":[5,6],"scale":1,"turn":45.84},{"ball":[11,0],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[5.5,9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-5.5,9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-11,0],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-5.5,-9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[5.5,-9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[0,0],"r":4.5,"fill":"#ffb862","flat":true}],"at":[160,66],"scale":1.9},
+        {"text":"100","at":[160,118],"size":24,"color":"#ffffff"},
+        {"text":"+","at":[211,118],"size":24,"color":"#ffffff"},
+        {"clock":0.65,"at":[262,64],"r":27,"text":"31","color":"#f0a000"},
+        {"text":"31","at":[262,118],"size":24,"color":"#ffffff"},
+        {"text":"= 231","at":[160,166],"size":38,"color":"#ffe6a5"}
+      ]
+    },
+    {
+      "kind": "tip",
+      "text": {"en":"The button at the bottom only changes how the garden looks. The rules stay the same.","zh-Hans":"底部的按钮只换画面效果，规则不变。","zh-Hant":"底部的按鈕只換畫面效果，規則不變。","ja":"下のボタンは見た目の効果を変えるだけ。ルールは同じです。","ko":"아래 버튼은 화면 효과만 바꿔요. 규칙은 그대로예요.","es":"El botón de abajo solo cambia el aspecto del jardín. Las reglas son las mismas."},
+      "draw": [
+        {"group":[{"ball":[0,7],"r":14,"fill":"#153533","flat":true},{"group":[{"oval":[0,-6.6,4.2,12],"fill":"#67906c"}],"at":[-4,5],"scale":1,"turn":-45.84},{"group":[{"oval":[0,-6.05,3.85,11],"fill":"#8fa66d"}],"at":[5,6],"scale":1,"turn":45.84},{"ball":[11,0],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[5.5,9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-5.5,9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-11,0],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[-5.5,-9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[5.5,-9.53],"r":7.5,"fill":"#ffdca4","flat":true},{"ball":[0,0],"r":4.5,"fill":"#ffb862","flat":true}],"at":[64,54],"scale":1.6},
+        {"group":[{"ball":[0,7],"r":14,"fill":"#153533","flat":true},{"group":[{"oval":[0,-6.6,4.2,12],"fill":"#67906c"}],"at":[-4,5],"scale":1,"turn":-45.84},{"group":[{"oval":[0,-6.05,3.85,11],"fill":"#8fa66d"}],"at":[5,6],"scale":1,"turn":45.84},{"ball":[11,0],"r":7.5,"fill":"#a9dcf5","flat":true},{"ball":[5.5,9.53],"r":7.5,"fill":"#a9dcf5","flat":true},{"ball":[-5.5,9.53],"r":7.5,"fill":"#a9dcf5","flat":true},{"ball":[-11,0],"r":7.5,"fill":"#a9dcf5","flat":true},{"ball":[-5.5,-9.53],"r":7.5,"fill":"#a9dcf5","flat":true},{"ball":[5.5,-9.53],"r":7.5,"fill":"#a9dcf5","flat":true},{"ball":[0,0],"r":4.5,"fill":"#ffb862","flat":true}],"at":[160,54],"scale":1.6},
+        {"group":[{"ball":[0,7],"r":14,"fill":"#153533","flat":true},{"group":[{"oval":[0,-6.6,4.2,12],"fill":"#67906c"}],"at":[-4,5],"scale":1,"turn":-45.84},{"group":[{"oval":[0,-6.05,3.85,11],"fill":"#8fa66d"}],"at":[5,6],"scale":1,"turn":45.84},{"ball":[11,0],"r":7.5,"fill":"#ff9d5c","flat":true},{"ball":[5.5,9.53],"r":7.5,"fill":"#ff9d5c","flat":true},{"ball":[-5.5,9.53],"r":7.5,"fill":"#ff9d5c","flat":true},{"ball":[-11,0],"r":7.5,"fill":"#ff9d5c","flat":true},{"ball":[-5.5,-9.53],"r":7.5,"fill":"#ff9d5c","flat":true},{"ball":[5.5,-9.53],"r":7.5,"fill":"#ff9d5c","flat":true},{"ball":[0,0],"r":4.5,"fill":"#ffb862","flat":true}],"at":[256,54],"scale":1.6},
+        {"arrow":[[94,54],[128,54]],"color":"#d5e6de"},
+        {"arrow":[[190,54],[224,54]],"color":"#d5e6de"},
+        {"box":[16,112,288,48],"fill":"#355559","r":15},
+        {"text":"@look","at":[108,136],"size":17,"color":"#ffe6ad","max":164},
+        {"text":"@effect","at":[252,136],"size":15,"color":"#d5e6de","max":86},
+        {"tap":[262,150]}
+      ]
+    }
+  ]
+}

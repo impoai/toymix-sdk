@@ -42,6 +42,19 @@ func _notification(what: int) -> void:
 
 Toymix pauses the whole game when the player leaves. The game hears it as `NOTIFICATION_WM_WINDOW_FOCUS_OUT`.
 
+## The menu and the question mark
+
+Toymix draws nothing over a Godot game except its own close button at the top right. A toy made with JavaScript gets a menu `···` and a question mark `?` from Toymix. Your game shows the same two, so that people find them in the same place.
+
+The question mark and its pages are ready to use. Write `guide.json` beside `project.godot` and run `node toymix.mjs godot-guide <godot-project>`. The command checks the pages and puts the script `guide.gd` with the finished pages into your project. [The steps](../../../mini-games/godot/GUIDE.md) show how to add it, and which parts of a game do not stop by themselves while the pages are open. You can also draw your own. Both must do this:
+
+- The menu is a round button at the top left, 8 points inside the safe area and 44 points wide. Use `edge("top")` and `edge("left")`. The question mark is a round button of the same size directly to its right. Keep that corner and the top right corner free of scores and targets.
+- One tap on `?` opens the illustrated how-to-play pages at once. It works during play, and not only from a menu. Pause the game, stop every touch from reaching it, and return to the same moment when the pages close. A game with other people goes on behind the pages.
+- Show 2 to 10 pages with pictures of your own board: what to touch, what is allowed and what is not with one example each, the score, and how the round ends. Say when a partial success is not yet a win. Use the six languages of `copy`.
+- Send `tell({ "help": true })` once each time the pages open. Do not send it for a page turn. `guide.gd` sends it itself, so send it only from pages that you draw yourself.
+
+Toymix reads no `guide.json` beside `game.pck`. The pages must be inside the export: add `toymix/*.json` to the filter for files that are not resources.
+
 ## Levels and wins
 
 Toymix cannot see the levels of a game, or whether the player won. A game that has them says so, and then Toymix can count how far players get.

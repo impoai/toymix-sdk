@@ -314,8 +314,9 @@ function drawHUD(v) {
       }
     }
     const left = L * 0.5;
-    const start = Math.min(50, Math.max(21, (v.viewport.player?.menu?.x ?? 0) / l.s + 27 - l.X / l.s));
-    art.icon(c, 3, start > 30 ? left + 8 : left, 41, 51, 53, -0.04);
+    const menu = v.viewport.player?.menu,
+      crest = Math.max(left, menu ? (menu.x + menu.width - l.X) / l.s + 30 : 0);
+    if (crest + 27 <= L) art.icon(c, 3, crest, 41, 51, 53, -0.04);
     text(w.title, left, 85, 23, '#fff1a2', L - 19, 3.2, 'center', 950, true);
     sign(b.index + 1 + '  ' + w.stages[b.index], left, 114, L - 17, 24, 13.3);
     stat(0, b.life, left - 27, 149, 44, v.hpPulse + 1);

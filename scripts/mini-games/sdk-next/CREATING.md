@@ -41,11 +41,67 @@ Use one kind of action in the whole toy. Show each new thing once on the real sc
 
 Look at every kind of level at its start, after a mistake, after a hint and half finished. When one of the four answers is missing, change the screen. Do not publish before that. Playing the right answers by script proves that a level can be finished. It does not prove that a person understands it.
 
+## The pages behind the question mark
+
+The player puts two round buttons at the top left of every toy: the menu `···`, and directly to its right a question mark `?`. One tap on `?` opens the illustrated how-to-play pages of this toy. Closing them returns to the same round. You write the pages as data, in `guide.json` beside `play.js`. The player draws the buttons, the pages, the labels and the page turns, stops the clock of a local toy, holds every touch and counts the visit. So do not draw a menu, a question mark or a help screen, and do not hide the rules behind another button.
+
+The pages are for looking something up. They do not replace the first rule above.
+
+```json
+{
+  "version": 1,
+  "bg": "#142f32",
+  "words": { "miss": { "en": "No points", "zh-Hans": "不得分", "zh-Hant": "不得分", "ja": "0点", "ko": "점수 없음", "es": "Sin puntos" } },
+  "steps": [
+    {
+      "kind": "do",
+      "text": { "en": "Tap the lantern.", "zh-Hans": "点灯笼。", "zh-Hant": "點燈籠。", "ja": "灯籠をタップしよう。", "ko": "등불을 누르세요.", "es": "Toca el farol." },
+      "draw": [{ "id": "light", "ball": [160, 92], "r": 26, "fill": "#f6ca77" }, { "tap": "light" }]
+    },
+    {
+      "kind": "no",
+      "text": { "en": "A tap beside it gives nothing.", "zh-Hans": "点在旁边不算。", "zh-Hant": "點在旁邊不算。", "ja": "外れると点になりません。", "ko": "옆을 누르면 점수가 없어요.", "es": "Si tocas al lado, no suma." },
+      "draw": [{ "ball": [120, 92], "r": 26, "fill": "#f6ca77" }, { "no": [214, 96] }, { "say": "@miss", "at": [214, 150] }]
+    }
+  ]
+}
+```
+
+- **Steps.** 2 to 10, mostly 4 to 7, one idea in each: the goal, what to touch and where to move it, what is allowed and what is not, the score, how the round ends, and the thing that surprises people.
+- **`kind`** is `goal`, `do`, `yes` (a good move), `no` (not allowed, or a mistake), `score`, `win`, `lose` or `tip`. The player shows it as a colored label in the person's language.
+- **`text`** has all six languages and says what the hand does and what happens then. At most 64 characters for `zh-Hans` and `zh-Hant`, 84 for `ja` and `ko`, 150 for `en`, 170 for `es`. Half of that is better.
+- **`draw`** is a picture of this toy on a surface of 320 × 200, made of items in painting order. Show the real pieces, colors and numbers in a real position. Keep 8 units free at the edges, and text at 11 or larger. A general symbol, the poster or a photo in place of the board does not explain anything.
+- **`words`** are labels inside pictures, used as `"@miss"`, at most 40 characters. Numbers and symbols need none.
+- A point is `[x, y]` or the name of an item with an `id`: `"hand"`, `"hand@1"` for its second card, `"board@3,2"` for a cell of a grid.
+
+| To draw | Items |
+| --- | --- |
+| Shapes | `{"box":[x,y,w,h]}` `{"ball":point,"r":20}` `{"oval":[x,y,rx,ry]}` `{"poly":[x,y,…]}` `{"path":"M0 0 L9 9 Z"}` with `fill`, `line`, `width`; `{"lines":[x,y,…]}` `{"ring":point}` with `color`, `width`. Lists are flat: `[x,y,x,y]`, not pairs. |
+| Words | `{"text":"8 > 5","at":point,"size":20,"color":"#fff"}` `{"say":"@miss","at":point}` `{"button":"@go","at":point}` |
+| A board | `{"grid":[x,y,cell],"rows":["..A","B.."],"key":{"A":{"fill":"#e2483d","shape":"star"}},"style":"cells"}`; `style` is `tiles`, `cells`, `check`, `cross` or `none` |
+| Pieces | `{"cards":["Ah","10s","back"],"at":point}` `{"dice":[1,5],"at":point}` `{"tiles":["C","A"],"at":point}` `{"mahjong":["1m","E"],"at":point}` `{"domino":[[6,3]],"at":point}` `{"piece":"wN","at":point}` |
+| State | `{"hearts":[2,3],"at":point}` `{"stars":[2,3],"at":point}` `{"bar":0.6,"at":point}` `{"clock":0.3,"at":point}` |
+| Music | `{"keys":["C4",8],"at":point,"down":["E4"]}` `{"staff":["C4","E4"],"at":point}` |
+| Small things | `{"icon":"fish","at":point,"size":40}`, for example `boat bomb cat coin dog fire fish flower gem heart house key leaf lock star sun train tree` |
+| Teaching marks | `{"tap":point}` `{"hold":point}` `{"drag":[from,to]}` `{"arrow":[from,to]}` `{"mark":point}` `{"yes":point}` `{"no":point}` `{"halves":["yes","no"]}` |
+| Groups | `{"group":[…],"at":point,"scale":1,"turn":0,"alpha":1}` `{"row":{…},"n":4,"step":[30,0]}` |
+
+[The full list](../../../mini-games/guide.md) has every field and every icon.
+
+- **A rule with numbers, letters, cards or positions** needs one position that is allowed and one that is not, with the reason. "You may place a number that is larger" is a sentence; 8 beside 5 with a tick and 3 beside 5 with a cross is a picture.
+- **Say what really decides the end.** A filled row that scores is not a won round. A score challenge, a course and a toy for free play have no winner: say what the person tries to do. Do not promise a win that the code does not know.
+- **For something that no item can draw**, `play.js` may export painters: `exports.guide = { lantern(d, size) { d.ball(0, 0, size, '#f6ca77'); } }`, used as `{"own":"lantern","at":point,"with":[20]}`. A painter gets the drawing tools `d` and plain numbers or texts. It has no game state, and it must not take touches, start sounds or read the clock. `inspect` does not check the name: when `play.js` has no painter with that name, the rest of the picture stays empty, so open the page and look. A Godot project cannot use `own`.
+- **Keep the corner free.** The two buttons take 92 × 44 points, 8 points inside the safe area at the top left. The app's close button is at the top right. The arcade layout keeps both free for you. In the table layout read `v.player` in `_resize(v)`: `menu` and `close` are taken, `header` is the free strip between them for a title or a level, and `content` is everything below. They use the units of your scene. Center a title in `header`, not on the whole screen.
+- **Hints stay yours.** A button that helps with the current position is part of the toy. A button that only explains the rules is not: call `this.game.player?.help()` from it, or remove it.
+- **Older toys keep working.** A published version does not change. A toy with `player.json` and no `guide.json` shows its text rules on the same page after its next update. A toy with neither keeps its earlier buttons and gets the `?` when you add `guide.json`. A file named `guide.json` without `steps` and without `"version": 1` stays your own data.
+- It is data: a script, a link or a picture file in it has no effect. The pages need no network. They pass the same rules for people, brands and rights as the toy.
+
 ## The project
 
 | Part | What it is |
 | --- | --- |
 | `play.js` | The toy. JavaScript, CommonJS. |
+| `guide.json` | The illustrated how-to-play pages behind the `?`. |
 | other `.js` and `.json` files | Your own modules and data, with lowercase names, loaded with `require('./name')`. |
 | `assets/` | Images, sound and models: PNG, JPEG, WebP, WAV, MP3 or BIN. |
 | poster | One still, upright picture that people see before the toy loads. On a computer it is `poster.jpg` or `poster.png` next to `play.js`. |
@@ -77,11 +133,11 @@ exports.create = scene(class extends Node2D {
 
 - The names follow Godot, but this is a JavaScript subset. Look up the exact declaration of a class or method before you use it. Do not invent an API.
 - `_ready` builds the scene, `_unhandled_input(event)` receives touches, `_physics_process(delta)` simulates in seconds, `_draw` only draws. Drop a drag when a touch is canceled.
-- The arcade layout is a stage 360 wide and 480 high with the origin at the top left. The player framework draws the title, hint, score, timer or lives, pause and result. Do not draw them again.
-- Use the table layout for a board, cards or a full-height local stage. Read the logical viewport on every resize. Use its width for the header, hand, hints and actions. If the viewport supplies a side margin, include it once for controls outside a fixed board. Keep square cells square. Keep the same rectangles for drawing and touch. Allow for the menu, close button, long translations and the bottom safe area. Avoid a second fit of the entire scene. A wider background alone leaves the controls too narrow.
+- The arcade layout is a stage 360 wide and 480 high with the origin at the top left. The player framework draws the menu, the question mark, the title, hint, score, timer or lives, pause and result. Do not draw them again.
+- Use the table layout for a board, cards or a full-height local stage. Read the logical viewport on every resize. Use its width for the header, hand, hints and actions. If the viewport supplies a side margin, include it once for controls outside a fixed board. Keep square cells square. Keep the same rectangles for drawing and touch. Allow for the two buttons at the top left (`v.player.header` is the free strip), the close button, long translations and the bottom safe area. Avoid a second fit of the entire scene. A wider background alone leaves the controls too narrow.
 - `exports.time` is a countdown in seconds. `exports.lives` is a number of lives. With neither, call `this.game.finish()` yourself.
 - `this.game` is the round: `gain(n, x, y)` scores, `hit(x, y)` is a mistake, `finish(won)` ends it, `t` is seconds played, `score`, `lives`, `remaining`, `language`, `tone(hz)`, `burst(x, y, color)` and `rand(n)`.
-- The kit owns these file names: `game.js`, `game.json`, `art.js`, `round.js`, `rhythm.js`, `music.js`, `tracks.js`, `synth.js`, `voices.js`, `songbook.json`, `labels.json`, `scores.json`, `player.json` and `godot.js`.
+- The kit owns these file names: `game.js`, `game.json`, `art.js`, `round.js`, `rhythm.js`, `music.js`, `tracks.js`, `synth.js`, `voices.js`, `songbook.json`, `labels.json`, `scores.json`, `player.js`, `player-labels.json`, `player-guide.js`, `player-guide-art.js`, `player.json` and `godot.js`.
 - Optional music is `[tempo, tonic, style, chords, phrase]`: tempo 60–200, tonic a MIDI note 36–60, style `pulse`, `snow`, `pop`, `sneak`, `swing` or `breeze`, chords and phrase 0–3.
 
 ## One round, one result
@@ -113,7 +169,7 @@ wx.experimental?.progress?.({ result: 'won' });                    // the round 
 - Give `of`, the number of levels, in every note. Leave it out only when there is no last level. Clearing the last level is how Toymix knows that the whole toy is done.
 - For the levels, use either the export or the call. Both together count a cleared level twice.
 - Practice, a demonstration and a level that plays by itself say nothing.
-- Finish in the shared pause menu and the rules page are counted already. A toy with its own button for them says `{ result: 'quit' }` or `{ help: true }`.
+- Finish in the shared pause menu and the pages behind the `?` are counted already. A toy with its own Finish button says `{ result: 'quit' }`.
 - Numbers are whole: `stage` and `of` from 1 to 9999, `stars` from 0 to 99. Names and texts are ignored. Keep both `?.`, because an older app does not have the call.
 
 ## Saves
@@ -158,8 +214,9 @@ Every work suits everyone aged 9 and up. Cartoon and fantasy action is fine. Nev
 
 1. Check that the project builds.
 2. Play it. Make the first move, reach an ending where there is one, and look at the picture after each step.
-3. For a change, also check that an old save still opens.
-4. Fix what you find and check again. Say plainly what you could not check. A build or a type check does not prove that the toy plays well, and a check in a browser is not a test on a phone.
+3. Open the `?` in the middle of a round. Every picture shows this toy, every sentence agrees with what the code does, and closing it returns to the same position. After a change of a rule, change its page too.
+4. For a change, also check that an old save still opens.
+5. Fix what you find and check again. Say plainly what you could not check. A build or a type check does not prove that the toy plays well, and a check in a browser is not a test on a phone.
 
 ## Save, publish, update
 

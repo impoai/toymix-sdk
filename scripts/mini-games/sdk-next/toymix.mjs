@@ -13,6 +13,7 @@ const usage = `Toymix SDK ${version.version} (package profile 2.0; host ${versio
   export <project> <new.toymix.json>
   poster <project> <new.jpg>   save the poster that publish uploads
     Put your own upright picture in the project as poster.jpg or poster.png. Without one, publish draws a default poster.
+  godot-guide <godot-project>  add the question mark and the pages of guide.json to a project of the Godot editor
   api [symbol] | samples | types <new.d.ts>
   whoami | login | logout | toys
     Run whoami first. It uses the saved login and asks for approval only without a valid one. login always asks for a new approval.
@@ -34,7 +35,7 @@ async function main() {
   const argv = process.argv.slice(2), [action, ...rest] = argv;
   if (!action || ['help', '--help', '-h'].includes(action)) return console.log(usage);
   if (['version', '--version', '-v'].includes(action)) return console.log(JSON.stringify(version));
-  if (['init', 'inspect', 'pack', 'preview', 'export', 'poster', 'api', 'samples', 'types', 'check', 'find'].includes(action)) {
+  if (['init', 'inspect', 'pack', 'preview', 'export', 'poster', 'godot-guide', 'api', 'samples', 'types', 'check', 'find'].includes(action)) {
     const tool = ['api', 'samples', 'types', 'check', 'find'].includes(action) ? 'author.mjs' : 'cli.mjs';
     if (action === 'init' && rest[0] === 'example') rest[0] = fileURLToPath(new URL('../../../mini-games/examples-next/foxfire-grove', import.meta.url));
     const child = spawnSync(process.execPath, [fileURLToPath(new URL(tool, import.meta.url)), action, ...rest], { stdio: 'inherit' });

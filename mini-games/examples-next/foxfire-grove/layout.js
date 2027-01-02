@@ -36,7 +36,7 @@ function layout(view) {
   const action = wide
     ? btn(w - side + 9, 357, side - 18, 57)
     : btn(w * 0.513, h - 52 - (dock - 161) * 0.19, w * 0.487 - 10, 43);
-  const speed = wide ? btn(w - side + 9, 316, side - 18, 32) : btn(w - 55, 6, 47, 40);
+  const speed = wide ? btn(w - side + 9, 316, side - 18, 32) : btn(w - 151, bottom - 42, 47, 40);
   const results = wide ? btn(w - side + 9, 325, side - 18, 52) : btn(w / 2 - 111, h - 66, 222, 49);
   const field = btn(w / 2 - 125, h / 2 + 93, 119, 43);
   const finish = btn(w / 2 + 6, h / 2 + 93, 119, 43);

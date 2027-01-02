@@ -1,14 +1,22 @@
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { compile, openWork, createProject, exportProject, isGodotProject } from './project.mjs';
 import { readPoster } from './poster.mjs';
 import { defaultPoster } from './poster-art.mjs';
 import { renderPreview } from './preview.mjs';
 import { resolveSDK, declarations } from './resolve.mjs';
+import { inspectGuide } from './guide-check.mjs';
+import { drawGodotGuide } from './guide-godot.mjs';
 const tells = /\bexports\.(?:goal|stages)\b|\bexperimental(?:\?)?\.progress\b/;
-const usage = 'Toymix SDK-next\n  init <blank|project> <new-directory> [--sdk 1.3|1.4|1.5|2.0]\n  inspect <project>\n  pack <project> <new.pack>\n  export <project> <new.toymix.json>\n  preview <project> <new.html> [--language en]\n  poster <project> <new.jpg|new.png>\n  api [--sdk 1.3|1.4|1.5|2.0] [--types]\nProjects use a directory or exported .toymix.json. Outputs never overwrite files.';
+const missing = 'Without pages the ? shows only the text rules of player.json. Without player.json there is no ? at all. Draw this toy: see "The pages behind the question mark" in CREATING.md.';
+function pages({ id, files }) {
+  const text = files['guide.json'], guide = text && JSON.parse(text);
+  if (!Array.isArray(guide?.steps)) return { steps: 0, next: missing };
+  return { steps: guide.steps.length, remarks: inspectGuide(id, text) };
+}
+const usage = 'Toymix SDK-next\n  init <blank|project> <new-directory> [--sdk 1.3|1.4|1.5|2.0]\n  inspect <project>\n  pack <project> <new.pack>\n  export <project> <new.toymix.json>\n  preview <project> <new.html> [--language en]\n  poster <project> <new.jpg|new.png>\n  godot-guide <godot-project>\n  api [--sdk 1.3|1.4|1.5|2.0] [--types]\nProjects use a directory or exported .toymix.json. Outputs never overwrite files, except that godot-guide writes its own folder toymix/ again.';
 function main() {
   const { positionals: [action,...args], values } = parseArgs({ allowPositionals:true, options: {
     sdk:{type:'string'}, language:{type:'string'}, types:{type:'boolean'}, help:{type:'boolean',short:'h'},
@@ -20,10 +28,12 @@ function main() {
   assert(!values.types || action === 'api', '--types is for api');
   if (action === 'api' && !args.length) return print(values.types ? declarations(values.sdk ?? '2.0') : resolveSDK(values.sdk ?? '2.0').modules);
   if (action === 'init' && args.length === 2) return print(createProject(args[0],args[1],values.sdk));
+  if (action === 'godot-guide' && args.length === 1) return print({ ...drawGodotGuide(basename(resolve(args[0])), resolve(args[0])), output: resolve(args[0], 'toymix') });
   assert((action === 'inspect' && args.length === 1) || (['pack','export','preview','poster'].includes(action) && args.length === 2), usage);
   const { project: input, poster } = openWork(args[0]), built = compile(input);
   if (action === 'inspect') return print({ ...built.summary, poster: poster ? { file: poster.file ?? null, width: poster.width, height: poster.height, bytes: poster.bytes.length }
     : { file: null, next: 'Publishing draws a default poster from the title and the colors. Add your own picture of the toy as poster.jpg, 720 x 1280.' },
+    ...(!isGodotProject(input) && { guide: pages(input) }),
     ...(!isGodotProject(input) && { progress: Object.entries(input.files).some(([name, body]) => name.endsWith('.js') && tells.test(body)) ? { told: true }
       : { told: false, next: 'This toy does not tell Toymix about levels or wins. If it has them, see "Levels and wins" in CREATING.md. A toy with only a score, or for free play, needs nothing.' } }) });
   if (action === 'poster') {

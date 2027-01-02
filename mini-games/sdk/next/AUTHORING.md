@@ -29,6 +29,8 @@ Reviewed changes to pinned baseline signatures live in `types-substitutions.json
 
 See [packing](../../../scripts/mini-games/sdk-next/toymix-create/PACKING.md) for archive contents, source checks and optional TypeScript support. The 1.3 kit includes Twin Tides, Threadwake and the blank starter. The full 2.0 kit includes all eleven reviewed projects and their local resources. Each toy keeps its declared SDK and minimum runtime.
 
+`guide-check.mjs` measures the how-to-play pages of a project for `inspect`. It uses the painter of the player, so a new drawing item is added in `mini-games/kit/player-guide-art.js` and described in `mini-games/guide.md` together. Every pack carries the painter it was built with, so a new item cannot break a toy that is already published. A project that uses it needs this kit or a later one.
+
 `kit-dependencies.mjs` follows literal imports, skipping comments, regular expressions and generated factory strings. The shared host templates can use their existing dynamic project rules. Only committed, unchanged, selected files are copied. Git metadata, test fixtures and gallery build tools remain in the repository.
 
 For an editable copy, run `cli.mjs init` with a different destination directory. Use `inspect` to compare authored text with the final package and asset inventory. Browser previews and editable JSON exports have their own file sizes.

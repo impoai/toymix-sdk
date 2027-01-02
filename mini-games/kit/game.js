@@ -13,6 +13,7 @@ let metadata;
 try { metadata = require('./player.json'); } catch {}
 const player = metadata ? require('./player')({
   wx, metadata, rules: typeof metadata.rules === 'string' ? require('./' + metadata.rules) : null, audio,
+  own: game.guide,
   pause,
   resume() {
     if (beforePause === 'ready') phase = 'ready';
@@ -55,12 +56,13 @@ let g,
   last = 0,
   acc = 0,
   pointer = null;
-let dx, dy, z, ratio, w, h, wide, infoX, infoY, buttonX, buttonY, lines, hintSize;
+let dx, dy, z, ratio, w, h, wide, headX, headWidth, infoX, infoY, buttonX, buttonY, lines, hintSize;
 const light = '#fbf7ec';
 function reset() {
   g?.discard?.();
   audio.reset();
   g = round(game, d, { tone: audio.tone, language: config.language, best, audio });
+  g.player = player;
   pointer = null;
   phase = 'ready';
   dirty = true;
@@ -93,12 +95,30 @@ function resize() {
   z = wide ? Math.min(width / 608, height / 480) : Math.min(width / 360, height / 698);
   dx = safe.left + (width - z * (wide ? 608 : 360)) / 2;
   dy = top + (height - 480 * z) / 2;
+  headX = wide ? 484 : 180;
+  headWidth = wide ? 205 : 228;
+  if (player && !framed && wide) {
+    const from = player.bounds.menu.x + player.bounds.menu.width + 6;
+    z = Math.min(z, Math.max(0.2, (safe.right - from) / 608));
+    dx = Math.max(from, safe.left + (width - z * 608) / 2);
+    dy = top + (height - 480 * z) / 2;
+  } else if (player && !framed) {
+    const { menu, close } = player.bounds, below = menu.y + menu.height - top + 2;
+    z = Math.min(z, (height - below) / 641);
+    dx = safe.left + (width - 360 * z) / 2;
+    dy = Math.min(Math.max(top + (height - 480 * z) / 2, top + below + 57 * z), safe.bottom - 584 * z);
+    if (dy - 94 * z < menu.y + menu.height) {
+      const from = (menu.x + menu.width + 6 - dx) / z, to = (close.x - 4 - dx) / z;
+      headWidth = Math.min(228, to - from);
+      headX = Math.max(from + headWidth / 2, Math.min(to - headWidth / 2, 180));
+    }
+  }
   if (framed) {
     const content = wide
       ? { x: safe.left + 60, y: top, width: width - 120, height }
       : player.bounds.content;
     const start = arcade && metadata.layout.start;
-    const rail = Math.min(102, Math.max(60, width * 0.177));
+    const rail = Math.min(106, Math.max(60, width * 0.24));
     const inline = !wide && start && width >= 300 && content.height - content.width * 480 / 360 < 60;
     const footer = !wide && start && !inline && content.height >= 390 ? 60 : 0;
     z = Math.min((wide ? width - rail * 2 : content.width) / 360, (content.height - footer) / 480);
@@ -182,8 +202,10 @@ function stageHud() {
   const { safe } = player.bounds;
   const side = dx - safe.left;
   const reserve = phase === 'ready' && startButton?.inline ? 56 : 0;
-  const width = Math.max(48, wide ? Math.min(196, side - 12) : Math.min(430, safe.right - safe.left - 120) - reserve);
-  const cx = wide ? safe.left + side / 2 : (safe.left + safe.right - reserve) / 2;
+  const { menu, close } = player.bounds;
+  const from = menu.x + menu.width + 7, to = close.x - 5 - reserve;
+  const width = Math.max(48, wide ? Math.min(196, side - 12) : Math.min(430, to - from));
+  const cx = wide ? safe.left + side / 2 : Math.max(from + width / 2, Math.min(to - width / 2, (safe.left + safe.right) / 2));
   const cy = wide ? safe.top + 94 : safe.top + 30;
   const narrow = wide && width < 122;
   const stats = arcade ? Number(!!game.lives) + Number(!!game.time) + Number(!!g.bar) : 0;
@@ -270,7 +292,7 @@ function hud() {
   }
   }
 
-  text(config.title, wide ? 484 : 180, wide ? 98 : -83, 19, fg, wide ? 205 : 228);
+  text(config.title, headX, wide ? 98 : -83, 19, fg, headWidth);
   lines.forEach((label, i) =>
     text(
       label.trim(),

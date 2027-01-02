@@ -72,7 +72,7 @@ export function loadedGameDigest(build: ReturnType<typeof buildCatalog>, slots: 
 export function importSelection(build: ReturnType<typeof buildCatalog>, ids: readonly string[]):
   { digest: string; packs: Pick<CatalogGame, 'id' | 'sha256' | 'bytes'>[] };
 export function buildReviewCatalog(): ReturnType<typeof buildCatalog>;
-export function buildCatalog(): { games: CatalogGame[]; packs: Map<string, Buffer>; layouts: Record<string, 'arcade' | 'table' | 'webgl'>; agents: Record<string, true>; betting: Record<string, true>; llm: Record<string, true>; held: Record<string, true>; abouts: Record<string, GameAbout>; reports?: Record<string, { result: 'goal' | 'none'; stages: number | 'endless'; content?: number }>; reviewRuntimes?: Record<string, number> };
+export function buildCatalog(): { games: CatalogGame[]; packs: Map<string, Buffer>; layouts: Record<string, 'arcade' | 'table' | 'webgl'>; agents: Record<string, true>; betting: Record<string, true>; llm: Record<string, true>; held: Record<string, true>; voiceless?: Record<string, true>; abouts: Record<string, GameAbout>; reports?: Record<string, { result: 'goal' | 'none'; stages: number | 'endless'; content?: number }>; tags?: Record<string, unknown>; reviewRuntimes?: Record<string, number> };
 export function buildUserGame(input: { id: string; layout?: string; files: Record<string, string>; music?: MusicProfile; images?: Record<string, string> }):
   { data: Buffer; sha256: string; files: BuiltFile[] };
 export type CreatorSDK = '1.3' | '1.4' | '1.5' | '2.0';

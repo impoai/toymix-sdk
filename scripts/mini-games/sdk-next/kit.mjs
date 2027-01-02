@@ -13,10 +13,10 @@ const fixed = [
   'mini-games/sdk/link.mjs', 'mini-games/sdk/link12.mjs', 'mini-games/sdk/linknext.mjs',
   'mini-games/sdk/1.1/godot.js', 'mini-games/sdk/next/profiles.js', 'mini-games/sdk/next/loader.cjs', 'mini-games/sdk/next/resources.mjs',
   'mini-games/sdk/next/adapt-input.mjs', 'mini-games/legacy/kit-game.js', 'mini-games/legacy/table-game.js',
-  'mini-games/table/game.js', 'mini-games/try/preview.mjs',
-  ...['art.js', 'tracks.js', 'game.json', 'synth.js', 'voices.js', 'songbook.json', 'game.js', 'labels.json', 'round.js', 'player.js', 'rhythm.js', 'player-labels.json', 'music.js'].map((n) => 'mini-games/kit/' + n),
+  'mini-games/table/game.js', 'mini-games/try/preview.mjs', 'mini-games/guide.md', 'mini-games/godot/GUIDE.md', 'mini-games/godot/kit/guide.gd',
+  ...['art.js', 'tracks.js', 'game.json', 'synth.js', 'voices.js', 'songbook.json', 'game.js', 'labels.json', 'round.js', 'player.js', 'rhythm.js', 'player-labels.json', 'player-guide.js', 'player-guide-art.js', 'music.js'].map((n) => 'mini-games/kit/' + n),
   ...['author.mjs', 'api.mjs', 'check.mjs', 'kit.mjs', 'kit-dependencies.mjs', 'types-overrides.json', 'types-substitutions.json', 'kit-examples.json',
-    'cli.mjs', 'project.mjs', 'preview.mjs', 'loader.mjs', 'resolve.mjs', 'resources.mjs',
+    'cli.mjs', 'project.mjs', 'preview.mjs', 'loader.mjs', 'resolve.mjs', 'resources.mjs', 'guide-check.mjs', 'guide-godot.mjs',
     'jpeg.mjs', 'poster.mjs', 'poster.d.mts', 'poster-art.mjs', 'poster-canvas.mjs', 'poster-motifs.mjs',
     'toymix.mjs', 'publish.mjs', 'transfer.mjs', 'version.json', 'README.md', 'QUICKSTART.md', 'PUBLISHING.md', 'GODOT.md', 'AGENT_GUIDE.md', 'CREATING.md',
     'project.d.mts', 'publish.d.mts', 'api.d.mts',
@@ -90,7 +90,7 @@ export function collectKit({ sdk = '2.0', root = sourceRoot, typescript = false 
   verifyClean(root, files);
   files.set('mini-games/kit/scores.json', Buffer.from('{}\n'));
   const sdkSources = new Set([...files.keys()].filter((name) => /^mini-games\/sdk\/(?:1\.1|1\.2|next)\/[a-z0-9]+\.js$/.test(name)));
-  const templates = new Set(['mini-games/legacy/kit-game.js', 'mini-games/legacy/table-game.js', 'mini-games/kit/game.js', 'mini-games/table/game.js']);
+  const templates = new Set(['mini-games/legacy/kit-game.js', 'mini-games/legacy/table-game.js', 'mini-games/kit/game.js', 'mini-games/table/game.js', 'mini-games/kit/player.js']);
   for (const [name, bytes] of files) {
     if (!/\.(?:mjs|cjs|js)$/.test(name)) continue;
     const sites = new Map();
@@ -108,7 +108,7 @@ export function collectKit({ sdk = '2.0', root = sourceRoot, typescript = false 
       }
       if (templates.has(name)) {
         assert(/^\.\/[a-z0-9-]+(?:\.json)?$/.test(request), 'Unsupported host template dependency ' + request + ' at ' + site);
-        if (request === './play' || request === './player.json') continue;
+        if (request === './play' || request === './player.json' || request === './guide.json') continue;
         const shared = 'mini-games/kit/' + request.slice(2);
         assert(files.has(shared) || files.has(shared + '.js'), 'Missing assembled host dependency ' + request + ' at ' + site);
         continue;
@@ -139,7 +139,7 @@ export function collectKit({ sdk = '2.0', root = sourceRoot, typescript = false 
   }
   files.set('SKILL.md', files.get(tools + 'toymix-create/SKILL.md'));
   const release = JSON.parse(readSource(root, tools + 'version.json'));
-  for (const name of ['README.md', 'QUICKSTART.md', 'PUBLISHING.md', 'AGENT_GUIDE.md', 'CREATING.md'])
+  for (const name of ['README.md', 'QUICKSTART.md', 'PUBLISHING.md', 'GODOT.md', 'AGENT_GUIDE.md', 'CREATING.md'])
     files.set(name, Buffer.from(files.get(tools + name).toString('utf8').replaceAll('](../../../', '](')));
   files.set('toymix.mjs', Buffer.from("#!/usr/bin/env node\nimport './scripts/mini-games/sdk-next/toymix.mjs';\n"));
   files.set('package.json', Buffer.from(JSON.stringify({ name: '@toymix/sdk', version: release.version, license: 'MIT', type: 'module',

@@ -14,7 +14,7 @@ node "$kit/scripts/mini-games/sdk-next/author.mjs" api ResourceLoader --sdk 1.3
 node "$kit/scripts/mini-games/sdk-next/cli.mjs" init blank first-light --sdk 1.3
 ```
 
-Choose 1.3, 1.4, 1.5 or 2.0. The archive includes baseline 1.2 sources, selected overlays/types/registries, required shared hosts and pack/preview tools, the skill guides and licenses. Every profile has a complete sample from explicit file lists, including metadata, player configuration, local helper files, six languages and required binary assets. `samples` and `guide samples` list the selection. The default kit excludes the larger showcase/gallery, numerical comparison fixtures, test suites, unrelated toys and product source. Generate the separate showcase with its own tool when needed.
+Choose 1.3, 1.4, 1.5 or 2.0. The archive includes baseline 1.2 sources, selected overlays/types/registries, required shared hosts and pack/preview tools, the skill guides and licenses. Every profile has a complete sample from explicit file lists, including metadata, player configuration, how-to-play pages, local helper files, six languages and required binary assets. `samples` and `guide samples` list the selection. The default kit excludes the larger showcase/gallery, numerical comparison fixtures, test suites, unrelated toys and product source. Generate the separate showcase with its own tool when needed.
 
 | Kit ceiling | Complete samples included |
 | --- | --- |

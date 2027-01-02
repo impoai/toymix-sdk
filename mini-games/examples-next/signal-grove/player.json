@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "mode": "local",
+  "result": "score",
+  "rules": "words.json",
+  "round": {
+    "natural": "Collect nine lanterns or use 75 seconds of active time. Each cleared wave waits for the next action.",
+    "finish": "Finish round in the game menu stops input and submits the current score once, including zero.",
+    "retry": "Keep playing starts a fresh score run.",
+    "resume": "A new visit starts a fresh run. The personal best stays on the device."
+  },
+  "layout": {
+    "stage": [
+      360,
+      480
+    ],
+    "hud": "arcade",
+    "accent": "#ffca69",
+    "controls": "Drag the grove sideways and tap visible lanterns. Use the bottom actions to advance or end early.",
+    "start": true
+  }
+}

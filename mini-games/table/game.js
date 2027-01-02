@@ -20,6 +20,7 @@ const scene = g.scene;
 scene.configure(config, require('./labels.json'));
 const player = metadata ? require('./player')({
   wx, metadata, rules: typeof metadata.rules === 'string' ? require('./' + metadata.rules) : null, audio,
+  own: game.guide,
   pause() { active = null; accumulator = 0; audio.pause(); scene.pause(); },
   resume() { frameAt = null; scene.resume?.(); },
   closed: (reason) => scene.playerClosed?.(reason),
@@ -30,7 +31,10 @@ const player = metadata ? require('./player')({
       // A toy may only open its own question here, or close a round that is already won.
       if (early && g.over && !g.win && !g.crowned) wx.experimental?.progress?.({ result: 'quit' });
     } }] : []),
-  invalidate() { dirty = true; },
+  invalidate() {
+    if (player?.opened && active !== null) { active = null; scene.cancel?.(); }
+    dirty = true;
+  },
 }) : null;
 g.player = player;
 function resize() {
@@ -60,7 +64,7 @@ function resize() {
   };
   if (player) {
     player.resize(info);
-    viewport.player = Object.fromEntries(['menu', 'close', 'content'].map((key) => {
+    viewport.player = Object.fromEntries(['menu', 'close', 'header', 'content'].map((key) => {
       const b = player.bounds[key];
       return [key, { x: (b.x - viewport.x) / z, y: (b.y - viewport.y) / z, width: b.width / z, height: b.height / z }];
     }));

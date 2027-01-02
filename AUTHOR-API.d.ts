@@ -1262,6 +1262,7 @@ export interface ToymixRound {
   dist(x: number, y: number, x2: number, y2: number): number;
   shuffle<T>(a: T[]): T[];
   grid(x: number, y: number, left: number, top: number, size: number, columns: number, rows?: number): number;
+  readonly player?: ToymixPlayer | null;
 }
 
 export interface SceneOptions {
@@ -1279,6 +1280,7 @@ export interface GameViewport {
   z: number;
   ratio: number;
   wide: boolean;
+  player?: { menu: PlayerSpace; close: PlayerSpace; header: PlayerSpace; content: PlayerSpace };
   safeArea?: { left?: number; top?: number; right?: number; bottom?: number; x?: number; y?: number; width?: number; height?: number };
 }
 
@@ -4594,6 +4596,22 @@ export class DualJoystick2D extends Control {
   readonly move_vector: Vector2;
   readonly aim_vector: Vector2;
   cancel(): void;
+}
+
+export interface PlayerSpace {
+  x: number;
+  y: number;
+  width: number;
+  height: number
+}
+
+export interface ToymixPlayer {
+  readonly opened: boolean;
+  readonly blocked: boolean;
+  readonly bounds: { menu: PlayerSpace; close: PlayerSpace; header: PlayerSpace; content: PlayerSpace };
+  open(): void;
+  help(): void;
+  close(): void;
 }
 
 export interface TuningRange {

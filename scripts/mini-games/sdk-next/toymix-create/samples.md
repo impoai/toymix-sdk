@@ -1,6 +1,6 @@
 # Complete starter projects
 
-Run `node "$author" samples` to list the projects included up to your kit's SDK ceiling. A smaller kit includes only projects whose exact SDK is supported. Each project includes its source, six-language metadata, optional player configuration and required local assets. Root example READMEs are documentation and are not authored or packaged toy files.
+Run `node "$author" samples` to list the projects included up to your kit's SDK ceiling. A smaller kit includes only projects whose exact SDK is supported. Each project includes its source, six-language metadata, its illustrated how-to-play pages in `guide.json`, optional player configuration and required local assets. Read `guide.json` of a sample near your idea before you draw your own. Root example READMEs are documentation and are not authored or packaged toy files.
 
 | SDK / runtime | Projects | Main use |
 | --- | --- | --- |

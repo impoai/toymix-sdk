@@ -11,7 +11,18 @@
     "effectsOn": "Effects on",
     "effectsOff": "Effects off",
     "shareGame": "Share game",
-    "sendGame": "Send game to a group"
+    "sendGame": "Send game to a group",
+    "close": "Close how to play",
+    "kinds": {
+      "goal": "Goal",
+      "do": "Do this",
+      "yes": "Good move",
+      "no": "Not allowed",
+      "score": "Score",
+      "win": "You win",
+      "lose": "You lose",
+      "tip": "Good to know"
+    }
   },
   "zh-Hans": {
     "menu": "游戏菜单",
@@ -25,7 +36,18 @@
     "effectsOn": "音效开",
     "effectsOff": "音效关",
     "shareGame": "分享游戏",
-    "sendGame": "发送游戏到群"
+    "sendGame": "发送游戏到群",
+    "close": "关闭玩法",
+    "kinds": {
+      "goal": "目标",
+      "do": "操作",
+      "yes": "有效",
+      "no": "无效",
+      "score": "计分",
+      "win": "获胜",
+      "lose": "失败",
+      "tip": "提示"
+    }
   },
   "zh-Hant": {
     "menu": "遊戲選單",
@@ -39,7 +61,18 @@
     "effectsOn": "音效開",
     "effectsOff": "音效關",
     "shareGame": "分享遊戲",
-    "sendGame": "傳送遊戲到群組"
+    "sendGame": "傳送遊戲到群組",
+    "close": "關閉玩法",
+    "kinds": {
+      "goal": "目標",
+      "do": "操作",
+      "yes": "有效",
+      "no": "無效",
+      "score": "計分",
+      "win": "獲勝",
+      "lose": "失敗",
+      "tip": "提示"
+    }
   },
   "ja": {
     "menu": "ゲームメニュー",
@@ -53,7 +86,18 @@
     "effectsOn": "効果音 オン",
     "effectsOff": "効果音 オフ",
     "shareGame": "ゲームを共有",
-    "sendGame": "グループにゲームを送る"
+    "sendGame": "グループにゲームを送る",
+    "close": "遊び方を閉じる",
+    "kinds": {
+      "goal": "目標",
+      "do": "操作",
+      "yes": "できる",
+      "no": "できない",
+      "score": "得点",
+      "win": "勝ち",
+      "lose": "負け",
+      "tip": "ヒント"
+    }
   },
   "ko": {
     "menu": "게임 메뉴",
@@ -67,7 +111,18 @@
     "effectsOn": "효과음 켜짐",
     "effectsOff": "효과음 꺼짐",
     "shareGame": "게임 공유",
-    "sendGame": "그룹에 게임 보내기"
+    "sendGame": "그룹에 게임 보내기",
+    "close": "게임 방법 닫기",
+    "kinds": {
+      "goal": "목표",
+      "do": "조작",
+      "yes": "가능",
+      "no": "불가능",
+      "score": "점수",
+      "win": "승리",
+      "lose": "패배",
+      "tip": "참고"
+    }
   },
   "es": {
     "menu": "Menú del juego",
@@ -81,6 +136,17 @@
     "effectsOn": "Efectos sí",
     "effectsOff": "Efectos no",
     "shareGame": "Compartir juego",
-    "sendGame": "Enviar juego a un grupo"
+    "sendGame": "Enviar juego a un grupo",
+    "close": "Cerrar cómo jugar",
+    "kinds": {
+      "goal": "Meta",
+      "do": "Haz esto",
+      "yes": "Válido",
+      "no": "No vale",
+      "score": "Puntos",
+      "win": "Ganas",
+      "lose": "Pierdes",
+      "tip": "Consejo"
+    }
   }
 }

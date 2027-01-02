@@ -48,6 +48,7 @@ Skip this step only when the person asked for local files or does not want an up
 | Continue a work made or changed elsewhere | `node "$sdk" toys`, then `pull <u-ID> <new-directory>` |
 | Look up an API | `node "$sdk" api <name> --inherited`. `AUTHOR-API.d.ts` has all declarations. |
 | Poster | Save an upright picture of the toy as `poster.jpg` or `poster.png` in the project, 720 × 1280. `node "$sdk" poster <project> <new.jpg>` saves the picture that `publish` will use, so that you can look at it. |
+| How to play | Write `guide.json` in the project, the illustrated pages behind the `?`. `inspect` reads it: `guide.steps` is the number of pages, and `guide.remarks` names text that is cut, covered, too small or pale, per language. It also names a field that the drawing does not use and a shape with a broken point. The list of items is in `mini-games/guide.md` of the SDK. For a Godot project, `node "$sdk" godot-guide <godot-project>` adds the `?` and the pages: see `GODOT.md`. |
 | Check | `node "$sdk" inspect <project>` and `node "$sdk" check <project>` |
 | Try it on a computer | `node "$sdk" preview <project> <new-file.html>` makes an optional development preview. Use real touch or pointer input in a narrow and a wide window. Close and reopen it to check saves. Never send this file to a phone as the toy. |
 | Where the work stands | `node "$sdk" status <project>` |

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "mode": "local",
+  "result": "score",
+  "rules": "words.json",
+  "round": {
+    "natural": "Deliver three crates, lose a crate or reach 75 seconds of active time. Each delivery waits at its dock.",
+    "finish": "Finish round in the game menu stops input and submits the current score once, including zero.",
+    "retry": "Keep playing starts a fresh score run.",
+    "resume": "A new visit starts a fresh run. The personal best stays on the device."
+  },
+  "layout": {
+    "stage": [
+      360,
+      480
+    ],
+    "hud": "arcade",
+    "accent": "#f7bd66",
+    "controls": "Hold either side or use the arrow keys to move the ferry. Choose when to load the next crate."
+  }
+}

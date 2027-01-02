@@ -136,11 +136,30 @@ export function createProject(selector, target, sdk = '2.0') {
   project.id = basename(resolve(target));
   return writeProject(project, target, poster);
 }
+function starterGuide() {
+  const six = (en, hans, hant, ja, ko, es) => ({ en, 'zh-Hans': hans, 'zh-Hant': hant, ja, ko, es });
+  const lantern = (id, x, y) => [
+    { ball: [x, y], r: 34, fill: '#295c57', flat: true }, { id, ball: [x, y], r: 22, fill: '#f6ca77', flat: true },
+    { ball: [x - 6, y - 6], r: 5, fill: '#fff2c9', flat: true },
+  ];
+  const steps = [
+    { kind: 'do', text: six('Tap the lantern.', '点灯笼。', '點燈籠。', '灯籠をタップしよう。', '등불을 누르세요.', 'Toca el farol.'),
+      draw: [...lantern('light', 160, 92), { tap: 'light' }] },
+    { kind: 'score', text: six('Each lantern gives 1 point. Then it lights up in a new place.', '每点中一次得 1 分，灯笼随后换个地方亮起。', '每點中一次得 1 分，燈籠隨後換個地方亮起。',
+      '1回で1点。灯籠は別の場所で光ります。', '한 번에 1점. 등불은 다른 곳에서 다시 켜져요.', 'Cada farol da 1 punto. Luego se enciende en otro sitio.'),
+      draw: [{ ring: [78, 120], r: 34, color: '#295c57', width: 3 }, { text: '+1', at: [78, 120], size: 24, color: '#f6ca77' },
+        { arrow: [[120, 108], [196, 88]], color: '#9fc7bd' }, ...lantern('next', 238, 78)] },
+    { kind: 'goal', text: six('Collect as much light as you can in 25 seconds.', '25 秒内尽量多点灯笼。', '25 秒內盡量多點燈籠。',
+      '25秒でできるだけ多く集めよう。', '25초 동안 최대한 많이 모으세요.', 'Recoge toda la luz que puedas en 25 segundos.'),
+      draw: [{ clock: 0.4, at: [92, 100], r: 40, text: '25' }, ...lantern('light', 222, 100)] },
+  ];
+  return JSON.stringify({ version: 1, bg: '#142f32', steps }, null, 2) + '\n';
+}
 export function starter(id, sdk = '2.0') {
   const { minRuntime } = resolveSDK(sdk);
   return { id, sdk, minRuntime, layout: 'arcade', copy: {
     en: ['First light','Tap a lantern to collect light'], 'zh-Hans':['初光','点击灯笼收集光芒'],
     'zh-Hant':['初光','點擊燈籠收集光芒'], ja:['はじめの光','灯籠をタップして光を集めよう'],
     ko:['첫 빛','등불을 눌러 빛을 모으세요'], es:['Primera luz','Toca un farol para recoger luz'],
-  }, files: { 'play.js': "const { Node2D, Vector2, scene, InputEventScreenTouch } = require('../../sdk/" + sdk + "/godot');\nexports.bg = '#142f32';\nexports.time = 25;\nexports.create = scene(class extends Node2D {\n  _ready() { this.light = new Vector2(180, 200); this.count = 0; }\n  _unhandled_input(event) {\n    if (!(event instanceof InputEventScreenTouch) || !event.pressed || event.position.distance_to(this.light) > 42) return;\n    this.game.gain(1, this.light.x, this.light.y);\n    this.count++; this.light = new Vector2(64 + (this.count * 97) % 232, 100 + (this.count * 71) % 270);\n  }\n  _draw() {\n    this.draw_circle(this.light, 40 + Math.sin(this.game.t * 3) * 3, '#295c57');\n    this.draw_circle(this.light, 26, '#f6ca77');\n    this.draw_circle(this.light.add(new Vector2(-7, -7)), 6, '#fff2c9');\n  }\n});\n" }, assets: {} };
+  }, files: { 'play.js': "const { Node2D, Vector2, scene, InputEventScreenTouch } = require('../../sdk/" + sdk + "/godot');\nexports.bg = '#142f32';\nexports.time = 25;\nexports.create = scene(class extends Node2D {\n  _ready() { this.light = new Vector2(180, 200); this.count = 0; }\n  _unhandled_input(event) {\n    if (!(event instanceof InputEventScreenTouch) || !event.pressed || event.position.distance_to(this.light) > 42) return;\n    this.game.gain(1, this.light.x, this.light.y);\n    this.count++; this.light = new Vector2(64 + (this.count * 97) % 232, 100 + (this.count * 71) % 270);\n  }\n  _draw() {\n    this.draw_circle(this.light, 40 + Math.sin(this.game.t * 3) * 3, '#295c57');\n    this.draw_circle(this.light, 26, '#f6ca77');\n    this.draw_circle(this.light.add(new Vector2(-7, -7)), 6, '#fff2c9');\n  }\n});\n", 'guide.json': starterGuide() }, assets: {} };
 }

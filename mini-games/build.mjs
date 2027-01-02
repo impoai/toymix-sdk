@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, lstatSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, lstatSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { Script } from 'node:vm';
 import { createRequire } from 'node:module';
@@ -142,6 +142,7 @@ export function pack(id, files, { large = false } = {}) {
 function packParts(id, files, large) {
   assert(files['game.js'] && files['game.json']);
   if (files['player.json']) validatePlayer(id, files);
+  if (hasGuide(files)) validateGuide(id, files);
   const paths = Object.keys(files).sort();
   assert(paths.length <= 256, 'Pack has ' + paths.length + ' files; at most 256 including SDK and host files');
   assert(new Set(paths.map((p) => p.toLowerCase())).size === paths.length, 'Pack paths must be unique without case aliases');
@@ -173,8 +174,9 @@ export function validatePlayer(id, files) {
   assert(['score', 'room'].includes(metadata.result), id + ' player result');
   assert.equal(metadata.mode === 'room', metadata.result === 'room', id + ' room result authority');
   const source = typeof metadata.rules === 'string' ? JSON.parse(files[metadata.rules] || 'null') : metadata.rules;
-  assert(source && typeof source === 'object', id + ' rules source');
-  for (const language of locales) {
+  const drawn = metadata.rules === undefined && hasGuide(files);
+  assert(drawn || (source && typeof source === 'object'), id + ' rules source');
+  for (const language of drawn ? [] : locales) {
     const value = source[language];
     const rows = Array.isArray(value) ? value : value?.[metadata.rulesKey || 'rules'];
     assert(Array.isArray(rows) && rows.length >= 4 && rows.length <= 12, id + ' rules for ' + language);
@@ -186,6 +188,59 @@ export function validatePlayer(id, files) {
   assert(typeof metadata.layout?.controls === 'string' && metadata.layout.controls.trim(), id + ' control layout');
   assert(Array.isArray(metadata.layout.stage) && metadata.layout.stage.length === 2 && metadata.layout.stage.every((n) => Number.isFinite(n) && n > 0), id + ' stage');
   return metadata;
+}
+
+export function hasGuide(files) {
+  if (!files['guide.json']) return false;
+  const guide = JSON.parse(files['guide.json']);
+  return guide?.version === 1 || Array.isArray(guide?.steps);
+}
+
+export const guideKinds = ['goal', 'do', 'yes', 'no', 'score', 'win', 'lose', 'tip'];
+const guideLengths = { en: 150, es: 170, 'zh-Hans': 64, 'zh-Hant': 64, ja: 84, ko: 84 };
+
+export function validateGuide(id, files) {
+  const where = id + ' guide.json';
+  assert(files['guide.json'].length <= 131072, where + ' is larger than 128 KiB');
+  const guide = JSON.parse(files['guide.json']);
+  assert(guide?.version === 1 && Array.isArray(guide.steps) && guide.steps.length >= 2 && guide.steps.length <= 10, where + ' needs version 1 and 2 to 10 steps');
+  assert(Object.keys(guide).every((key) => ['version', 'bg', 'words', 'steps'].includes(key)), where + ': unknown field');
+  const local = (value, most, name) => {
+    assert(value && typeof value === 'object' && Object.keys(value).sort().join() === [...locales].sort().join(), name + ' needs exactly ' + locales.join(', '));
+    for (const language of locales) {
+      const text = value[language], limit = most ?? guideLengths[language];
+      assert(typeof text === 'string' && text.trim() && !/[\p{Cc}]/u.test(text) && text.length <= limit, name + ' for ' + language + ': 1 to ' + limit + ' characters');
+    }
+  };
+  for (const [key, value] of Object.entries(guide.words ?? {})) {
+    assert(/^[a-z][a-zA-Z0-9_-]{0,31}$/.test(key), where + ': word key ' + key);
+    local(value, 40, where + ' word ' + key);
+  }
+  const { paint } = require('./kit/player-guide-art.js');
+  const silent = new Proxy({}, { get: (_, key) => key === 'measureText' ? (text) => ({ width: String(text).length * 8 }) : key === 'canvas' ? {} : () => silent, set: () => true });
+  const art = require('./kit/art.js')(silent);
+  for (const [i, step] of guide.steps.entries()) {
+    const name = where + ' step ' + (i + 1);
+    assert(step && Object.keys(step).every((key) => ['kind', 'text', 'bg', 'draw'].includes(key)), name + ': unknown field');
+    assert(guideKinds.includes(step.kind), name + ': kind is one of ' + guideKinds.join(', '));
+    local(step.text, null, name + ' text');
+    assert(Array.isArray(step.draw) && step.draw.length >= 2 && step.draw.length <= 120, name + ' needs 2 to 120 drawn items');
+    const own = new Proxy({}, { get: () => () => {} });
+    try { paint(art, step.draw, { words: Object.fromEntries(Object.keys(guide.words ?? {}).map((key) => [key, key])), own }); }
+    catch (error) { assert.fail(name + ': ' + error.message); }
+    for (const [, key] of JSON.stringify(step.draw).matchAll(/"@([a-zA-Z0-9_-]+)"/g)) assert(Object.hasOwn(guide.words ?? {}, key), name + ': missing word ' + key);
+  }
+  return guide;
+}
+
+function withPlayer(files, layout) {
+  if (files['player.json'] || !hasGuide(files)) return files;
+  assert(layout !== 'webgl', 'A WebGL toy with guide.json needs its own player.json and draws the shared player');
+  return { ...files, 'player.json': Buffer.from(JSON.stringify({
+    version: 1, mode: 'local', result: 'score',
+    round: { natural: 'The ending of the toy.', finish: 'Finish round in the shared menu.', retry: 'Play again.', resume: 'Continue the same round.' },
+    layout: { stage: layout === 'table' ? [384, 704] : [360, 480], controls: 'The controls of the toy.' },
+  })) };
 }
 
 function validatePackFiles(files, large = true) {
@@ -264,7 +319,11 @@ export function packTable(head, size) {
 
 export function gameAbout(files) {
   const words = files['words.json'] ?? files['text.json'];
-  if (!words) return undefined;
+  if (!words) {
+    if (!hasGuide(files)) return undefined;
+    const { steps } = JSON.parse(files['guide.json']);
+    return { rules: Object.fromEntries(locales.map((lang) => [lang, steps.map((step) => step.text[lang].trim())])) };
+  }
   const parsed = JSON.parse(words);
   const rules = {};
   for (const lang of locales) {
@@ -315,7 +374,7 @@ export function validateReport(id, report, files) {
   assert(stages === 'endless' || (Number.isInteger(stages) && stages >= 0 && stages <= 9999), where + ': stages');
   assert(Number.isInteger(content) && content >= 1 && content <= 9999, where + ': content');
   if (!files || (result === 'none' && stages === 0)) return;
-  const kit = ['game.js', 'player.js', 'round.js', 'base-round.js'];
+  const kit = ['game.js', 'player.js', 'player-guide.js', 'player-guide-art.js', 'round.js', 'base-round.js'];
   const code = Object.entries(files).filter(([name]) => name.endsWith('.js') && !kit.includes(name)).map(([, data]) => data.toString()).join('\n');
   const own = files['play.js'] ? '' : (files['game.js'] ?? '').toString();
   // Most toys take only the save slot from checkpoint.js. Only its campaign says something.
@@ -326,6 +385,7 @@ export function validateReport(id, report, files) {
   assert(stages === 0 || /\bstage\b/.test(speaks) || /\bstages\s*[:=]/.test(code), id + ' never says a cleared stage');
 }
 
+export const playerFiles = ['player.js', 'player-labels.json', 'player-guide.js', 'player-guide-art.js'];
 export const phoneFiles = ['credits.js', 'lobby.js', 'lobby.json', 'table-client.js', 'round-recap.js', 'round-recap.json', 'round-recap-view.js'];
 export const serverFiles = ['banter.js', 'banter.json', 'table-core.js'];
 export const roundsFile = 'rounds.js';
@@ -357,6 +417,7 @@ function linkParts(files, id) {
   }
   for (const file of names) {
     if (file === 'vision.js') names.add('licenses/vision.json');
+    else if (file === 'lingo.js') names.add('licenses/lingo.json');
     else if (/^vision-[a-z-]+\.json$/.test(file)) names.add('assets/' + file.replace(/json$/, 'bin'));
     else if (file === 'piano.js')
       for (const note of readdirSync(join(root, 'parts/assets')).filter((name) => /^piano-\d+\.mp3$/.test(name)).sort()) names.add('assets/' + note);
@@ -391,12 +452,16 @@ function soloSources({ id, agent, sdk, example }) {
   return files;
 }
 
+function missesVoices(files) {
+  return !!files['voice.json'] && Object.values(JSON.parse(files['voice.json']).clips).some(([n]) => !Object.hasOwn(files, `assets/voice-${n}.bin`));
+}
+
 function shelves() {
   const shared = sources('kit');
   const audio = Object.fromEntries(
     ['music.js', 'tracks.js', 'synth.js', 'voices.js', 'songbook.json', 'scores.json'].map((name) => [name, shared[name]]),
   );
-  const player = Object.fromEntries(['player.js', 'player-labels.json', 'art.js'].map((name) => [name, shared[name]]));
+  const player = Object.fromEntries([...playerFiles, 'art.js'].map((name) => [name, shared[name]]));
   const seated = sources('agent');
   assert.deepEqual(Object.keys(seated), [...phoneFiles, ...serverFiles, roundsFile].sort(), 'mini-games/agent files');
   const agent = Object.fromEntries(phoneFiles.map((name) => [name, seated[name]]));
@@ -406,6 +471,7 @@ function shelves() {
 }
 
 function assemble(id, layout, own, { shared, audio, player, table, webgl, agent, legacy }, seated = false, { currentHost = false } = {}) {
+  own = withPlayer(own, layout);
   const migrated = !!own['player.json'];
   if (layout === 'webgl') {
     const base = { ...audio, ...webgl, ...(migrated ? player : { 'screen.js': legacy['webgl-screen.js'] }) };
@@ -415,7 +481,7 @@ function assemble(id, layout, own, { shared, audio, player, table, webgl, agent,
     );
     return { ...base, ...own };
   }
-  const kit = migrated ? shared : Object.fromEntries(Object.entries(shared).filter(([name]) => !['player.js', 'player-labels.json'].includes(name)));
+  const kit = migrated ? shared : Object.fromEntries(Object.entries(shared).filter(([name]) => !playerFiles.includes(name)));
   const base = { ...kit, ...(layout === 'table' ? table : {}), ...(seated ? agent : {}) };
   if (!migrated && !currentHost) base['game.js'] = legacy[layout === 'table' ? 'table-game.js' : 'kit-game.js'];
   assert(
@@ -482,8 +548,18 @@ function buildGodotProject({ id, layout, files = {}, assets, music, minRuntime }
   return finished({ id, layout: 'webgl', sdk: '2.3', minRuntime }, godotPack(project), resourceTools().needsLargeHost(assets), []);
 }
 
+export function godotGuide(id, folder = join(root, 'godot', id)) {
+  if (!existsSync(join(folder, 'guide.json'))) return;
+  const guide = readFileSync(join(folder, 'guide.json')), again = id + ' has old guide pages: run node scripts/mini-games/guide-godot.mjs ' + id;
+  validateGuide(id, { 'guide.json': guide });
+  for (const name of ['guide.gd', 'pages.json']) assert(existsSync(join(folder, 'toymix', name)), again);
+  assert(readFileSync(join(folder, 'toymix/guide.gd')).equals(readFileSync(join(root, 'godot/kit/guide.gd'))), again);
+  assert.equal(JSON.parse(readFileSync(join(folder, 'toymix/pages.json'))).source, sha(guide), again);
+}
+
 function godotFiles(id) {
   const folder = join(root, 'godot', id);
+  godotGuide(id, folder);
   const project = readFileSync(join(root, 'godot/packs', id + '.bin'));
   assert.equal(JSON.parse(readFileSync(join(root, 'godot/packs', id + '.json'))).source, godotSource(folder), id + ' changed after its export: run node mini-games/godot/pack.mjs ' + id);
   return { ...godotPack(project), 'words.json': readFileSync(join(folder, 'words.json')) };
@@ -492,7 +568,7 @@ function godotFiles(id) {
 export function godotSource(folder) {
   const hash = createHash('sha256');
   for (const name of readdirSync(folder, { recursive: true }).sort()) {
-    if (/^(?:\.godot|tests|tools)(?:\/|$)|(?:^|\/)\.DS_Store$|\.(?:import|uid)$|^assets\/[^/]*_texture\.png$|^(?:README\.md|words\.json|\.gitignore)$/.test(name) || lstatSync(join(folder, name)).isDirectory()) continue;
+    if (/^(?:\.godot|tests|tools)(?:\/|$)|(?:^|\/)\.DS_Store$|\.(?:import|uid)$|^assets\/[^/]*_texture\.png$|^(?:README\.md|words\.json|guide\.json|\.gitignore)$/.test(name) || lstatSync(join(folder, name)).isDirectory()) continue;
     hash.update(name + '\0' + sha(readFileSync(join(folder, name))) + '\n');
   }
   return hash.digest('hex');
@@ -503,6 +579,7 @@ export function buildCatalog() {
   const kit = shelves();
   const progression = JSON.parse(readFileSync(join(root, 'progression.json')));
   const reports = JSON.parse(readFileSync(join(root, 'reports.json')));
+  const tags = JSON.parse(readFileSync(join(root, 'tags.json')));
   const scores = JSON.parse(kit.shared['scores.json']);
   const { themes } = JSON.parse(kit.shared['songbook.json']);
   const instruments = JSON.parse(readFileSync(join(root, 'instruments.json')));
@@ -514,6 +591,7 @@ export function buildCatalog() {
   const betting = {};
   const llm = {};
   const held = {};
+  const voiceless = {};
   const abouts = {};
   const ids = new Set();
   const reviewRuntimes = {};
@@ -541,7 +619,12 @@ export function buildCatalog() {
     const gameKit = track ? { ...kit, shared: { ...kit.shared, 'scores.json': track }, audio: { ...kit.audio, 'scores.json': track } } : kit;
     const roomFiles = rooms.has(id) ? sources('room') : null;
     if (roomFiles?.['player-' + id + '.json']) roomFiles['player.json'] = roomFiles['player-' + id + '.json'];
+    if (roomFiles?.['guide-' + id + '.json']) {
+      roomFiles['guide.json'] = roomFiles['guide-' + id + '.json'];
+      for (const room of rooms) delete roomFiles['guide-' + room + '.json'];
+    }
     const own = godot ? godotFiles(id) : roomFiles || (layout === 'webgl' ? sources(id) : soloSources({ id, agent, sdk, example }));
+    if (!godot && missesVoices(own)) held[id] = voiceless[id] = true;
     const files = godot ? own : rooms.has(id)
       ? { ...gameKit.audio, ...(roomFiles['player.json'] ? gameKit.player : {}), ...roomFiles }
       : assemble(id, layout, own, gameKit, agent === true, { currentHost: !!nextRuntime(sdk) || (layout === 'arcade' && !!own['checkpoint.js']) });
@@ -629,7 +712,7 @@ export function buildCatalog() {
     return game;
   });
   // This is the full server inventory. Each delivery path limits its own selection.
-  return { games, packs, layouts, agents, betting, llm, held, abouts, reports, reviewRuntimes };
+  return { games, packs, layouts, agents, betting, llm, held, voiceless, abouts, reports, tags, reviewRuntimes };
 }
 
 // A server import may include rooms and agent tables. Bind the compact set
@@ -650,6 +733,7 @@ export function importSelection(build, ids) {
     assert(gameId.test(id) && !id.startsWith('u-'), 'Expected a first-party game ID');
     const order = build.games.findIndex(item => item.id === id);
     const game = build.games[order];
+    assert(!build.voiceless?.[id], `Voices of ${id} are missing. Run node scripts/fetch-game-voices.mjs`);
     assert(game && !build.held[id] && !build.agents[id] && !build.betting[id] && game.genre !== 'room'
       && supportsAnyHost(game), `Missing, held or unsupported solo game: ${id}`);
     return { game, order, layout: build.layouts[id], review: build.reviewRuntimes?.[id], about: build.abouts[id] };
@@ -862,7 +946,7 @@ export function creatorSource(data, layout) {
   const shared = new Set(['music.js', 'tracks.js', 'synth.js', 'voices.js', 'scores.json', 'songbook.json']);
   if (layout === 'webgl') shared.add('screen.js');
   else for (const name of ['game.js', 'game.json', 'art.js', 'labels.json', 'rhythm.js', 'round.js', 'base-round.js', 'round-labels.json']) shared.add(name);
-  if (files['player.json']) for (const name of ['player.js', 'player-labels.json', 'art.js']) shared.add(name);
+  if (files['player.json']) for (const name of [...playerFiles, 'art.js']) shared.add(name);
   const own = Object.keys(files).filter(name => !shared.has(name) && !/^(godot\.js$|toy12\/|toyNext\/|licenses\/pcg\.json$|assets\/)/.test(name) && /\.(js|json)$/.test(name));
   const music = JSON.parse(files['scores.json'])[id];
   validateMusic(id, music);

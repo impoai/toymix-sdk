@@ -158,8 +158,7 @@ function resize() {`);
   ({ dx, dy, z } = g.facePreview ? cameraFrame : normalFrame);`);
   source = replaceOnce(source, '  const side = dx - safe.left;', `  const side = dx - safe.left;
   const frame = g.facePreview ? cameraFrame : null;`);
-  source = replaceOnce(source, 'Math.min(430, safe.right - safe.left - 120)',
-    'Math.min(frame?.hudWidth ?? 430, 430, safe.right - safe.left - 120)');
+  source = replaceOnce(source, 'Math.min(430, to - from)', 'Math.min(frame?.hudWidth ?? 430, 430, to - from)');
   source = replaceOnce(source, 'const cy = wide ? safe.top + 94 : safe.top + 30;',
     'const cy = frame ? frame.hudTop + 24 : wide ? safe.top + 94 : safe.top + 30;');
   return replaceOnce(source, 'y = narrow ? safe.top + 59 : cy - height / 2;',

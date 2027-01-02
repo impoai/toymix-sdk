@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "mode": "local",
+  "result": "score",
+  "rules": "words.json",
+  "round": {
+    "natural": "Guide six mice home or reach 48 seconds. Each arrival earns 100 points.",
+    "finish": "Finish round in the game menu stops input and submits the current score once, including zero.",
+    "retry": "Keep playing starts a fresh score run.",
+    "resume": "A new visit starts a fresh run. The personal best stays on the device."
+  },
+  "layout": {
+    "stage": [
+      360,
+      480
+    ],
+    "hud": "arcade",
+    "accent": "#e8dc9c",
+    "controls": "Tap either bridge to open the crossing and close the other. Time starts when a bridge is first opened."
+  }
+}
