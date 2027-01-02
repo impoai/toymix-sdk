@@ -1,16 +1,15 @@
-# Toymix SDK 2.9.0
+# Toymix SDK 2.10.0
 
-**A toy can now have 128 MiB.** The limit was 8 MiB. It holds for JavaScript toys and for Godot toys, exactly 134,217,728 bytes included. One asset, all assets together or a Godot `game.pck` can use all of it.
+**Every toy now has a question mark beside its menu.** One tap opens illustrated how-to-play pages. Closing them returns the player to the same round.
 
-- **Large uploads go in parts of 8 MiB.** When the connection breaks, run `publish` again. It sends only the parts that are missing.
-- **`pull` and Remix work with large toys.** A broken download goes on from where it stopped.
-- **`inspect` shows `largePack`.** It is true when one asset is over 16 MiB or the assets are over 48 MiB together. Such a toy opens on toymix.app and in the newest Toymix apps. Older apps ask for an update. Every other toy opens in the same apps as before.
-- **These limits stay:** 96 source files, 96 assets, 8 MiB of linked code, and 8192 pixels on a side with 16,777,216 pixels in one picture. The JSON part of a GLB model holds at most 16 MiB.
+- **You write the pages in `guide.json`.** Each page is one step: the goal, a move, a right or a wrong example, the score, a win or a loss. It has one or two short sentences in six languages and a small vector drawing. No picture files and no scripts. See [The pages behind the question mark](CREATING.md#the-pages-behind-the-question-mark) and the [drawing items](mini-games/guide.md).
+- **`inspect` checks the pages.** It names missing languages, long sentences, text that does not fit and drawing fields that do nothing.
+- **Keep the top left free.** `v.player.menu` covers both buttons. Put a title or a score in `v.player.header`.
+- **Godot games get the same button.** `godot-guide` writes it into your project. Export the project again after that. See [GODOT.md](GODOT.md#the-menu-and-the-question-mark).
+- **All examples have pages**, so you can start from a real one.
 
-**Every player downloads the whole toy before the first move.** At 5 Mbit/s, 128 MiB take almost four minutes. A small toy starts sooner and reaches more people. The size limit is no promise that a large toy runs well on every phone.
+**Nothing you have stops working.** A published toy keeps its version and its buttons. When you build again, a toy with `player.json` and without `guide.json` shows its text rules behind the question mark. A toy with neither keeps its earlier buttons until you add `guide.json`.
 
-**Nothing you have stops working.** Toys keep their SDK profile, commands, saves and Remix choice. Older SDK versions still publish toys of up to 8 MiB. To change or `pull` a large toy, use 2.9.0.
+Download the archive and `SHA256SUMS`, verify the file and extract it. See the [quick start](https://github.com/impoai/toymix-sdk/blob/v2.10.0/QUICKSTART.md), [agent instructions](https://github.com/impoai/toymix-sdk/blob/v2.10.0/AGENT_GUIDE.md) and [publishing guide](https://github.com/impoai/toymix-sdk/blob/v2.10.0/PUBLISHING.md).
 
-Download the archive and `SHA256SUMS`, verify the file and extract it. See the [quick start](https://github.com/impoai/toymix-sdk/blob/v2.9.0/QUICKSTART.md), [agent instructions](https://github.com/impoai/toymix-sdk/blob/v2.9.0/AGENT_GUIDE.md) and [publishing guide](https://github.com/impoai/toymix-sdk/blob/v2.9.0/PUBLISHING.md).
-
-This is a prerelease. Nobody has published with 2.9.0 itself yet, and the large upload has not been tried with a real toy.
+This is a prerelease. Nobody has published with 2.10.0 itself yet, and the pages have not been seen on a phone.
