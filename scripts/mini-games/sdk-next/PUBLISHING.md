@@ -26,7 +26,15 @@ node toymix.mjs logout
 
 `ticket` checks that the owned version can receive a play ticket; it does not print the signed package URL. Anyone can open the play URL of a public work. iOS and Android use their existing personal library and account-owned package launch path. Older players continue to reject toys that need newer revisions.
 
-Current creator publication keeps the existing 8 MiB package limit, including all linked libraries and assets. Local SDK 1.3–2.0 previews and exports retain their documented 64 MiB envelope. `inspect` shows the final size before authorization. Reducing a local preview to the publication limit is the author's responsibility. The server validates paths, budgets, asset framing, exact SDK and local player mode again.
+A published package holds at most 128 MiB: 134,217,728 bytes, including all linked libraries and assets. One asset or a Godot `game.pck` may use all of it that the code and the header leave. The other limits stay: 96 assets, 1 MiB for one code file and 8 MiB of linked code. `inspect` shows the final size before authorization. `publish` checks it again before it uploads, also against the limit of the server.
+
+An asset over 16 MiB, or more than 48 MiB of assets, makes a large toy. `inspect` shows `largePack: true`. Toymix offers it only to app versions that open large toys. A person with an older app does not see it in the lists, and its link asks for an update.
+
+A package over 8 MiB goes to storage in parts of 8 MiB. When the connection breaks, run the same command again. It sends only the missing parts and cannot make a duplicate. When the server is working on other large toys, it answers `creator_uploads_busy`. Run the same command again after a minute.
+
+Keep a toy far smaller when you can. Every player downloads the whole package before the first picture moves, often on a phone connection. 128 MiB take almost four minutes at 5 Mbit/s.
+
+A version over 8 MiB needs SDK 2.9.0 or later, also for `pull`. The server validates paths, budgets, asset framing, exact SDK and local player mode again.
 
 ## What is uploaded
 

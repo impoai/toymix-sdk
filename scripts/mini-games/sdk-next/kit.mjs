@@ -18,7 +18,7 @@ const fixed = [
   ...['author.mjs', 'api.mjs', 'check.mjs', 'kit.mjs', 'kit-dependencies.mjs', 'types-overrides.json', 'types-substitutions.json', 'kit-examples.json',
     'cli.mjs', 'project.mjs', 'preview.mjs', 'loader.mjs', 'resolve.mjs', 'resources.mjs',
     'jpeg.mjs', 'poster.mjs', 'poster.d.mts', 'poster-art.mjs', 'poster-canvas.mjs', 'poster-motifs.mjs',
-    'toymix.mjs', 'publish.mjs', 'version.json', 'README.md', 'QUICKSTART.md', 'PUBLISHING.md', 'GODOT.md', 'AGENT_GUIDE.md', 'CREATING.md',
+    'toymix.mjs', 'publish.mjs', 'transfer.mjs', 'version.json', 'README.md', 'QUICKSTART.md', 'PUBLISHING.md', 'GODOT.md', 'AGENT_GUIDE.md', 'CREATING.md',
     'project.d.mts', 'publish.d.mts', 'api.d.mts',
     'toymix-create/SKILL.md', 'toymix-create/versions.md', 'toymix-create/limits.md',
     'toymix-create/workflow.md', 'toymix-create/requests.md', 'toymix-create/samples.md', 'toymix-create/PACKING.md'].map((n) => tools + n),

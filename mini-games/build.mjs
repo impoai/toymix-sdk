@@ -20,6 +20,7 @@ export const pathPattern =
   /^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*\.(?:js|json|png|jpg|jpeg|webp|mp3|wav|bin)$/;
 export const packLimit = 8 * 1024 * 1024;
 export const nextPackLimit = 64 * 1024 * 1024;
+export const creatorPackLimit = 128 * 1024 * 1024;
 export const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 export function validateCopy(copy, required = locales) {
@@ -40,7 +41,8 @@ export function validateCopy(copy, required = locales) {
 }
 
 export const hostRevisions = Object.freeze({ '2.0': 7, '2.1': 8, '2.2': 9, '2.3': 10, '2.4': 11, '2.5': 12, '2.4+tilt': 13, '2.5+face': 14, '2.5+face+tilt': 15,
-  '2.6': 16, '2.6+tilt': 17, '2.6+face': 18, '2.6+face+tilt': 19 });
+  '2.6': 16, '2.6+tilt': 17, '2.6+face': 18, '2.6+face+tilt': 19,
+  '2.7': 20, '2.7+tilt': 21, '2.7+face': 22, '2.7+face+tilt': 23 });
 export const toymixBaseline = hostRevisions['2.0'];
 export const toymixRuntime = hostRevisions['2.5'];
 export const godotRuntime = 10;
@@ -50,9 +52,10 @@ export const tiltRuntime = hostRevisions['2.4+tilt'];
 export const faceRuntime = hostRevisions['2.5+face'];
 export const combinedRuntime = hostRevisions['2.5+face+tilt'];
 export const trackingRuntime = hostRevisions['2.6'];
+export const largeRuntime = hostRevisions['2.7'];
 const inputs = (runtime) => ({
-  tilt: [tiltRuntime, combinedRuntime, hostRevisions['2.6+tilt'], hostRevisions['2.6+face+tilt']].includes(runtime),
-  face: [faceRuntime, combinedRuntime, hostRevisions['2.6+face'], hostRevisions['2.6+face+tilt']].includes(runtime),
+  tilt: [tiltRuntime, combinedRuntime, hostRevisions['2.6+tilt'], hostRevisions['2.6+face+tilt'], hostRevisions['2.7+tilt'], hostRevisions['2.7+face+tilt']].includes(runtime),
+  face: [faceRuntime, combinedRuntime, hostRevisions['2.6+face'], hostRevisions['2.6+face+tilt'], hostRevisions['2.7+face'], hostRevisions['2.7+face+tilt']].includes(runtime),
 });
 export const hasTilt = (runtime) => inputs(runtime).tilt;
 export const hasFace = (runtime) => inputs(runtime).face;
@@ -63,6 +66,7 @@ export function extraMinimums(installed) {
     ...(hasTilt(installed) ? [tiltRuntime] : []),
     ...(hasFace(installed) ? [faceRuntime] : []),
     ...(installed >= trackingRuntime ? [trackingRuntime] : []),
+    ...(installed >= largeRuntime ? [largeRuntime] : []),
   ];
 }
 let legacyActions;
@@ -81,7 +85,7 @@ export function supportsRuntime({ minRuntime, packRuntime = minRuntime }, instal
 }
 
 export function supportsAnyHost(listing) {
-  return supportsRuntime(listing, hostRevisions['2.6+face+tilt']);
+  return supportsRuntime(listing, hostRevisions['2.7+face+tilt']);
 }
 
 export function runtimeRequirements({ minRuntime, packRuntime = minRuntime }) {
@@ -130,7 +134,12 @@ export function parses(path, bytes) {
   if (path.endsWith('.json')) JSON.parse(bytes);
 }
 
-export function pack(id, files) {
+export function pack(id, files, { large = false } = {}) {
+  const { parts, bytes } = packParts(id, files, large);
+  return Buffer.concat(parts, bytes);
+}
+
+function packParts(id, files, large) {
   assert(files['game.js'] && files['game.json']);
   if (files['player.json']) validatePlayer(id, files);
   const paths = Object.keys(files).sort();
@@ -148,12 +157,13 @@ export function pack(id, files) {
   };
   const metadata = Buffer.from(JSON.stringify(header) + '\n');
   assert(metadata.length <= 65536);
-  validatePackFiles(files);
+  validatePackFiles(files, large);
   const { requiresSDK: sdk, camera } = JSON.parse(files['game.json']);
   assert(camera === undefined || (camera === true && sdk === '2.0'), 'Only an SDK 2.0 pack can declare the camera');
   const length = metadata.length + paths.reduce((sum, path) => sum + files[path].length, 0);
-  assert(length <= (nextRuntime(sdk) !== undefined || sdk === '2.3' ? nextPackLimit : packLimit), 'Pack exceeds runtime byte budget');
-  return Buffer.concat([metadata, ...paths.map((p) => files[p])], length);
+  const most = nextRuntime(sdk) === undefined && sdk !== '2.3' ? packLimit : large ? creatorPackLimit : nextPackLimit;
+  assert(length <= most, 'The package has ' + length + ' bytes; at most ' + most + ' (' + most / 1048576 + ' MiB)');
+  return { parts: [metadata, ...paths.map((p) => files[p])], bytes: length };
 }
 
 export function validatePlayer(id, files) {
@@ -178,7 +188,7 @@ export function validatePlayer(id, files) {
   return metadata;
 }
 
-function validatePackFiles(files) {
+function validatePackFiles(files, large = true) {
   const manifest = JSON.parse(files['game.json']);
   const sdk = manifest.requiresSDK;
   assert(sdk === undefined || typeof sdk === 'string', 'SDK version must be an exact string');
@@ -186,7 +196,8 @@ function validatePackFiles(files) {
     assert.equal(manifest.requiresGodot, '4.6', 'A Godot pack names its engine');
     const project = files['assets/game.bin'];
     assert(manifest.sdkModules === undefined && Object.keys(files).every((path) => path.endsWith('.json') || ['game.js', 'assets/game.bin'].includes(path)), 'A Godot pack holds one project and no other scripts');
-    assert(project && project.subarray(0, 4).toString('latin1') === 'GDPC' && project.length <= 16 * 1024 * 1024, 'Missing Godot project, or larger than 16 MiB');
+    const { AssetFacts, assetLimits, largeAssetLimits } = resourceTools(), most = (large ? largeAssetLimits : assetLimits).fileBytes;
+    assert(project && (project instanceof AssetFacts || project.subarray(0, 4).toString('latin1') === 'GDPC') && project.length <= most, 'Missing Godot project, or larger than ' + most / 1048576 + ' MiB');
     assert.deepEqual(manifest.assets, [{ path: 'assets/game.bin', bytes: project.length, type: 'application/octet-stream' }], 'Asset manifest mismatch');
     return;
   }
@@ -206,7 +217,7 @@ function validatePackFiles(files) {
   for (const [path, bytes] of code) {
     try { decoder.decode(bytes); } catch { assert.fail(path + ': source must be valid UTF-8'); }
   }
-  const { assetManifest, assetPath } = resourceTools();
+  const { assetManifest, assetPath, assetLimits, largeAssetLimits } = resourceTools();
   const guard = "if (wx.getExtConfigSync().sdkVersion !== '" + sdk + "') throw Error('Requires Toymix SDK " + sdk + "');";
   assert(files['game.js'].toString().startsWith("'use strict';\n" + guard), 'Missing exact SDK launch guard');
   for (const name of Object.keys(files)) {
@@ -214,33 +225,41 @@ function validatePackFiles(files) {
     if (/\.(?:js|json)$/.test(name)) assert(!name.startsWith('assets/'), 'Script assets are forbidden');
     else assert(assetPath.test(name), 'Binary resources must be under assets/');
   }
-  assert.deepEqual(manifest.assets, assetManifest(files), 'Asset manifest mismatch');
+  assert.deepEqual(manifest.assets, assetManifest(files, large ? largeAssetLimits : assetLimits), 'Asset manifest mismatch');
 }
 export function unpack(data) {
-  assert(Buffer.isBuffer(data) && data.length > 0 && data.length <= nextPackLimit, 'Pack size');
-  const end = data.subarray(0, 65536).indexOf(10);
+  assert(Buffer.isBuffer(data) && data.length > 0 && data.length <= creatorPackLimit, 'Pack size');
+  const { id, rows } = packTable(data.subarray(0, 65536), data.length), files = {};
+  for (const { path, bytes, offset } of rows) {
+    files[path] = data.subarray(offset, offset + bytes);
+    parses(path, files[path]);
+  }
+  assert(files['game.js'] && files['game.json'], 'Missing pack entry');
+  validatePackFiles(files);
+  const sdk = JSON.parse(files['game.json']).requiresSDK;
+  assert(data.length <= (nextRuntime(sdk) !== undefined || sdk === '2.3' ? creatorPackLimit : packLimit), 'Pack exceeds runtime byte budget');
+  return { id, files };
+}
+
+export function packTable(head, size) {
+  const end = head.subarray(0, 65536).indexOf(10);
   assert(end > 0, 'Pack header');
-  const header = JSON.parse(data.subarray(0, end));
+  const header = JSON.parse(head.subarray(0, end));
   assert(header.format === 1 && typeof header.id === 'string' && gameId.test(header.id) && Array.isArray(header.files) && header.files.length > 0, 'Invalid pack header');
   assert(header.files.length <= 256, 'Pack has ' + header.files.length + ' files; at most 256 including SDK and host files');
-  const files = {}, seen = new Set();
+  const rows = [], seen = new Set();
   let offset = end + 1;
   for (const row of header.files) {
     assert(row && typeof row === 'object', 'Invalid file entry');
     const { path, bytes } = row;
     assert(typeof path === 'string' && path.length <= 160 && pathPattern.test(path) && !seen.has(path.toLowerCase()), 'Invalid or duplicate pack path');
-    assert(Number.isSafeInteger(bytes) && bytes > 0 && bytes <= data.length - offset, 'Invalid pack file length');
+    assert(Number.isSafeInteger(bytes) && bytes > 0 && bytes <= size - offset, 'Invalid pack file length');
     seen.add(path.toLowerCase());
-    files[path] = data.subarray(offset, offset + bytes);
-    parses(path, files[path]);
+    rows.push({ path, bytes, offset });
     offset += bytes;
   }
-  assert.equal(offset, data.length, 'Pack length');
-  assert(files['game.js'] && files['game.json'], 'Missing pack entry');
-  validatePackFiles(files);
-  const sdk = JSON.parse(files['game.json']).requiresSDK;
-  assert(data.length <= (nextRuntime(sdk) !== undefined || sdk === '2.3' ? nextPackLimit : packLimit), 'Pack exceeds runtime byte budget');
-  return { id: header.id, files };
+  assert.equal(offset, size, 'Pack length');
+  return { id: header.id, rows };
 }
 
 export function gameAbout(files) {
@@ -290,10 +309,11 @@ export function validateDesign(id, profile, stages) {
 /** What a toy tells its host about its stages and its result (progress-reports.md). A toy that says nothing has to say so here. */
 export function validateReport(id, report, files) {
   const where = id + ' needs an entry in reports.json, see progress-reports.md';
-  assert(report && typeof report === 'object' && Object.keys(report).sort().join() === 'result,stages', where);
-  const { result, stages } = report;
+  assert(report && typeof report === 'object' && ['result,stages', 'content,result,stages'].includes(Object.keys(report).sort().join()), where);
+  const { result, stages, content = 1 } = report;
   assert(['goal', 'none'].includes(result), where + ': result');
   assert(stages === 'endless' || (Number.isInteger(stages) && stages >= 0 && stages <= 9999), where + ': stages');
+  assert(Number.isInteger(content) && content >= 1 && content <= 9999, where + ': content');
   if (!files || (result === 'none' && stages === 0)) return;
   const kit = ['game.js', 'player.js', 'round.js', 'base-round.js'];
   const code = Object.entries(files).filter(([name]) => name.endsWith('.js') && !kit.includes(name)).map(([, data]) => data.toString()).join('\n');
@@ -308,6 +328,7 @@ export function validateReport(id, report, files) {
 
 export const phoneFiles = ['credits.js', 'lobby.js', 'lobby.json', 'table-client.js', 'round-recap.js', 'round-recap.json', 'round-recap-view.js'];
 export const serverFiles = ['banter.js', 'banter.json', 'table-core.js'];
+export const roundsFile = 'rounds.js';
 
 export function soloFolder({ id, sdk, example }) {
   assert(gameId.test(id));
@@ -377,11 +398,11 @@ function shelves() {
   );
   const player = Object.fromEntries(['player.js', 'player-labels.json', 'art.js'].map((name) => [name, shared[name]]));
   const seated = sources('agent');
-  assert.deepEqual(Object.keys(seated), [...phoneFiles, ...serverFiles].sort(), 'mini-games/agent files');
+  assert.deepEqual(Object.keys(seated), [...phoneFiles, ...serverFiles, roundsFile].sort(), 'mini-games/agent files');
   const agent = Object.fromEntries(phoneFiles.map((name) => [name, seated[name]]));
   const legacy = Object.fromEntries(['kit-game.js', 'table-game.js', 'webgl-screen.js']
     .map((name) => [name, readFileSync(join(root, 'legacy', name))]));
-  return { shared, audio, player, table: sources('table'), webgl: sources('webgl'), agent, legacy };
+  return { shared, audio, player, table: sources('table'), webgl: sources('webgl'), agent, rounds: seated[roundsFile], legacy };
 }
 
 function assemble(id, layout, own, { shared, audio, player, table, webgl, agent, legacy }, seated = false, { currentHost = false } = {}) {
@@ -455,14 +476,10 @@ function godotPack(project) {
 
 function buildGodotProject({ id, layout, files = {}, assets, music, minRuntime }) {
   assert(minRuntime === godotRuntime && layout === undefined && music === undefined, 'A Godot toy uses SDK 2.3 with runtime 10 and has no layout or music field');
-  assert(Object.keys(files).length === 0 && assets && Object.keys(assets).join() === 'assets/game.bin' && typeof assets['assets/game.bin'] === 'string',
-    'A Godot toy is one exported game.pck, without sources');
-  const project = Buffer.from(assets['assets/game.bin'], 'base64');
-  assert(project.toString('base64') === assets['assets/game.bin'], 'game.pck is not standard base64');
-  inspectGodot(project);
-  const data = pack(id, godotPack(project));
-  assert(data.length <= packLimit, 'A published Godot toy is limited to 8 MiB. This one has ' + data.length + ' bytes');
-  return { id, layout: 'webgl', sdk: '2.3', minRuntime, data, sha256: sha(data), files: manifest(data) };
+  assert(Object.keys(files).length === 0 && assets && Object.keys(assets).join() === 'assets/game.bin', 'A Godot toy is one exported game.pck, without sources');
+  const { 'assets/game.bin': project } = resourceTools().decodeAssets(assets);
+  if (Buffer.isBuffer(project)) inspectGodot(project);
+  return finished({ id, layout: 'webgl', sdk: '2.3', minRuntime }, godotPack(project), resourceTools().needsLargeHost(assets), []);
 }
 
 function godotFiles(id) {
@@ -500,7 +517,7 @@ export function buildCatalog() {
   const abouts = {};
   const ids = new Set();
   const reviewRuntimes = {};
-  const games = catalog.map(({ id, genre, copy, minRuntime = toymixBaseline, reviewRuntime, sdk, layout = 'arcade', music, agent, betting: bets, llm: asksModel, held: hold, example, godot, godotTilt, camera, tracking, faceMotion, phoneTilt, holdScore }) => {
+  const games = catalog.map(({ id, genre, copy, minRuntime = toymixBaseline, reviewRuntime, sdk, layout = 'arcade', music, agent, rounds: deals, betting: bets, llm: asksModel, held: hold, example, godot, godotTilt, camera, tracking, faceMotion, phoneTilt, holdScore }) => {
     assert(
       layout === 'arcade' || (!rooms.has(id) && ['table', 'webgl'].includes(layout)),
       'Unknown or unsupported layout for ' + id,
@@ -509,6 +526,7 @@ export function buildCatalog() {
     if (agent) agents[id] = true;
     assert(bets === undefined || (bets === true && agent === true), 'betting is true on an agent title or absent for ' + id);
     if (bets) betting[id] = true;
+    assert(deals === undefined || (deals === true && agent === true), 'rounds is true on an agent title or absent for ' + id);
     assert(asksModel === undefined || (asksModel === true && !agent && !rooms.has(id) && !godot), 'llm is true on a solo title or absent for ' + id);
     if (asksModel) llm[id] = true;
     assert(hold === undefined || hold === true, 'held is true or absent for ' + id);
@@ -527,6 +545,7 @@ export function buildCatalog() {
     const files = godot ? own : rooms.has(id)
       ? { ...gameKit.audio, ...(roomFiles['player.json'] ? gameKit.player : {}), ...roomFiles }
       : assemble(id, layout, own, gameKit, agent === true, { currentHost: !!nextRuntime(sdk) || (layout === 'arcade' && !!own['checkpoint.js']) });
+    if (deals) files['round-recap.js'] = kit.rounds;
     if (holdScore !== undefined) {
       assert(!agent && !hold && !godot && !rooms.has(id) && ['arcade', 'webgl'].includes(layout) && /^#[a-f0-9]{6}$/i.test(holdScore), 'Invalid score color for ' + id);
       assert(!files['base-round.js'] && !files['round-labels.json'] && !files['webgl-result.js'], 'Reserved score file in ' + id);
@@ -544,7 +563,7 @@ export function buildCatalog() {
     }
     if (!rooms.has(id)) validateReport(id, reports[id], godot ? undefined : files);
     const packRuntime = godot ? godotRuntime : sdk === undefined ? 1 : sdk === '1.1' ? 2 : sdk === '1.2' ? 3 : nextRuntime(sdk);
-    assert(packRuntime && minRuntime >= toymixBaseline && supportsAnyHost({ minRuntime, packRuntime }), 'Invalid runtime for ' + id);
+    assert(packRuntime && minRuntime >= toymixBaseline && minRuntime !== largeRuntime && supportsAnyHost({ minRuntime, packRuntime }), 'Invalid runtime for ' + id);
     if (phoneTilt !== undefined || minRuntime === tiltRuntime) assert(phoneTilt === true && minRuntime === tiltRuntime &&
       sdk === '2.0' && !camera && !faceMotion && !agent && !rooms.has(id) && !example && !godot && layout === 'arcade', 'Invalid tilt toy ' + id);
     if (faceMotion !== undefined || minRuntime === motionRuntime || minRuntime === faceRuntime)
@@ -610,7 +629,7 @@ export function buildCatalog() {
     return game;
   });
   // This is the full server inventory. Each delivery path limits its own selection.
-  return { games, packs, layouts, agents, betting, llm, held, abouts, reviewRuntimes };
+  return { games, packs, layouts, agents, betting, llm, held, abouts, reports, reviewRuntimes };
 }
 
 // A server import may include rooms and agent tables. Bind the compact set
@@ -647,6 +666,7 @@ export function buildReviewCatalog() {
 
 export const userLimits = { files: 96, fileBytes: 1024 * 1024, totalBytes: 4 * 1024 * 1024 };
 export const projectJSONLimit = 92 * 1024 * 1024;
+export const localProjectJSONLimit = 200 * 1024 * 1024;
 export const userSaveBodyBytes = 6 * userLimits.totalBytes + 64 * 1024;
 const unsupportedURL = /\b(?:ftp|file):\/\/|["'`]\/\/[a-z0-9]/i;
 const defaultMusic = [112, 48, 'pop', 0, 1];
@@ -697,13 +717,44 @@ export function buildSDKPreview({ id, layout, files, assets, music, sdk, minRunt
   return buildSDKProject({ id, layout, files, assets, music, sdk, minRuntime });
 }
 
-export function buildSDKUserGame(input) {
+export function checkPublishedSize(bytes, limit = creatorPackLimit) {
+  assert(bytes <= limit, 'A published toy package is limited to ' + limit / 1048576 + ' MiB (' + limit + ' bytes). This one has ' + bytes + ' bytes');
+}
+
+export function buildSDKUserGame({ assets = {}, ...rest }, limit = creatorPackLimit) {
+  const { AssetFacts } = resourceTools();
+  const input = { ...rest, assets: Object.fromEntries(Object.entries(assets).map(([path, body]) => [path, typeof body === 'string' ? body : new AssetFacts(body)])) };
   assert(/^u-[0-9a-f]{20}$/.test(input.id), 'Invalid creator toy id');
-  if (input.sdk === '2.3') return buildGodotProject(input);
-  assert(nextRuntime(input.sdk) !== undefined, 'Creator publication requires SDK 1.3 or newer');
-  const built = buildSDKProject(input);
-  assert(built.data.length <= packLimit, 'Published creator packages are limited to 8 MiB');
+  assert(input.sdk === '2.3' || nextRuntime(input.sdk) !== undefined, 'Creator publication requires SDK 1.3 or newer');
+  const built = input.sdk === '2.3' ? buildGodotProject(input) : buildSDKProject(input);
+  checkPublishedSize(built.bytes, limit);
   return built;
+}
+
+const noCredentials = (bytes) => assert(!holdsCredential(bytes), 'OAuth credentials are forbidden in a toy package');
+export function holdsCredential(bytes) {
+  for (let at = bytes.indexOf('tmx_'); at >= 0; at = bytes.indexOf('tmx_', at + 4))
+    if (/^tmx_[ar]_[A-Za-z0-9_-]{43}$/.test(bytes.toString('latin1', at, at + 49))) return true;
+  return false;
+}
+
+export function checkAsset(path, bytes, sdk) {
+  resourceTools().validateAsset(path, bytes);
+  if (sdk === '2.3') inspectGodot(bytes);
+  noCredentials(bytes);
+}
+
+function finished(result, files, large, ownPaths) {
+  const { parts, bytes } = packParts(result.id, files, large), paths = Object.keys(files).sort(), whole = parts.every(Buffer.isBuffer);
+  const rows = paths.map((path) => {
+    const data = files[path];
+    if (Buffer.isBuffer(data)) noCredentials(data);
+    return { path, bytes: data.length, sha256: Buffer.isBuffer(data) ? sha(data) : data.sha256, own: ownPaths.includes(path) };
+  });
+  const built = { ...result, large, bytes, files: rows };
+  if (!whole) return { ...built, parts: parts.map((data, i) => Buffer.isBuffer(data) ? data : { path: paths[i - 1], bytes: data.length, sha256: data.sha256 }) };
+  const data = Buffer.concat(parts, bytes);
+  return { ...built, data, sha256: sha(data) };
 }
 
 function buildSDKProject({ id, layout = 'arcade', files, assets = {}, music = defaultMusic, sdk, minRuntime }) {
@@ -723,15 +774,14 @@ function buildSDKProject({ id, layout = 'arcade', files, assets = {}, music = de
     legacy: { [host]: readFileSync(join(root, 'legacy', host)) },
   };
   const all = assemble(id, layout, own, kit, false, { currentHost: next });
+  const large = next && resourceTools().needsLargeHost(assets);
   if (next) {
     const binary = resourceTools().decodeAssets(assets);
     for (const name of Object.keys(binary)) assert(!Object.hasOwn(all, name), 'Duplicate asset ' + name);
     Object.assign(all, binary);
   }
-  linkSDK(all, { sdk, minRuntime, layout, id });
-  const data = pack(id, all);
-  assert(!/tmx_[ar]_[A-Za-z0-9_-]{43}/.test(data.toString('latin1')), 'OAuth credentials are forbidden in a toy package');
-  return { id, layout, sdk, minRuntime, data, sha256: sha(data), files: manifest(data, Object.keys(own)) };
+  linkSDK(all, { sdk, minRuntime, layout, id, large });
+  return finished({ id, layout, sdk, minRuntime }, all, large, Object.keys(own));
 }
 
 export function buildUserGame({ id, layout = 'arcade', files, music = defaultMusic, images = {} }) {
@@ -785,20 +835,23 @@ export function importedSDK(files) {
 }
 
 export function restoreUserProject(data, ownPaths) {
-  const { files } = unpack(data);
+  const { files } = unpack(data), { assetPaths, ...project } = restoreUserSource(files, ownPaths);
+  return { ...project, assets: Object.fromEntries(assetPaths.map((path) => [path, files[path].toString('base64')])) };
+}
+
+export function restoreUserSource(files, ownPaths) {
   assert(ownPaths.length > 0 && ownPaths.every((path) => files[path]), 'This version has no editable source');
   const source = Object.fromEntries(ownPaths.map((path) => [path, files[path].toString('utf8')]));
   const { requiresSDK: sdk, assets = [] } = JSON.parse(files['game.json']);
   if (sdk === undefined) {
-    const pictures = Object.entries(files).filter(([path]) => path.endsWith('.webp'));
-    return { files: source, assets: Object.fromEntries(pictures.map(([path, bytes]) => [path, bytes.toString('base64')])) };
+    return { files: source, assetPaths: Object.keys(files).filter((path) => path.endsWith('.webp')) };
   }
   const minRuntime = nextRuntime(sdk);
   assert(minRuntime !== undefined && source['play.js'], 'This version has no editable source');
   const linked = /^((?:\s*['"]use strict['"]\s*;)?\s*const\s*\{[^{};]+\}\s*=\s*require\(\s*(['"]))\.\/godot(\2\s*\)\s*;)/;
   assert(linked.test(source['play.js']), 'This version has no editable source');
   source['play.js'] = source['play.js'].replace(linked, (_, before, quote, after) => before + '../../sdk/' + sdk + '/godot' + after);
-  return { sdk, minRuntime, files: source, assets: Object.fromEntries(assets.map(({ path }) => [path, files[path].toString('base64')])) };
+  return { sdk, minRuntime, files: source, assetPaths: assets.map(({ path }) => path) };
 }
 
 export function creatorSource(data, layout) {

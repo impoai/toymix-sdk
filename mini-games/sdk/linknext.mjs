@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import loader from './next/loader.cjs';
 import { adaptInput } from './next/adapt-input.mjs';
-import { assetManifest } from './next/resources.mjs';
+import { assetLimits, assetManifest, largeAssetLimits } from './next/resources.mjs';
+const largeReads = {
+  resources: [['bytes.byteLength > 16 * 1024 * 1024', 'bytes.byteLength > 128 * 1024 * 1024']],
+  sound: [['bytes.byteLength > 16 * 1024 * 1024', 'bytes.byteLength > 128 * 1024 * 1024']],
+  gltf: [['const MAX_BYTES = 16 * 1024 * 1024;', 'const MAX_BYTES = 128 * 1024 * 1024;'], ['resource_bytes: 48*1024*1024', 'resource_bytes: 128*1024*1024']],
+};
 function replaceScoreSource(source, before, after, part) {
   const first = source.indexOf(before);
   assert(first >= 0 && first === source.lastIndexOf(before), 'Review SDK-next soundtrack ' + part + ' source');
@@ -44,7 +49,7 @@ function routeScore(files, layout, id) {
 }
 export const resolveSDK = loader.resolveSDK;
 export const sdkNextModules = (sdk = '2.0') => resolveSDK(sdk).modules;
-export function linkSDKNext(files, { sdk, minRuntime, layout, id }) {
+export function linkSDKNext(files, { sdk, minRuntime, layout, id, large = false }) {
   const resolved = resolveSDK(sdk);
   assert(minRuntime === resolved.minRuntime && ['arcade', 'table'].includes(layout), id + ': SDK/runtime/layout mismatch');
   assert(files['game.js'] && files['game.json'] && files['play.js'], id + ' needs a game entry');
@@ -68,7 +73,8 @@ export function linkSDKNext(files, { sdk, minRuntime, layout, id }) {
   function add(name) {
     if (sources.has(name)) return;
     assert(Object.hasOwn(resolved.paths, name), 'Unknown SDK dependency ' + name);
-    const source = readFileSync(resolved.paths[name], 'utf8');
+    let source = readFileSync(resolved.paths[name], 'utf8');
+    if (large) for (const [before, after] of largeReads[name] ?? []) source = replaceScoreSource(source, before, after, name + ' size');
     sources.set(name, source);
     const requires = [...source.matchAll(/\brequire\s*\(([^)]*)\)/g)];
     for (const [, request] of requires) {
@@ -86,7 +92,7 @@ export function linkSDKNext(files, { sdk, minRuntime, layout, id }) {
     bindings.push('const { ' + used.join(', ') + " } = require('./toyNext/" + name + "');");
   }
   assert(!unknown.size, 'Unknown SDK ' + sdk + ' exports: ' + [...unknown].join(', '));
-  const manifest = { ...JSON.parse(files['game.json']), requiresSDK: sdk, sdkModules: [...sources.keys()].sort(), assets: assetManifest(files) };
+  const manifest = { ...JSON.parse(files['game.json']), requiresSDK: sdk, sdkModules: [...sources.keys()].sort(), assets: assetManifest(files, large ? largeAssetLimits : assetLimits) };
   const score = routeScore(files, layout, id);
   const frameForFace = !!manifest.faceMotion && !!files['face-feedback.js'];
   const host = adaptInput(score.entry, layout, frameForFace);

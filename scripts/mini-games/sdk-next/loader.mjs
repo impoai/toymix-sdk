@@ -219,7 +219,7 @@ export function startNextPreview({
       pendingReads++;
       return Promise.resolve().then(() => {
         const asset = Object.hasOwn(game.assets, path) && game.assets[path];
-        if (!alive() || !asset || asset.bytes > 16 * 1024 * 1024) throw Error('Unknown local resource ' + path);
+        if (!alive() || !asset || asset.bytes > 128 * 1024 * 1024) throw Error('Unknown local resource ' + path);
         const text = atob(asset.base64), bytes = new Uint8Array(text.length);
         if (text.length !== asset.bytes) throw Error('Resource length mismatch');
         for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);

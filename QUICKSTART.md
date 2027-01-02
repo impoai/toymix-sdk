@@ -1,10 +1,10 @@
 # From an empty directory to a Toymix toy
 
-Download `toymix-sdk-2.8.0.tar.gz` and `SHA256SUMS` from the official SDK release. Verify the archive before extracting it. The archive contains `toymix-create/`.
+Download `toymix-sdk-2.9.0.tar.gz` and `SHA256SUMS` from the official SDK release. Verify the archive before extracting it. The archive contains `toymix-create/`.
 
 ```sh
 shasum -a 256 -c SHA256SUMS
-tar -xzf toymix-sdk-2.8.0.tar.gz
+tar -xzf toymix-sdk-2.9.0.tar.gz
 sdk="$PWD/toymix-create/toymix.mjs"
 node "$sdk" whoami --no-open
 ```

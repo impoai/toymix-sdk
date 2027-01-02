@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { TextDecoder } from 'node:util';
-import { buildSDKPreview, creatorProfiles, inspectGodot, packLimit, validateCopy, locales, unpack, userLimits, projectJSONLimit, gameId } from '../../../mini-games/build.mjs';
-import { decodeAssets, assetPath, assetLimits, validateAsset } from './resources.mjs';
+import { buildSDKPreview, creatorPackLimit, creatorProfiles, inspectGodot, validateCopy, locales, unpack, userLimits, localProjectJSONLimit as projectJSONLimit, gameId } from '../../../mini-games/build.mjs';
+import { decodeAssets, assetPath, largeAssetLimits as assetLimits, validateAsset } from './resources.mjs';
 import { resolveSDK } from './resolve.mjs';
 import { decodePoster, folderPoster, posterFile, posterLimits, posterNames } from './poster.mjs';
 const allowed = new Set(['id','sdk','minRuntime','layout','copy','music','files','assets']);
@@ -57,7 +57,7 @@ function collectGodot(folder) {
   let stat;
   try { stat = lstatSync(path); }
   catch { throw Error('Export the Godot project to ' + exported + ' next to toymix.json. See GODOT.md'); }
-  assert(stat.isFile() && stat.size <= packLimit, exported + ' must be a regular file of at most 8 MiB');
+  assert(stat.isFile() && stat.size <= creatorPackLimit, exported + ' must be a regular file. The whole package, with this file in it, is at most 128 MiB');
   return { files: {}, assets: { [carried]: readFileSync(path).toString('base64') } };
 }
 export function openWork(path) {
@@ -72,6 +72,7 @@ export function openWork(path) {
   return { project: { ...meta, ...(isGodotProject(meta) ? collectGodot(path) : collect(path)) }, poster: folderPoster(path) };
 }
 export const openProject = (path) => openWork(path).project;
+const largeNotice = (game) => game.large && { largePack: true, needs: 'An asset is over 16 MiB, or the assets are over 48 MiB together. Toymix shows this toy only in app versions that open large toys.' };
 export function compile(input) {
   assert(input && typeof input === 'object' && !Array.isArray(input) && Object.keys(input).every((key) => allowed.has(key)), 'Unsupported project field');
   assert(gameId.test(input.id), 'Invalid project id');
@@ -82,7 +83,7 @@ export function compile(input) {
     return { game, files, manifest: JSON.parse(files['game.json']), summary: {
       id: game.id, sdk: game.sdk, minRuntime: game.minRuntime, godot: engine.engine,
       locales: locales.filter((lang) => Object.hasOwn(input.copy, lang)),
-      project: { files: engine.files, bytes: files[carried].length }, bytes: game.data.length, remainingBytes: packLimit - game.data.length, sha256: game.sha256,
+      project: { files: engine.files, bytes: files[carried].length }, bytes: game.data.length, remainingBytes: creatorPackLimit - game.data.length, ...largeNotice(game), sha256: game.sha256,
     } };
   }
   const profile = resolveSDK(input.sdk);
@@ -107,8 +108,8 @@ export function compile(input) {
     inventory,
     linkedSource: { files: Object.keys(files).filter((path) => /\.(?:js|json)$/.test(path)).length, bytes: Object.entries(files).filter(([path]) => /\.(?:js|json)$/.test(path)).reduce((sum,[,body]) => sum + body.length,0) },
     source: { files: source.length, bytes, remainingBytes: userLimits.totalBytes - bytes, remainingFiles: userLimits.files - source.length, largest: source.sort((a,b) => b.bytes-a.bytes).slice(0,3) },
-    assets: { files: manifest.assets.length, bytes: assetBytes, remainingBytes: assetLimits.totalBytes - assetBytes, remainingFiles: assetLimits.files - manifest.assets.length, largest: [...manifest.assets].sort((a,b) => b.bytes - a.bytes || a.path.localeCompare(b.path)).slice(0,3) },
-    bytes: game.data.length, sha256: game.sha256,
+    assets: { files: manifest.assets.length, bytes: assetBytes, remainingBytes: creatorPackLimit - game.data.length, remainingFiles: assetLimits.files - manifest.assets.length, largest: [...manifest.assets].sort((a,b) => b.bytes - a.bytes || a.path.localeCompare(b.path)).slice(0,3) },
+    bytes: game.data.length, ...largeNotice(game), sha256: game.sha256,
   } };
 }
 export function exportProject(input, poster) {

@@ -44,11 +44,11 @@ The author chooses the exact SDK in `toymix.json` and in the static import at th
 | Resource | Per file | Combined |
 | --- | ---: | ---: |
 | Authored JS and JSON | 1 MiB | 4 MiB in up to 96 files |
-| Raw assets | 16 MiB | 48 MiB in up to 96 files |
+| Raw assets | 128 MiB, less the header and code | 128 MiB, less the header and code, in up to 96 files |
 | Linked JS and JSON, including the host and SDK | 1 MiB | 8 MiB |
-| Complete local package | — | 64 MiB with up to 256 entries and a header of at most 64 KiB |
+| Complete package, local or published | — | 128 MiB (134,217,728 bytes) with up to 256 entries and a header of at most 64 KiB |
 
-These limits apply together. A standalone toy uses its own package. The earlier runtime 1–3 package ceiling remains 8 MiB. The new assets are local to SDK 1.3–2.0 projects. Creating a preview does not publish the project.
+These limits apply together. An asset over 16 MiB, or more than 48 MiB of assets, needs an app with host 2.7. A standalone toy uses its own package. The earlier runtime 1–3 package ceiling remains 8 MiB. The new assets are local to SDK 1.3–2.0 projects. Creating a preview does not publish the project.
 
 ## Compatibility
 

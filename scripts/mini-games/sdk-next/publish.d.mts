@@ -7,7 +7,9 @@ export interface CreatorState {
 }
 export interface CreatorAPI {
   origin: string;
-  request(path: string, options?: { token?: string; form?: Record<string, string>; body?: object; poster?: boolean; method?: string; signal?: AbortSignal; retry?: boolean; guest?: boolean }): Promise<any>;
+  request(path: string, options?: { token?: string; form?: Record<string, string>; body?: object; poster?: boolean; method?: string; signal?: AbortSignal; retry?: boolean; guest?: boolean | string; slow?: boolean }): Promise<any>;
+  fetcher?: (url: string, options: RequestInit) => Promise<Response>;
+  wait?: (...args: any[]) => Promise<void>;
 }
 export interface CreatorOptions { print?: (text: string) => void; wait?: (...args: any[]) => Promise<void>; signal?: AbortSignal; open?: boolean; refresh?: boolean; toy?: string; game?: string; expectedAccount?: string; remix?: boolean; overwrite?: boolean }
 export class CreatorError extends Error { code: string; status: number; constructor(code: string, status?: number) }

@@ -5,9 +5,9 @@ The SDK is a bounded JavaScript subset inspired by Godot, with original Toymix h
 | Resource | Limit |
 | --- | --- |
 | Authored JS/JSON | 96 files, 1 MiB each, 4 MiB total |
-| Separate binary assets (runtime 4+) | 96 assets, 16 MiB each, 48 MiB total |
+| Separate binary assets (runtime 4+) | 96 assets that fit in the pack. Over 16 MiB each or 48 MiB together needs host 2.7 |
 | Linked JS/JSON including the host, SDK and notices (runtime 4+) | 1 MiB per file, 8 MiB combined |
-| Whole runtime 4+ pack | 64 MiB, at most 256 entries, header at most 64 KiB |
+| Whole runtime 4+ pack, local or published, Godot included | 128 MiB (134,217,728 bytes), at most 256 entries, header at most 64 KiB |
 | Runtime 1–3 pack | 8 MiB |
 | Asset paths | Lowercase regular files under `assets/`; PNG/JPEG/WebP/WAV/MP3/BIN |
 

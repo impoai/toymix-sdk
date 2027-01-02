@@ -9,8 +9,8 @@ export function nextRuntime(sdk) {
   return Object.hasOwn(versions, sdk) ? versions[sdk] : undefined;
 }
 
-export function linkSDK(files, { sdk, minRuntime, layout, id }) {
-  if (nextRuntime(sdk) !== undefined) return require('./linknext.mjs').linkSDKNext(files, { sdk, minRuntime, layout, id });
+export function linkSDK(files, { sdk, minRuntime, layout, id, large = false }) {
+  if (nextRuntime(sdk) !== undefined) return require('./linknext.mjs').linkSDKNext(files, { sdk, minRuntime, layout, id, large });
   if (sdk === '1.2') return linkSDK12(files, { sdk, minRuntime, layout, id });
   if (sdk === undefined) {
     assert.equal(minRuntime, 1, id + ' needs an explicit SDK requirement');

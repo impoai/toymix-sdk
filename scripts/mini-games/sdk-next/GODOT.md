@@ -11,7 +11,7 @@ Every player opens it at `https://toymix.app/play/u-…`, like any other toy. A 
 | Engine | Godot 4.6, standard edition with GDScript. 4.6.3 is the version that plays it. No C# |
 | Renderer | Compatibility |
 | Export | Web, threads off, extensions off, no encryption |
-| Size | At most 8 MiB. Every player downloads it, so keep it far smaller |
+| Size | At most 128 MiB for the whole package, and `game.pck` is almost all of it. Over 16 MiB it needs an app version that opens large toys. Every player downloads it, so keep it far smaller |
 | Screen | Upright phone first. Use the stretch mode `canvas_items` with the aspect `expand` |
 | Input | One finger must be enough. Turn on "Emulate Touch From Mouse" for computers |
 | Network and code | No `JavaScriptBridge.eval`, no GDExtension, no native plug-in |

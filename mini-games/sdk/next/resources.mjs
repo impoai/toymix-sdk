@@ -1,14 +1,28 @@
 import assert from 'node:assert/strict';
 export const assetLimits = Object.freeze({ files: 96, fileBytes: 16 * 1024 * 1024, totalBytes: 48 * 1024 * 1024 });
+export const largeAssetLimits = Object.freeze({ files: 96, fileBytes: 128 * 1024 * 1024, totalBytes: 128 * 1024 * 1024 });
+export class AssetFacts {
+  constructor({ bytes, sha256 }) {
+    assert(Number.isSafeInteger(bytes) && bytes > 0 && /^[0-9a-f]{64}$/.test(sha256), 'Invalid asset facts');
+    this.length = bytes; this.sha256 = sha256;
+  }
+}
+const assetSize = (body) => typeof body === 'string' ? Math.floor(body.length / 4) * 3 - (body.endsWith('==') ? 2 : body.endsWith('=') ? 1 : 0) : body?.length ?? 0;
+export function needsLargeHost(assets = {}) {
+  const sizes = Object.values(assets).map(assetSize);
+  return sizes.some((size) => size > assetLimits.fileBytes) || sizes.reduce((sum, size) => sum + size, 0) > assetLimits.totalBytes;
+}
 export const assetPath = /^assets\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:png|jpg|jpeg|webp|wav|mp3|bin)$/;
 export const assetTypes = Object.freeze({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', wav: 'audio/wav', mp3: 'audio/mpeg', bin: 'application/octet-stream' });
 function dimensions(w, h) {
   assert(Number.isInteger(w) && Number.isInteger(h) && w > 0 && h > 0 && w <= 8192 && h <= 8192 && w * h <= 16777216, 'Image dimensions exceed resource limits');
 }
-export function validateAsset(path, bytes) {
+export function validateAsset(path, bytes, limits = largeAssetLimits) {
   assert(typeof path === 'string' && path.length <= 160 && assetPath.test(path), 'Invalid asset path ' + path);
-  assert(Buffer.isBuffer(bytes) && bytes.length > 0 && bytes.length <= assetLimits.fileBytes, path + ': resource must be 1..16 MiB');
-  const ext = path.split('.').at(-1), text = (start, end) => bytes.toString('ascii', start, end);
+  assert((Buffer.isBuffer(bytes) || bytes instanceof AssetFacts) && bytes.length > 0 && bytes.length <= limits.fileBytes, path + ': resource must be 1 byte to ' + limits.fileBytes / 1048576 + ' MiB');
+  const ext = path.split('.').at(-1);
+  if (bytes instanceof AssetFacts) return { path, bytes: bytes.length, type: assetTypes[ext] };
+  const text = (start, end) => bytes.toString('ascii', start, end);
   if (ext === 'png') {
     assert(bytes.length >= 45 && bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])), path + ': invalid PNG');
     assert(text(12, 16) === 'IHDR' && bytes.readUInt32BE(8) === 13, path + ': invalid PNG header');
@@ -82,32 +96,33 @@ export function validateAsset(path, bytes) {
     while (offset + 8 <= bytes.length) {
       const size = bytes.readUInt32LE(offset), kind = bytes.readUInt32LE(offset + 4);
       assert(size % 4 === 0 && size <= bytes.length - offset - 8, path + ': truncated GLB');
-      if (count++ === 0) { assert(kind === 0x4e4f534a, path + ': GLB JSON must be first'); JSON.parse(bytes.toString('utf8', offset + 8, offset + 8 + size)); }
+      if (count++ === 0) { assert(kind === 0x4e4f534a, path + ': GLB JSON must be first'); assert(size <= 16 * 1024 * 1024, path + ': the JSON of a GLB holds at most 16 MiB'); JSON.parse(bytes.toString('utf8', offset + 8, offset + 8 + size)); }
       offset += 8 + size;
     }
     assert(count > 0 && offset === bytes.length, path + ': incomplete GLB');
   }
   return { path, bytes: bytes.length, type: assetTypes[ext] };
 }
-export function decodeAssets(input = {}) {
+export function decodeAssets(input = {}, limits = largeAssetLimits) {
   assert(input && typeof input === 'object' && !Array.isArray(input), 'assets must be a base64 map');
-  assert(Object.keys(input).length <= assetLimits.files, 'At most 96 assets');
+  assert(Object.keys(input).length <= limits.files, 'At most 96 assets');
   const files = {}; let total = 0;
   for (const [path, body] of Object.entries(input)) {
-    assert(typeof body === 'string' && body.length > 0 && body.length <= 4 * Math.ceil(assetLimits.fileBytes / 3) && body.length % 4 === 0, path + ': expected canonical base64');
-    const bytes = Buffer.from(body, 'base64');
-    assert(bytes.toString('base64') === body, path + ': expected canonical base64');
-    validateAsset(path, bytes);
-    total += bytes.length; assert(total <= assetLimits.totalBytes, 'Assets exceed 48 MiB');
+    const facts = body instanceof AssetFacts;
+    assert(facts || typeof body === 'string' && body.length > 0 && body.length <= 4 * Math.ceil(limits.fileBytes / 3) && body.length % 4 === 0, path + ': expected canonical base64');
+    const bytes = facts ? body : Buffer.from(body, 'base64');
+    assert(facts || bytes.toString('base64') === body, path + ': expected canonical base64');
+    validateAsset(path, bytes, limits);
+    total += bytes.length; assert(total <= limits.totalBytes, 'Assets exceed ' + limits.totalBytes / 1048576 + ' MiB');
     files[path] = bytes;
   }
   return files;
 }
-export function assetManifest(files) {
+export function assetManifest(files, limits = largeAssetLimits) {
   let total = 0;
   const rows = Object.keys(files).filter((path) => assetPath.test(path)).sort().map((path) => {
-    total += files[path].length; return validateAsset(path, files[path]);
+    total += files[path].length; return validateAsset(path, files[path], limits);
   });
-  assert(rows.length <= assetLimits.files && total <= assetLimits.totalBytes, 'Asset count or total exceeds budget');
+  assert(rows.length <= limits.files && total <= limits.totalBytes, 'Asset count or total exceeds budget');
   return rows;
 }

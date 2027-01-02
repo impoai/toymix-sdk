@@ -5,9 +5,11 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSyn
 import { homedir } from 'node:os';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { checkPublishedSize, holdsCredential, packLimit } from '../../../mini-games/build.mjs';
 import { compile, exportProject, isGodotProject, openWork, writeProject } from './project.mjs';
 import { decodePoster, posterFile, readPoster } from './poster.mjs';
 import { defaultPoster } from './poster-art.mjs';
+import { cutAssets, fetchPack, sendParts } from './transfer.mjs';
 
 const { host } = JSON.parse(readFileSync(new URL('./version.json', import.meta.url), 'utf8'));
 const client = 'toymix-cli', scope = 'games:read games:write';
@@ -57,6 +59,11 @@ const explanations = {
   publication_changed: 'The work, who can play it or its Remix setting changed after this command read it, for example on the phone. Nothing was uploaded. Run status, tell the person what is current, then publish again.',
   project_needs_the_app: 'This toy was made in the earlier in-app format. Change it in the Toymix app on the phone.',
   mini_game_source_missing: 'The server has only the playable package of this version. Publish the original project again with publish <project> --toy <u-ID>. A Godot toy never has its source on the server: change the Godot project on your computer.',
+  creator_uploads_busy: 'The server is working on other large toys. Nothing was published yet. Wait a minute and run the same command again; it cannot make a duplicate.',
+  upload_incomplete: 'The server could not read every part of the toy. Nothing was published. Run the same command again; it sends only the missing parts.',
+  upload_stopped: 'The connection broke during the upload. Nothing was published. Run the same command again; it continues with the missing parts.',
+  download_stopped: 'The connection broke during the download. Run pull again.',
+  sdk_update_required: 'This toy is larger than 8 MiB. This SDK release cannot download it. Install the current Toymix SDK, then run pull again.',
   poster_required: 'The server needs a poster. Add an upright picture as poster.jpg to the project and run publish again.',
   poster_invalid: 'The server could not use the poster. Save poster.jpg again as an ordinary upright JPEG, 720 x 1280, and run publish again.',
   mini_game_rejected: 'The server refused the files. Run check, and remove any key or token before you allow Remix. A work that its author closed cannot allow Remix.',
@@ -80,24 +87,24 @@ const nextSteps = (result, godot = false) => ({
 
 export function creatorClient({ origin = 'https://api.impo.ai', fetcher = fetch, wait = delay } = {}) {
   origin = apiOrigin(origin);
-  async function request(path, { token, form, body, poster = false, method = body || form ? 'POST' : 'GET', signal, retry = true, guest = false } = {}) {
+  async function request(path, { token, form, body, poster = false, method = body || form ? 'POST' : 'GET', signal, retry = true, guest = false, slow = false } = {}) {
     if (guest) assert(!token && !form && !body && method === 'GET' && /^\/swipe\?ids=u-[0-9a-f]{20}$/.test(path), 'Invalid guest lookup');
     for (let attempt = 0; ; attempt++) {
       let response;
       try {
         response = await fetcher(origin + (guest ? '/api/v1/mini-games' : '/api/v1/toymix-sdk') + path, {
           method, redirect: 'error', credentials: 'omit', cache: 'no-store',
-          headers: { Accept: 'application/json', ...(guest ? { 'X-Toymix-SDK': typeof guest === 'string' ? guest : host, 'X-Toymix-Publications': '1' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(poster ? { 'X-Toymix-Poster': '1' } : {}),
+          headers: { Accept: 'application/json', ...(guest ? { 'X-Toymix-SDK': typeof guest === 'string' ? guest : host, 'X-Toymix-Publications': '1' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(poster ? { 'X-Toymix-Poster': '1' } : {}), ...(/\/project$/.test(path) ? { 'X-Toymix-Packs': '1' } : {}),
             ...(form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : body ? { 'Content-Type': 'application/json' } : {}) },
           body: form ? new URLSearchParams({ client_id: client, ...form }).toString() : body ? JSON.stringify(body) : undefined,
-          signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(90_000)]),
+          signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(slow ? 290_000 : 90_000)]),
         });
       } catch {
         if (signal?.aborted) throw new CreatorError('cancelled');
-        if (!retry || attempt >= 3) throw new CreatorError('network_failed_retry_the_same_command');
-        await wait(1000 * 2 ** attempt, undefined, { signal }); continue;
+        if (!retry || attempt >= (slow ? 7 : 3)) throw new CreatorError('network_failed_retry_the_same_command');
+        await wait(1000 * 2 ** Math.min(attempt, 4), undefined, { signal }); continue;
       }
-      if (retry && attempt < 3 && [408, 429, 500, 502, 503, 504].includes(response.status)) {
+      if (retry && attempt < (slow ? 7 : 3) && [408, 429, 500, 502, 503, 504, 520, 522, 524].includes(response.status)) {
         const pause = Math.min(30, Math.max(1, Number(response.headers.get('retry-after')) || 2 ** attempt));
         await response.body?.cancel(); await wait(pause * 1000, undefined, { signal }); continue;
       }
@@ -110,7 +117,7 @@ export function creatorClient({ origin = 'https://api.impo.ai', fetcher = fetch,
       return data;
     }
   }
-  return { origin, request };
+  return { origin, request, fetcher, wait };
 }
 
 const validTokens = value => /^tmx_a_[A-Za-z0-9_-]{43}$/.test(value?.access_token) && /^tmx_r_[A-Za-z0-9_-]{43}$/.test(value?.refresh_token)
@@ -201,6 +208,8 @@ const savedPoster = (saved, own, project) => !saved ? undefined : !saved.generat
 
 const bindingKey = (account, path) => 'project-' + digest(account + '\n' + realpathSync(path));
 
+const transfer = (api, signal) => ({ origin: api.origin, fetcher: api.fetcher, wait: api.wait, signal, failed: (code) => new CreatorError(code), report: (text) => console.error('Toymix: ' + text) });
+
 async function signedAccount(api, state, options) {
   const { account } = await authorized(api, state, '/me', {}, options);
   assert(typeof account === 'string' && /^[0-9a-f-]{36}$/.test(account), 'Invalid Toymix account response');
@@ -234,7 +243,17 @@ export async function pullProject(game, target, api, state, options = {}) {
   assert(/^u-[0-9a-f]{20}$/.test(game), 'Use the ID of your own toy');
   assert(!existsSync(target), 'Choose a new directory. This path already exists: ' + target);
   const account = await signedAccount(api, state, options), login = { ...options, expectedAccount: account };
-  const { project, version, poster, posterGenerated } = await authorized(api, state, '/games/' + game + '/project', {}, login);
+  const read = () => authorized(api, state, '/games/' + game + '/project', {}, login);
+  const { project, version, poster, posterGenerated, pack } = await read();
+  if (pack) {
+    let first = pack;
+    const bytes = await fetchPack(async () => { const next = first ?? (await read()).pack; first = undefined; return next; }, transfer(api, options.signal));
+    project.assets = Object.fromEntries(pack.assets.map(({ path, offset, bytes: size, sha256 }) => {
+      const body = bytes.subarray(offset, offset + size);
+      assert(body.length === size && digest(body) === sha256, 'The downloaded package is damaged. Run pull again');
+      return [path, body.toString('base64')];
+    }));
+  }
   const status = await authorized(api, state, '/games/' + game + '/status', {}, login);
   if (status.game?.id !== game || status.game.version !== version) throw new CreatorError('publication_changed');
   let cover;
@@ -256,12 +275,14 @@ export async function publishProject(path, api, state, { toy, ...options } = {})
   assert(!godot || !options.remix, 'A Godot toy cannot allow Remix');
   const credential = /tmx_[ar]_[A-Za-z0-9_-]{43}/;
   assert(!Object.values(project.files).some(text => credential.test(text)) &&
-    !Object.values(project.assets).some(text => credential.test(Buffer.from(text, 'base64').toString('utf8'))), 'A toy project must not contain OAuth credentials');
-  assert(built.summary.bytes <= 8 * 1024 * 1024, 'Creator publication supports packs up to 8 MiB; local previews support 64 MiB');
+    !Object.values(project.assets).some(text => holdsCredential(Buffer.from(text, 'base64'))), 'A toy project must not contain OAuth credentials');
+  checkPublishedSize(built.summary.bytes);
   const metadata = await api.request('/oauth/metadata');
   assert(metadata.sdk === '2.0' && metadata.revision >= 8 && metadata.publicationDefault === 'public', 'The server does not yet support this SDK release');
   assert(!godot || metadata.godot === '4.6', 'The server does not accept Godot toys yet');
-  const covers = metadata.poster === 1;
+  checkPublishedSize(built.summary.bytes, Number.isSafeInteger(metadata.publishPackBytes) ? metadata.publishPackBytes : packLimit);
+  const big = built.summary.bytes > packLimit, covers = metadata.poster === 1;
+  assert(!big || metadata.uploadChunkBytes === 8 * 1024 * 1024, 'This SDK release cannot upload large toys to this server. Install the current Toymix SDK');
   const account = { account: await signedAccount(api, state, options) };
   const source = exportProject(project), key = bindingKey(account.account, path);
   const prior = state.read(key), sourceHash = digest(source);
@@ -290,13 +311,23 @@ export async function publishProject(path, api, state, { toy, ...options } = {})
     const seen = pending ? prior.seen : typeof current?.remix === 'boolean' ? { visibility: current.visibility, remix: current.remix } : undefined;
     const target = { ...(game ? { game } : {}), ...(ifVersion ? { ifVersion } : {}), ...(visibility ? { visibility } : {}), ...(remix === undefined ? {} : { remix }), ...(seen ? { seen } : {}) };
     const base = pending ? prior.base : prior?.receipt && { sourceHash: prior.sourceHash, game: prior.game, receipt: prior.receipt, ...(prior.poster && { poster: prior.poster }) };
-    const send = (image) => {
+    const cut = big ? cutAssets(project.assets, metadata.uploadChunkBytes) : undefined, body = cut ? { ...project, assets: cut.table } : project;
+    const upload = () => cut && sendParts(cut.parts, async () => (await authorized(api, state, '/publications/uploads', { body: { project: body }, signal: options.signal }, login)).uploads, transfer(api, options.signal));
+    const post = async (path, request) => {
+      for (let attempt = 0; ; attempt++) {
+        try { return await authorized(api, state, path, request, login); }
+        catch (error) { if (!cut || error.code !== 'upload_incomplete' || attempt >= 2) throw error; }
+        await upload();
+      }
+    };
+    const send = async (image) => {
+      if (!pending) await upload();
       cover = image && { sha256: image.sha256, ...(image.generated && { generated: true }) };
       state.write(key, { sourceHash, request, ...target, ...(base && { base }), ...(cover && { poster: { ...cover, ...(image.generated && { data: image.bytes.toString('base64') }) } }) });
-      return authorized(api, state, legacyRetry ? '/games' : '/publications', {
-        body: { project, requestId: request, ...target, ...(image && { poster: image.bytes.toString('base64'), ...(image.generated && { posterGenerated: true }) }) },
-        poster: image !== undefined, signal: options.signal,
-      }, login);
+      return post(legacyRetry ? '/games' : '/publications', {
+        body: { project: body, requestId: request, ...target, ...(image && { poster: image.bytes.toString('base64'), ...(image.generated && { posterGenerated: true }) }) },
+        poster: image !== undefined, signal: options.signal, ...(cut && { slow: true }),
+      });
     };
     const image = pending ? savedPoster(prior.poster, poster, project) : covers ? poster ?? drawPoster(project) : undefined;
     try {
@@ -323,7 +354,7 @@ export async function publishProject(path, api, state, { toy, ...options } = {})
   const listing = await authorized(api, state, '/games', {}, login);
   assert(listing.games?.some(row => row.id === result.game.id && row.version === result.game.version && row.sha256 === result.game.sha256 &&
     row.visibility === result.visibility), 'Uploaded toy is missing from the personal library or has changed. Check status before retrying.');
-  const guest = await api.request('/swipe?ids=' + result.game.id, { guest: godot ? project.sdk : true, signal: options.signal });
+  const guest = await api.request('/swipe?ids=' + result.game.id, { guest: built.summary.largePack ? '2.7' : godot ? project.sdk : true, signal: options.signal });
   const shared = result.visibility === 'public';
   const gameRow = guest.games?.find(row => row.id === result.game.id);
   assert(Array.isArray(guest.games) && guest.packs && (shared

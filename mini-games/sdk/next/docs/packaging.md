@@ -26,7 +26,7 @@ node scripts/mini-games/sdk-next/cli.mjs preview /tmp/first-light /tmp/first-lig
 node scripts/mini-games/sdk-next/cli.mjs api --sdk 1.3 --types
 ```
 
-Outputs refuse to overwrite existing files. compile(input) does not execute authored code. It returns game (data/digest), unpacked files, manifest and summary. Folder projects have a small toymix.json metadata object, adjacent UTF-8 JS/JSON source files and assets/. Exported projects put text in files and canonical base64 resources in a separate assets map. The encoded import limit is 92 MiB, covering 48 MiB resources plus worst-case JSON escaping of source. Export checks the encoded length before writing, and directory writes check metadata size before creating a target. Do not store binary encodings in JavaScript. A .glb file imported from assets/ is normalized to .bin; use that .bin path in code. Collisions fail instead of overwriting data.
+Outputs refuse to overwrite existing files. compile(input) does not execute authored code. It returns game (data/digest), unpacked files, manifest and summary. Folder projects have a small toymix.json metadata object, adjacent UTF-8 JS/JSON source files and assets/. Exported projects put text in files and canonical base64 resources in a separate assets map. The encoded import limit is 200 MiB. It covers 128 MiB of resources as base64 and worst-case JSON escaping of source. Export checks the encoded length before writing, and directory writes check metadata size before creating a target. Do not store binary encodings in JavaScript. A .glb file imported from assets/ is normalized to .bin; use that .bin path in code. Collisions fail instead of overwriting data.
 
 Provide copy in all six player languages. The blank project starts with a short arcade round. The host already supplies the timer, score, results and restart. To make a campaign, add your own progression rules and try each stage in order.
 
@@ -37,12 +37,12 @@ Run `node scripts/mini-games/sdk-next/cli.mjs inspect <project>` after importing
 | Measure | Limit | What uses the space |
 | --- | --- | --- |
 | Author input | 96 files, 1 MiB each, 4 MiB total | UTF-8 JavaScript and JSON |
-| Resources | 96 files, 16 MiB each, 48 MiB total | Original binary files in `assets/` |
+| Resources | 96 files that fit in the package together with the code | Original binary files in `assets/` |
 | Linked code | 1 MiB per file, 8 MiB total | Rewritten toy files, SDK, player, configuration and license data |
 | File table | 256 entries, 64 KiB header | All paths, including generated and shared files |
-| Transfer | 64 MiB for runtime 4 and later | The complete raw package, including its table |
+| Package | 128 MiB (134,217,728 bytes) for runtime 4 and later | The complete raw package, including its table |
 
-All limits apply together. The resource and linked code ceilings add up to 56 MiB before the header. Keep room for both the player and the SDK in the code budget. Count each linked file once. A spare slot in the resource budget cannot replace a missing slot in the file table. Runtime 1–3 keeps its 8 MiB package limit. SDK 1.2 authoring tools accept the larger text budget and their own escaped JSON exports.
+All limits apply together. Resources, linked code and the header share the 128 MiB. A toy with one resource over 16 MiB, or with more than 48 MiB of resources, needs an app with host 2.7. The tools show `largePack: true` for it, and older apps do not list it. Keep room for both the player and the SDK in the code budget. Count each linked file once. A spare slot in the resource budget cannot replace a missing slot in the file table. Runtime 1–3 keeps its 8 MiB package limit. SDK 1.2 authoring tools accept the larger text budget and their own escaped JSON exports.
 
 A minute of uncompressed sound at 48 kHz with two 16-bit channels uses 11,520,000 bytes before container headers. Divide long tracks into independently decodable chunks to control how much audio is resident during play. Splitting a track does not reduce its total storage cost. A 2048 × 2048 texture stored as RGBA8 needs 16 MiB of decoded pixel data even if its WebP file is small. Check peak memory on a target device. Inspect reports the bytes on disk.
 
