@@ -4,7 +4,7 @@
   "sdk": "2.0",
   "host": "2.2",
   "hostRevision": 9,
-  "sourceCommit": "e13965f848be84f8672a76f83b1867f78684b153",
+  "sourceCommit": "2e3ee8aa6ed13a8de13ecc91938116f585260ff0",
   "minRuntime": 7,
   "typescript": "5.9.3",
   "files": [
